@@ -1,0 +1,1 @@
+{"method": "maxsat-unary-rc2", "instance": "BUXEY-3", "status": "TO", "peak": null, "lower_bound": null, "time": 315.385, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

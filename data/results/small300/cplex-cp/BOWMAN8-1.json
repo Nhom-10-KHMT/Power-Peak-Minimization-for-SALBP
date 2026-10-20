@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "BOWMAN8-1", "status": "OPT", "peak": 130, "lower_bound": 130, "time": 0.038, "solution": {"station": [0, 1, 2, 3, 4, 3, 4, 3], "start": [0, 0, 11, 0, 0, 5, 8, 17]}, "stats": {"build_time": 0.001, "threads": 1, "solver_status": "Optimal", "n": 8, "m": 5, "c": 20, "time_limit": 300.0}}

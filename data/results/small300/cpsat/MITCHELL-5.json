@@ -1,0 +1,1 @@
+{"method": "cpsat", "instance": "MITCHELL-5", "status": "OPT", "peak": 93, "lower_bound": 93, "time": 0.02, "solution": {"station": [0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 2, 2, 2, 2], "start": [0, 0, 4, 13, 18, 3, 27, 7, 14, 26, 19, 25, 0, 22, 27, 32, 5, 18, 30, 32, 23]}, "stats": {"build_time": 0.002, "threads": 1, "n": 21, "m": 3, "c": 35, "time_limit": 300.0}}

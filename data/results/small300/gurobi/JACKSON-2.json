@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "JACKSON-2", "status": "OPT", "peak": 210, "lower_bound": 210, "time": 0.039, "solution": {"station": [0, 0, 1, 2, 2, 1, 4, 3, 4, 5, 5], "start": [1, 7, 0, 0, 7, 7, 0, 0, 3, 0, 5]}, "stats": {"n_vars": 102, "n_constrs": 1260, "build_time": 0.021, "threads": 1, "n": 11, "m": 6, "c": 9, "time_limit": 300.0}}

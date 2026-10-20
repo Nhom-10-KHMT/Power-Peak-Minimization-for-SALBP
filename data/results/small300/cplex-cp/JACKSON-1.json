@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "JACKSON-1", "status": "OPT", "peak": 185, "lower_bound": 185, "time": 0.036, "solution": {"station": [0, 2, 2, 1, 0, 4, 3, 5, 4, 6, 7], "start": [0, 5, 0, 0, 6, 5, 4, 0, 0, 0, 0]}, "stats": {"build_time": 0.001, "threads": 1, "solver_status": "Optimal", "n": 11, "m": 8, "c": 7, "time_limit": 300.0}}
