@@ -4,6 +4,40 @@ Bài tập lớn số 2 – môn Các vấn đề hiện đại trong Khoa học
 
 Đề tài: Simple Assembly Line Balancing Problem with Power Peak Minimization (SALB3PM) – giải bằng SAT/MaxSAT.
 
+## Cấu trúc
+
+```
+salb3pm/
+  instance.py, solution.py   dữ liệu, đọc .IN2, verifier độc lập (precedence, overlap, cycle, peak)
+  bounds.py                  LB (max w, năng lượng, phần bắt buộc), UB (m giá trị w lớn nhất), cửa sổ trạm
+  encoding/direct.py         mã hóa trực tiếp (báo cáo §3.2), AMO chọn được
+  encoding/order.py          order encoding (báo cáo §3.3)
+  encoding/amo.py            AMO/EO: CardEnc của PySAT + commander, product tự cài
+  encoding/power.py          ràng buộc công suất bằng PBEnc, đỉnh unary / binary
+  models/sat_inc.py          SAT incremental (Thuật toán 1)
+  models/sat_iter.py         SAT lặp với mệnh đề cắt (Py et al. 2024)
+  models/maxsat.py           MaxSAT unary/binary (Zheng et al. 2024): RC2, MaxHS (WSL)
+  models/ilp.py, cp.py       Gurobi, CPLEX MIP, CPLEX CP Optimizer, OR-Tools CP-SAT
+scripts/
+  gen_instances.py           sinh 269 instance từ SALBP-1 (data/instances, catalog.csv)
+  solve_one.py               giải 1 instance bằng 1 phương pháp (tiến trình riêng)
+  run_all.py                 chạy benchmark song song, tiếp tục được, kiểm tra chéo OPT
+  check_env.py               kiểm tra solver và license
+tests/                       test_amo.py, test_models.py
+data/raw, data/instances     dữ liệu gốc Scholl (1993) và instance đã sinh
+report/                      main.tex, main.pdf (template cas-sc)
+```
+
+## Chạy
+
+```bash
+python scripts/gen_instances.py                       # seed 2026
+python tests/test_models.py                           # mọi phương pháp ra đúng tối ưu 2 ví dụ
+python scripts/run_all.py --run small300 --size small --time-limit 300 --jobs 8 \
+    --methods sat-inc sat-iter maxsat-bin-rc2 gurobi cplex-mip cplex-cp cpsat
+```
+Danh sách phương pháp: xem `salb3pm/models/__init__.py`.
+
 ## Cài đặt môi trường
 
 Yêu cầu **Python 3.12** (gurobipy 13 không hỗ trợ Python 3.9).

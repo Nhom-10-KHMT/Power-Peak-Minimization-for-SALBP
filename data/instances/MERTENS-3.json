@@ -1,0 +1,10 @@
+{
+  "name": "MERTENS-3",
+  "n": 7,
+  "m": 5,
+  "c": 8,
+  "t": [1,5,4,3,5,6,5],
+  "w": [39,39,9,40,12,8,16],
+  "prec": [[0,1],[0,3],[1,2],[1,4],[3,6],[4,5]],
+  "meta": {"family":"MERTENS","graph":"Mertens","source_file":"MERTENS.IN2","m_proven_optimal":true,"w_range":[5,50],"seed":2026,"size_class":"small"}
+}
