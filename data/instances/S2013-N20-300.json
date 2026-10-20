@@ -1,0 +1,10 @@
+{
+  "name": "S2013-N20-300",
+  "n": 20,
+  "m": 4,
+  "c": 1000,
+  "t": [54,216,161,87,241,344,93,193,183,113,208,202,387,217,240,121,225,78,166,31],
+  "w": [20,24,23,50,48,45,6,12,31,42,16,30,7,7,19,43,13,5,48,13],
+  "prec": [[0,5],[0,6],[0,7],[2,4],[6,8],[6,9],[6,11],[7,10],[8,14],[9,13],[11,12],[11,15],[12,18],[12,19],[13,16],[15,17]],
+  "meta": {"dataset":"salbp2013","family":"S2013-N20","source_file":"instance_n=20_300.alb","graph_structure":"MIXED","order_strength":0.2,"times_distribution":"peak at the bottom","trickiness":"less tricky","m_proven_optimal":true,"w_range":[5,50],"seed":2026,"size_class":"large"}
+}

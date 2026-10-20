@@ -6,5 +6,5 @@
   "t": [1,5,4,3,5,6,5],
   "w": [27,46,25,12,25,17,34],
   "prec": [[0,1],[0,3],[1,2],[1,4],[3,6],[4,5]],
-  "meta": {"family":"MERTENS","graph":"Mertens","source_file":"MERTENS.IN2","m_proven_optimal":true,"w_range":[5,50],"seed":2026,"size_class":"small"}
+  "meta": {"dataset":"salbp1993","family":"MERTENS","graph":"Mertens","source_file":"MERTENS.IN2","m_proven_optimal":true,"w_range":[5,50],"seed":2026,"size_class":"small"}
 }

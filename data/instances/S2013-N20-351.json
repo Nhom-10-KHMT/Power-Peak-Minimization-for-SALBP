@@ -1,0 +1,10 @@
+{
+  "name": "S2013-N20-351",
+  "n": 20,
+  "m": 5,
+  "c": 1000,
+  "t": [37,264,172,49,220,296,192,135,34,118,307,241,49,56,59,565,499,191,241,468],
+  "w": [37,47,24,46,42,43,47,44,9,31,22,40,47,7,31,35,37,9,16,28],
+  "prec": [[0,6],[1,7],[3,8],[4,5],[7,10],[8,9],[8,11],[9,12],[9,15],[10,14],[11,13],[13,18],[13,19],[14,17],[15,16]],
+  "meta": {"dataset":"salbp2013","family":"S2013-N20","source_file":"instance_n=20_351.alb","graph_structure":"MIXED","order_strength":0.2,"times_distribution":"bimodal","trickiness":"less tricky","m_proven_optimal":true,"w_range":[5,50],"seed":2026,"size_class":"large"}
+}
