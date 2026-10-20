@@ -9,7 +9,20 @@ __pycache__/
 *.lp
 *.mps
 *.wcnf
-results/tmp/
+data/results/tmp/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.out
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
+report/*.toc
+
+# Reference papers (copyrighted, kept locally only)
+refs/
 
 # OS / IDE
 .DS_Store
