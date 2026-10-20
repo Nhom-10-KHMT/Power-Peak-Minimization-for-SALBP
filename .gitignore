@@ -24,6 +24,16 @@ report/*.toc
 # Reference papers (copyrighted, kept locally only)
 refs/
 
+# Solver installers (e.g. CPLEX Linux .bin, ~500 MB) — never commit
+IBM_ILOG_CPLEX*
+*.bin
+
+# Development / smoke-test benchmark runs (only final runs are committed)
+data/results/dev-*/
+data/results/smoke*/
+data/results/maxhs-check*/
+data/results/*.log
+
 # OS / IDE
 .DS_Store
 Thumbs.db

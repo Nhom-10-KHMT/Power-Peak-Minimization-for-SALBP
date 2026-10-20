@@ -72,3 +72,33 @@ Mọi encoding (bdd, seqcounter, sortnetwrk, adder, binmerge) đã được ki�
   docplex config --upgrade "C:/Program Files/IBM/ILOG/CPLEX_Studio222"
   ```
 - Chạy `python scripts/check_env.py`: Gurobi phải báo `unrestricted license`, CPLEX MIP phải giải được 5000 biến.
+
+### MaxHS (WSL)
+
+Các phương pháp `maxsat-*-maxhs` gọi MaxHS 4.0 (bản MaxSAT Evaluation 2021) chạy trong WSL Ubuntu.
+MaxHS link tĩnh với CPLEX **bản Linux** (`libcplex.a`), nên cần bộ cài CPLEX 22.2 cho Linux x86-64
+từ IBM Academic Initiative (`IBM_ILOG_CPLEX_OptStdv22.2_LIN.bin`, ~500 MB, *không* commit).
+
+```bash
+# trong WSL (Ubuntu); bộ cài CPLEX cần Java 11+
+sudo apt-get install -y build-essential zlib1g-dev libgmp-dev default-jre-headless
+chmod +x IBM_ILOG_CPLEX_OptStdv22.2_LIN.bin
+sudo ./IBM_ILOG_CPLEX_OptStdv22.2_LIN.bin -i silent -DLICENSE_ACCEPTED=TRUE \
+     -DUSER_INSTALL_DIR=/opt/ibm/ILOG/CPLEX_Studio222
+
+git clone https://github.com/fbacchus/MaxHS.git ~/MaxHS && cd ~/MaxHS
+C=/opt/ibm/ILOG/CPLEX_Studio222/cplex
+make -j CPLEXLIBDIR=$C/lib/x86-64_linux/static_pic CPLEXINCDIR=$C/include
+sudo install -m755 build/release/bin/maxhs /usr/local/bin/maxhs
+```
+
+Kiểm tra từ Windows: `wsl maxhs -verb=0 <file.wcnf>` phải in dòng
+`Using IBM CPLEX version 22.2.0.0 under IBM's Academic Initiative`.
+
+Python gọi MaxHS qua lệnh trong biến môi trường `SALB3PM_MAXHS`, mặc định là
+`wsl maxhs -printSoln -printBstSoln -verb=0 -cpu-lim={timeout} {wcnf}`
+(`{wcnf}` được đổi sang đường dẫn `/mnt/c/...`, `{timeout}` là số giây còn lại). Lưu ý:
+- WCNF được ghi theo định dạng cũ (`p wcnf nv nc top`), vì MaxHS 4.0 không đọc được dòng `h ...` mà `WCNF.to_file` của PySAT sinh ra.
+- MaxHS phải tự dừng bằng `-cpu-lim`: kill `wsl.exe` không kill được tiến trình bên trong WSL.
+- Khi hết giờ, MaxHS in `s UNKNOWN` cùng model tốt nhất (`-printBstSoln`) → kết quả được ghi là FEAS.
+- Đừng chạy `maxhs` không có file đầu vào: nó sẽ chờ đọc stdin.

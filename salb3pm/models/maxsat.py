@@ -79,7 +79,7 @@ def solve_maxsat(inst: Instance, time_limit: float = 600.0, peak_repr: str = "bi
 # {timeout} (optional) is the remaining time in whole seconds: the solver must stop by
 # itself, because killing wsl.exe does not kill the process running inside WSL.
 EXTERNAL = {
-    "maxhs": os.environ.get("SALB3PM_MAXHS", "wsl maxhs -printSoln -verb=0 -cpu-lim={timeout} {wcnf}"),
+    "maxhs": os.environ.get("SALB3PM_MAXHS", "wsl maxhs -printSoln -printBstSoln -verb=0 -cpu-lim={timeout} {wcnf}"),
 }
 EXTERNAL_GRACE = 30.0                     # extra wall-clock seconds before we kill the solver
 
@@ -95,12 +95,21 @@ def solve_wcnf_external(wcnf: WCNF, backend: str, time_limit: float, stats: dict
     fd, path = tempfile.mkstemp(suffix=".wcnf")
     os.close(fd)
     try:
-        wcnf.to_file(path)
+        # pre-2022 format ("p wcnf nv nc top", hard clauses weighted top): MaxHS 4.0 does
+        # not parse the "h ..." lines written by PySAT's WCNF.to_file
+        top = sum(wcnf.wght) + 1
+        with open(path, "w") as f:
+            f.write(f"p wcnf {wcnf.nv} {len(wcnf.hard) + len(wcnf.soft)} {top}\n")
+            for cl in wcnf.hard:
+                f.write(f"{top} {' '.join(map(str, cl))} 0\n")
+            for w, cl in zip(wcnf.wght, wcnf.soft):
+                f.write(f"{w} {' '.join(map(str, cl))} 0\n")
         file_arg = _to_wsl_path(path) if template.startswith("wsl") else path
         limit = max(1, int(time_limit))
         cmd = shlex.split(template.format(wcnf=file_arg, timeout=limit), posix=False)
         try:
-            proc = subprocess.run(cmd, capture_output=True, timeout=limit + EXTERNAL_GRACE)
+            proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True,
+                                  timeout=limit + EXTERNAL_GRACE)
             out = proc.stdout
             stats["external_returncode"] = proc.returncode
         except subprocess.TimeoutExpired as e:
@@ -125,13 +134,14 @@ def _parse_maxsat_output(out: str, nv: int):
             status = line[2:].strip()
         elif line.startswith("v "):
             body = line[2:].strip()
-            if " " not in body and set(body) <= {"0", "1"} and len(body) >= nv > 1:
+            if " " not in body and set(body) <= {"0", "1"} and len(body) >= nv:
                 values = [i + 1 if ch == "1" else -(i + 1) for i, ch in enumerate(body)]
             else:
                 values = (values or []) + [int(x) for x in body.split() if x != "0"]
     if status == "UNSATISFIABLE":
         return None, True
-    if values is None or status not in ("OPTIMUM FOUND", "SATISFIABLE"):
+    # MaxHS -printBstSoln: on a cpu-lim interrupt it prints "s UNKNOWN" plus the best model
+    if values is None or status not in ("OPTIMUM FOUND", "SATISFIABLE", "UNKNOWN"):
         return None, False
     assigned = {abs(v): v for v in values}
     if any(v not in assigned for v in range(1, nv + 1)):
