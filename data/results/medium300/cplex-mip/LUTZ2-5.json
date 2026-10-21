@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "LUTZ2-5", "status": "TO", "peak": null, "lower_bound": null, "time": 300.32, "solution": null, "stats": {"n_vars": 1816, "n_constrs": 219412, "build_time": 17.314, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 89, "m": 34, "c": 15, "time_limit": 300.0}}

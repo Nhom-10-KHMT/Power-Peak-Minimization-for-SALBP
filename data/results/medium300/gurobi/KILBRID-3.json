@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "KILBRID-3", "status": "TO", "peak": null, "lower_bound": null, "time": 300.377, "solution": null, "stats": {"n_vars": 2543, "n_constrs": 250838, "build_time": 6.03, "threads": 1, "n": 45, "m": 9, "c": 62, "time_limit": 300.0}}

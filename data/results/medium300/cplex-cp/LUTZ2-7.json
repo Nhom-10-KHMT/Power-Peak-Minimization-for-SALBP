@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "LUTZ2-7", "status": "TO", "peak": null, "lower_bound": null, "time": 300.048, "solution": null, "stats": {"build_time": 0.016, "threads": 1, "solver_status": "Unknown", "n": 89, "m": 29, "c": 17, "time_limit": 300.0}}

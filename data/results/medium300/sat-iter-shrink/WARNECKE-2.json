@@ -1,0 +1,1 @@
+{"method": "sat-iter-shrink", "instance": "WARNECKE-2", "status": "FEAS", "peak": null, "lower_bound": null, "time": 345.868, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

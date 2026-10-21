@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "WEE-MAG-23", "status": "TO", "peak": null, "lower_bound": null, "time": 304.386, "solution": null, "stats": {"n_vars": 4492, "n_constrs": 3266688, "build_time": 130.868, "threads": 1, "n": 75, "m": 31, "c": 54, "time_limit": 300.0}}

@@ -1,0 +1,1 @@
+{"method": "cpsat", "instance": "MANSOOR-3", "status": "OPT", "peak": 81, "lower_bound": 81, "time": 0.043, "solution": {"station": [1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1], "start": [0, 45, 0, 4, 83, 16, 24, 38, 36, 48, 58]}, "stats": {"build_time": 0.004, "threads": 1, "n": 11, "m": 2, "c": 94, "time_limit": 300.0}}

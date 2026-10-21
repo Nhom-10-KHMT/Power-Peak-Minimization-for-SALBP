@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "LUTZ2-4", "status": "TO", "peak": null, "lower_bound": null, "time": 300.371, "solution": null, "stats": {"n_vars": 1837, "n_constrs": 236281, "build_time": 5.18, "threads": 1, "n": 89, "m": 37, "c": 14, "time_limit": 300.0}}
