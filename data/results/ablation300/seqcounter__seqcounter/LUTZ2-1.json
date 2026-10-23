@@ -1,0 +1,1 @@
+{"method": "sat-inc", "instance": "LUTZ2-1", "status": "TO", "peak": null, "lower_bound": null, "time": 315.286, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

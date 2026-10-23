@@ -1,0 +1,16 @@
+amo,pb,runs,opt,err,mean_vars,mean_clauses,mean_build,par2
+pairwise,binmerge,40,34,0,56377,138659,0.324,96.3
+seqcounter,binmerge,40,35,0,56700,136271,0.314,89.4
+bitwise,binmerge,40,35,0,56478,136900,0.305,88.6
+ladder,binmerge,40,35,0,56755,136730,0.295,89.0
+totalizer,binmerge,40,34,0,57812,140120,0.312,97.5
+sortnetwrk,binmerge,40,35,0,61494,143022,0.315,88.7
+cardnetwrk,binmerge,40,35,0,57686,137315,0.31,90.9
+mtotalizer,binmerge,40,35,0,57547,138338,0.314,89.0
+kmtotalizer,binmerge,40,34,0,57022,136620,0.31,96.9
+commander,binmerge,40,35,0,56527,136383,0.277,89.8
+product,binmerge,40,35,0,56615,136334,0.302,90.1
+seqcounter,seqcounter,40,31,0,845033,1712563,1.678,149.4
+seqcounter,sortnetwrk,40,32,0,185721,304410,0.523,134.9
+seqcounter,adder,40,31,0,7530,89986,0.067,139.7
+seqcounter,bdd,40,34,0,205032,431059,0.555,98.3

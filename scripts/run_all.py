@@ -19,11 +19,14 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+import psutil
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -61,18 +64,56 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         proc.kill()
 
 
-def run_job(method: str, inst_path: Path, out: Path, args) -> dict:
+def _tree_rss(proc: psutil.Process) -> int:
+    total = 0
+    for p in [proc] + proc.children(recursive=True):
+        try:
+            total += p.memory_info().rss
+        except psutil.Error:
+            pass
+    return total
+
+
+def _watch(proc: subprocess.Popen, timeout: float, mem_bytes: float):
+    """Wait for proc; kill its tree on timeout ("TO") or when its RSS exceeds mem_bytes ("MEMOUT").
+    Returns None if it exited by itself."""
+    deadline = time.perf_counter() + timeout
+    ps = psutil.Process(proc.pid)
+    while True:
+        try:
+            proc.wait(timeout=0.5)
+            return None
+        except subprocess.TimeoutExpired:
+            pass
+        reason = None
+        if time.perf_counter() > deadline:
+            reason = "TO"
+        elif mem_bytes > 0:
+            try:
+                if _tree_rss(ps) > mem_bytes:
+                    reason = "MEMOUT"
+            except psutil.Error:
+                pass
+        if reason:
+            _kill_tree(proc)
+            proc.wait()
+            return reason
+
+
+def run_job(method: str, inst_path: Path, out: Path, args, opts: dict = None) -> dict:
     cmd = [sys.executable, str(ROOT / "scripts" / "solve_one.py"), "--method", method,
            "--instance", str(inst_path), "--time-limit", str(args.time_limit),
            "--threads", str(args.threads), "--out", str(out)]
+    if opts:
+        cmd += ["--opt"] + [f"{k}={v}" for k, v in opts.items()]
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     t0 = time.perf_counter()
-    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env)
-    try:
-        _, err = proc.communicate(timeout=args.time_limit + args.grace)
-    except subprocess.TimeoutExpired:
-        _kill_tree(proc)
-        proc.communicate()
+    with tempfile.TemporaryFile() as errf:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=errf, env=env)
+        killed = _watch(proc, args.time_limit + args.grace, args.mem_limit * 2**30)
+        errf.seek(0)
+        err = errf.read()
+    if killed:
         elapsed = round(time.perf_counter() - t0, 3)
         if out.exists():          # incumbent reported before the kill -> FEAS
             rec = json.loads(out.read_text(encoding="utf-8"))
@@ -80,9 +121,11 @@ def run_job(method: str, inst_path: Path, out: Path, args) -> dict:
             rec["status"], rec["time"] = "FEAS", elapsed
             rec["stats"]["killed"] = True
         else:
-            rec = {"method": method, "instance": inst_path.stem, "status": "TO", "peak": None,
+            rec = {"method": method, "instance": inst_path.stem, "status": killed, "peak": None,
                    "lower_bound": None, "time": elapsed, "solution": None,
                    "stats": {"killed": True, "time_limit": args.time_limit}}
+        if killed == "MEMOUT":
+            rec["stats"]["memout"] = args.mem_limit
         out.write_text(json.dumps(rec), encoding="utf-8")
         return rec
     if not out.exists():
@@ -127,7 +170,7 @@ def summarize(run_dir: Path) -> None:
         for r in rows:
             if r["method"] == m:
                 cnt[r["status"]] += 1
-        print(f"{m:22s} {cnt['OPT']:5d} {cnt['FEAS']:5d} {cnt['TO']:5d} {cnt['ERROR'] + cnt['INFEAS']:5d}")
+        print(f"{m:22s} {cnt['OPT']:5d} {cnt['FEAS']:5d} {cnt['TO']:5d} {cnt['ERROR'] + cnt['INFEAS'] + cnt['MEMOUT']:5d}")
     if conflicts:
         print("\n!! OPT CONFLICTS (encoding/solver bug):")
         for inst, opts, best in conflicts:
@@ -148,6 +191,7 @@ def main() -> None:
     ap.add_argument("--max-nc", type=int)
     ap.add_argument("--time-limit", type=float, default=600.0)
     ap.add_argument("--grace", type=float, default=15.0, help="extra seconds before a hard kill")
+    ap.add_argument("--mem-limit", type=float, default=3.0, help="GB per run, 0 = no limit")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=4, help="parallel runs")
     ap.add_argument("--force", action="store_true", help="re-run existing results")

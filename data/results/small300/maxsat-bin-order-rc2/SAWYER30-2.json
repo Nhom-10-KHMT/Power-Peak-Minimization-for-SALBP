@@ -1,0 +1,1 @@
+{"method": "maxsat-bin-order-rc2", "instance": "SAWYER30-2", "status": "TO", "peak": null, "lower_bound": null, "time": 315.301, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

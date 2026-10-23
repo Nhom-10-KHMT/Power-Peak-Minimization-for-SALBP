@@ -1,0 +1,1 @@
+{"method": "maxsat-bin-order-rc2", "instance": "BUXEY-3", "status": "TO", "peak": null, "lower_bound": null, "time": 315.317, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}
