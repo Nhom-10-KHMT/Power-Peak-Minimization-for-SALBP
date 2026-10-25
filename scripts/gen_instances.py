@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from salb3pm.bounds import lower_bounds, upper_bound  # noqa: E402
+from salb3pm.bounds import lower_bounds, upper_bounds  # noqa: E402
 from salb3pm.instance import Instance, parse_in2  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
@@ -77,13 +77,15 @@ def main() -> None:
                                   "m_proven_optimal": r["m_proven_optimal"] == "1",
                                   "w_range": [W_MIN, W_MAX], "seed": args.seed, "size_class": cls})
             inst.save(OUT / f"{name}.json")
-            lb = lower_bounds(inst)
+            lb, ub = lower_bounds(inst), upper_bounds(inst)
             catalog.append({"name": name, "family": family, "n": inst.n, "m": m, "c": c,
                             "num_prec": len(prec), "nc": inst.n * c, "size_class": cls,
                             "m_proven_optimal": int(inst.meta["m_proven_optimal"]),
                             "lb_task": lb["task"], "lb_energy": lb["energy"],
-                            "lb_compulsory": lb["compulsory"], "lb": lb["best"],
-                            "ub_mlargest": upper_bound(inst)})
+                            "lb_compulsory": lb["compulsory"], "lb_energetic": lb["energetic"],
+                            "lb": lb["best"], "ub_mlargest": ub["m_largest"],
+                            "ub_heuristic": ub["heuristic"] if ub["heuristic"] is not None else "",
+                            "ub": ub["best"]})
 
     for ex in paper_examples():
         ex.save(OUT / "examples" / f"{ex.name}.json")

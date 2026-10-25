@@ -48,7 +48,7 @@ def _overload_sets(inst: Instance, sol: Solution, best: int, shrink: bool) -> Se
     return sets
 
 
-def solve_sat_iter(inst: Instance, time_limit: float = 600.0, encoding: str = "direct", amo: str = "pairwise",
+def solve_sat_iter(inst: Instance, time_limit: float = 600.0, encoding: str = "direct", amo: str = "seqcounter",
                    sat_solver: str = "cadical195", shrink_cuts: bool = False, use_lb: bool = True,
                    method_name: str = "sat-iter", on_incumbent=None, **_) -> SolveResult:
     t0 = time.perf_counter()

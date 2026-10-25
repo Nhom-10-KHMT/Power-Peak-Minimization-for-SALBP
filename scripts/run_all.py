@@ -106,7 +106,7 @@ def run_job(method: str, inst_path: Path, out: Path, args, opts: dict = None) ->
            "--threads", str(args.threads), "--out", str(out)]
     if opts:
         cmd += ["--opt"] + [f"{k}={v}" for k, v in opts.items()]
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", SALB3PM_MEM_LIMIT_GB=str(args.mem_limit))
     t0 = time.perf_counter()
     with tempfile.TemporaryFile() as errf:
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=errf, env=env)
@@ -114,7 +114,8 @@ def run_job(method: str, inst_path: Path, out: Path, args, opts: dict = None) ->
         errf.seek(0)
         err = errf.read()
     if killed:
-        elapsed = round(time.perf_counter() - t0, 3)
+        # the kill happens up to `grace` seconds late; a killed run counts as the full limit
+        elapsed = args.time_limit if killed == "TO" else round(time.perf_counter() - t0, 3)
         if out.exists():          # incumbent reported before the kill -> FEAS
             rec = json.loads(out.read_text(encoding="utf-8"))
             rec.pop("partial", None)

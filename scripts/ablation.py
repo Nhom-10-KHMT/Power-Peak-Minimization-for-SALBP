@@ -39,17 +39,9 @@ PB_STUDY = ["binmerge", "seqcounter", "sortnetwrk", "adder", "bdd"]
 
 
 def configs(amos, pbs):
-    seen = []
-    for a in amos:
-        seen.append(("amo", a, BASE_PB))
-    for p in pbs:
-        seen.append(("pb", BASE_AMO, p))
-    out, keys = [], set()
-    for study, a, p in seen:
-        if (a, p) not in keys:
-            keys.add((a, p))
-            out.append((a, p))
-    return out
+    """AMO study then PB study, without repeating the shared baseline."""
+    out = [(a, BASE_PB) for a in amos] + [(BASE_AMO, p) for p in pbs]
+    return list(dict.fromkeys(out))
 
 
 def tag(amo: str, pb: str) -> str:

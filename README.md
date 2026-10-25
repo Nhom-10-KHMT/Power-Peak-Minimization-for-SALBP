@@ -9,7 +9,9 @@ Bài tập lớn số 2 – môn Các vấn đề hiện đại trong Khoa học
 ```
 salb3pm/
   instance.py, solution.py   dữ liệu, đọc .IN2, verifier độc lập (precedence, overlap, cycle, peak)
-  bounds.py                  LB (max w, năng lượng, phần bắt buộc), UB (m giá trị w lớn nhất), cửa sổ trạm
+  bounds.py                  LB (max w, năng lượng, phần bắt buộc, energetic), UB (min của m giá trị w lớn nhất
+                             và đỉnh lời giải heuristic), cửa sổ trạm
+  heuristic.py               heuristic xây dựng ngẫu nhiên (xếp trạm + xếp lịch) cho UB và lời giải ban đầu
   encoding/direct.py         mã hóa trực tiếp (báo cáo §3.2), AMO chọn được
   encoding/order.py          order encoding (báo cáo §3.3)
   encoding/amo.py            AMO/EO: CardEnc của PySAT + commander, product tự cài
@@ -21,9 +23,11 @@ salb3pm/
 scripts/
   gen_instances.py           sinh 269 instance từ SALBP-1 (data/instances, catalog.csv)
   solve_one.py               giải 1 instance bằng 1 phương pháp (tiến trình riêng)
-  run_all.py                 chạy benchmark song song, tiếp tục được, kiểm tra chéo OPT
+  run_all.py                 chạy benchmark song song, tiếp tục được, giới hạn RAM, kiểm tra chéo OPT
+  ablation.py                ablation AMO/PB cho SAT-inc (mục 3.2)
+  make_figures.py            hình cactus/scatter và bảng LaTeX từ summary.csv (mục 3.5)
   check_env.py               kiểm tra solver và license
-tests/                       test_amo.py, test_models.py
+tests/                       test_amo.py, test_models.py, test_core.py, test_bruteforce.py
 data/raw, data/instances     dữ liệu gốc Scholl (1993) và instance đã sinh
 report/                      main.tex, main.pdf (template cas-sc)
 ```
@@ -32,8 +36,10 @@ report/                      main.tex, main.pdf (template cas-sc)
 
 ```bash
 python scripts/gen_instances.py                       # seed 2026
+python tests/test_core.py                             # cận, verifier, parser, sinh instance
 python tests/test_models.py                           # mọi phương pháp ra đúng tối ưu 2 ví dụ
-python scripts/run_all.py --run small300 --size small --time-limit 300 --jobs 8 \
+python tests/test_bruteforce.py                       # 30 instance ngẫu nhiên, so với vét cạn
+python scripts/run_all.py --run small300 --size small --time-limit 300 --jobs 8 --mem-limit 3 \
     --methods sat-inc sat-iter maxsat-bin-rc2 gurobi cplex-mip cplex-cp cpsat
 ```
 Danh sách phương pháp: xem `salb3pm/models/__init__.py`.

@@ -7,6 +7,8 @@ soft: unary (¬U[k], 1)  -> cost = W* - LB
 Back-ends:
   * "rc2": PySAT RC2 in-process (no internal time limit; the benchmark runner kills it)
   * external WCNF solvers (e.g. MaxHS) through `solve_wcnf_external`.
+Neither reports intermediate solutions, so the heuristic solution (heuristic.py), if any,
+is reported first as the incumbent: a run killed at the time limit is then FEAS, not TO.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from pysat.formula import WCNF
 from ..bounds import lower_bound, upper_bound
 from ..encoding import make_encoding
 from ..encoding.power import BinaryPeak, UnaryPeak
+from ..heuristic import cached_heuristic_solution
 from ..instance import Instance
 from ..result import FEASIBLE, INFEASIBLE, OPTIMAL, TIMEOUT, SolveResult
 from ..solution import compute_peak
@@ -43,7 +46,7 @@ def build_wcnf(inst: Instance, peak_repr: str, amo: str, pb: str, encoding: str 
 
 def solve_maxsat(inst: Instance, time_limit: float = 600.0, peak_repr: str = "binary", encoding: str = "direct",
                  amo: str = "seqcounter", pb: str = "binmerge", backend: str = "rc2",
-                 method_name: Optional[str] = None, **_) -> SolveResult:
+                 method_name: Optional[str] = None, on_incumbent=None, **_) -> SolveResult:
     t0 = time.perf_counter()
     wcnf, enc, peak, lb = build_wcnf(inst, peak_repr, amo, pb, encoding)
     build_time = time.perf_counter() - t0
@@ -52,6 +55,13 @@ def solve_maxsat(inst: Instance, time_limit: float = 600.0, peak_repr: str = "bi
                       stats={"n_vars": wcnf.nv, "n_clauses": len(wcnf.hard) + len(wcnf.soft),
                              "n_soft": len(wcnf.soft), "build_time": round(build_time, 3),
                              "encoding": encoding, "amo": amo, "pb": pb, "peak_repr": peak_repr, "backend": backend})
+    heur = cached_heuristic_solution(inst)
+    if heur is not None:
+        res.solution, res.peak, res.status = heur, compute_peak(inst, heur), FEASIBLE
+        res.stats["heuristic_peak"] = res.peak
+        if on_incumbent is not None:
+            res.time = time.perf_counter() - t0
+            on_incumbent(res)
 
     if backend == "rc2":
         cls = RC2Stratified if peak_repr == "binary" else RC2
@@ -63,12 +73,16 @@ def solve_maxsat(inst: Instance, time_limit: float = 600.0, peak_repr: str = "bi
 
     if model is not None:
         sol = enc.decode(model)
-        res.solution, res.peak = sol, compute_peak(inst, sol)
+        p = compute_peak(inst, sol)
+        if optimal or res.peak is None or p < res.peak:
+            res.solution, res.peak = sol, p
         res.status = OPTIMAL if optimal else FEASIBLE
         if optimal:
             res.lower_bound = res.peak
-    else:
-        res.status = INFEASIBLE if optimal else TIMEOUT
+    elif optimal:
+        res.solution, res.peak, res.status = None, None, INFEASIBLE
+    elif res.solution is None:
+        res.status = TIMEOUT
     res.time = time.perf_counter() - t0
     return res
 
@@ -81,7 +95,11 @@ def solve_maxsat(inst: Instance, time_limit: float = 600.0, peak_repr: str = "bi
 EXTERNAL = {
     "maxhs": os.environ.get("SALB3PM_MAXHS", "wsl maxhs -printSoln -printBstSoln -verb=0 -cpu-lim={timeout} {wcnf}"),
 }
-EXTERNAL_GRACE = 30.0                     # extra wall-clock seconds before we kill the solver
+EXTERNAL_GRACE = 10.0     # extra wall-clock seconds before we kill the solver; must stay below
+                          # run_all.py --grace, or the runner kills wsl.exe first
+# Memory cap (GB) for solvers run inside WSL, where the runner cannot measure their memory.
+# run_all.py passes its --mem-limit through this variable.
+MEM_ENV = "SALB3PM_MEM_LIMIT_GB"
 
 
 def _to_wsl_path(path: str) -> str:
@@ -106,15 +124,30 @@ def solve_wcnf_external(wcnf: WCNF, backend: str, time_limit: float, stats: dict
                 f.write(f"{w} {' '.join(map(str, cl))} 0\n")
         file_arg = _to_wsl_path(path) if template.startswith("wsl") else path
         limit = max(1, int(time_limit))
-        cmd = shlex.split(template.format(wcnf=file_arg, timeout=limit), posix=False)
+        command = template.format(wcnf=file_arg, timeout=limit)
+        mem_gb = float(os.environ.get(MEM_ENV, "0") or 0)
+        if command.startswith("wsl ") and mem_gb > 0:
+            # ulimit inside WSL: the Windows-side runner only sees the small wsl.exe process
+            cmd = ["wsl", "bash", "-c", f"ulimit -v {int(mem_gb * 2**20)}; exec {command[4:]}"]
+            stats["external_mem_limit_gb"] = mem_gb
+        else:
+            cmd = shlex.split(command, posix=False)
         try:
             proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True,
                                   timeout=limit + EXTERNAL_GRACE)
             out = proc.stdout
             stats["external_returncode"] = proc.returncode
+            if proc.returncode != 0 and b"\ns " not in b"\n" + out:
+                # no status line: the solver did not run (e.g. not installed) or crashed
+                raise RuntimeError(f"{backend} failed (exit {proc.returncode}): "
+                                   f"{proc.stderr.decode(errors='replace')[-300:]}")
         except subprocess.TimeoutExpired as e:
             out = e.stdout or b""
             stats["external_timeout"] = True
+            if command.startswith("wsl "):
+                # killing wsl.exe leaves the solver running inside WSL
+                exe = shlex.split(command[4:])[0].rsplit("/", 1)[-1]
+                subprocess.run(["wsl", "pkill", "-x", exe], capture_output=True)
         return _parse_maxsat_output(out.decode("utf-8", errors="replace"), wcnf.nv)
     finally:
         os.remove(path)
