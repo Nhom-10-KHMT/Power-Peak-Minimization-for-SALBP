@@ -11,18 +11,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import time
 import traceback
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from salb3pm.instance import load_instance  # noqa: E402
-from salb3pm.models import get_method  # noqa: E402
-from salb3pm.result import ERROR, SolveResult  # noqa: E402
-from salb3pm.solution import VerificationError, verify  # noqa: E402
+from salb3pm.instance import load_instance
+from salb3pm.models import get_method
+from salb3pm.result import ERROR, SolveResult
+from salb3pm.solution import VerificationError, verify
 
 
 def parse_opts(items):

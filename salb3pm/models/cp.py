@@ -1,15 +1,18 @@
 """Constraint-programming baselines (report §5): OR-Tools CP-SAT and CPLEX CP Optimizer.
 
-Both use the station windows and W ∈ [LB, UB] like the SAT models.
+Both use the station windows and W ∈ [LB, UB] like the SAT models, and receive the heuristic
+solution (whose peak may be the UB) as a starting point.
 """
 
 from __future__ import annotations
 
 import time
 
-from ..bounds import lower_bound, station_windows, upper_bound
+from ..bounds import lower_bound, upper_bound
+from ..graph import station_windows
+from ..heuristic import cached_heuristic_solution
 from ..instance import Instance
-from ..result import FEASIBLE, INFEASIBLE, OPTIMAL, TIMEOUT, SolveResult
+from ..result import FEASIBLE, INFEASIBLE, OPTIMAL, SolveResult
 from ..solution import Solution, compute_peak
 
 
@@ -41,6 +44,14 @@ def solve_cpsat(inst: Instance, time_limit: float = 600.0, threads: int = 1,
     md.AddCumulative([md.NewFixedSizeIntervalVar(start[i], inst.t[i], f"a{i}") for i in inst.tasks],
                      inst.w, W)
     md.Minimize(W)
+    heur = cached_heuristic_solution(inst)
+    if heur is not None:
+        for i in inst.tasks:
+            md.AddHint(start[i], heur.start[i])
+            md.AddHint(st[i], heur.station[i])
+            for s in range(win[i][0], win[i][1] + 1):
+                md.AddHint(X[i, s], heur.station[i] == s)
+        md.AddHint(W, compute_peak(inst, heur))
     build_time = time.perf_counter() - t0
 
     solver = cp_model.CpSolver()
@@ -94,6 +105,18 @@ def solve_cplex_cp(inst: Instance, time_limit: float = 600.0, threads: int = 1,
     W = md.integer_var(lb, ub, name="W")
     md.add(md.sum(md.pulse(a[i], inst.w[i]) for i in inst.tasks) <= W)
     md.add(md.minimize(W))
+    heur = cached_heuristic_solution(inst)
+    if heur is not None:
+        sp = md.create_empty_solution()
+        for i in inst.tasks:
+            sp.add_interval_var_solution(a[i], presence=True, start=heur.start[i], size=inst.t[i])
+            for s in range(win[i][0], win[i][1] + 1):
+                present = heur.station[i] == s
+                sp.add_interval_var_solution(alt[i, s], presence=present,
+                                             start=heur.start[i] if present else None,
+                                             size=inst.t[i] if present else None)
+        sp.add_integer_var_solution(W, compute_peak(inst, heur))
+        md.set_starting_point(sp)
     build_time = time.perf_counter() - t0
 
     r = md.solve(TimeLimit=max(1.0, time_limit - build_time), Workers=threads, LogVerbosity="Quiet")

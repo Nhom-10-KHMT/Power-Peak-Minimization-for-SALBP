@@ -7,15 +7,12 @@ Run with `python -m pytest tests/test_amo.py` or `python tests/test_amo.py`.
 from __future__ import annotations
 
 import itertools
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pysat.formula import IDPool  # noqa: E402
-from pysat.solvers import Solver  # noqa: E402
+from pysat.formula import IDPool
+from pysat.solvers import Solver
 
-from salb3pm.encoding.amo import AMO_ENCODINGS, at_most_one, exactly_one  # noqa: E402
+from salb3pm.encoding.amo import AMO_ENCODINGS, at_most_one, exactly_one
 
 MAX_K = 8
 

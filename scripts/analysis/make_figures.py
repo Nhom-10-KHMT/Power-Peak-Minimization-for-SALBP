@@ -28,9 +28,9 @@ import cnsplots
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RES_ROOT = ROOT / "data" / "results"
 CATALOG = ROOT / "data" / "instances" / "catalog.csv"
 FIG_DIR = ROOT / "report" / "figures"
@@ -204,7 +204,7 @@ def tab_solvers(by_m, best: str, cat, tl: float) -> str:
             out.append(f"\\textbf{{{s}}}" if o == top and top > 0 else s)
         return f"{name} & {len(names)} & " + " & ".join(out) + "\\\\"
 
-    head = " & ".join(tex(label(m)) for m in cols[:-1]) + f" & Best SAT/MaxSAT\\\\"
+    head = " & ".join(tex(label(m)) for m in cols[:-1]) + " & Best SAT/MaxSAT\\\\"
     lines = [f"\\begin{{tabular}}{{lr {'c' * (len(cols) - 1)} c}}", "\\toprule",
              "Family & \\#I & " + head, "\\midrule"]
     for f in sorted(fam, key=lambda f: (int(cat[fam[f][0]]["n"]), f)):

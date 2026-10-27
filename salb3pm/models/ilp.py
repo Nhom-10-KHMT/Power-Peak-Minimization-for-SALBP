@@ -8,16 +8,19 @@
     (9) Σ_j w_j Σ_{τ=t-t_j+1}^{t} B[j,τ] ≤ W
 
 With `preprocess=True` (default, same as the SAT models) X is restricted to the station
-windows and W to [LB, UB].
+windows and W to [LB, UB]. UB may be the peak of the heuristic solution, which then has to
+be given as a MIP start: otherwise the tight bound cuts off every easy incumbent.
 """
 
 from __future__ import annotations
 
 import math
 import time
-from typing import Dict, List, Tuple
+from typing import Dict
 
-from ..bounds import lower_bound, station_windows, upper_bound
+from ..bounds import lower_bound, upper_bound
+from ..graph import station_windows
+from ..heuristic import cached_heuristic_solution
 from ..instance import Instance
 from ..result import FEASIBLE, INFEASIBLE, OPTIMAL, TIMEOUT, SolveResult
 from ..solution import Solution, compute_peak
@@ -32,6 +35,16 @@ class _Structure:
         self.lb = lower_bound(inst) if preprocess else 0
         self.ub = upper_bound(inst)
         self.st = [range(e, l + 1) for e, l in self.win]
+        self.start_sol = cached_heuristic_solution(inst) if preprocess else None
+
+    def start_values(self, X: Dict, B: Dict):
+        """(variable, value) pairs of the heuristic solution, for a MIP start."""
+        sol = self.start_sol
+        if sol is None:
+            return []
+        out = [(v, 1.0 if sol.station[i] == s else 0.0) for (i, s), v in X.items()]
+        out += [(v, 1.0 if sol.start[i] == t else 0.0) for (i, t), v in B.items()]
+        return out
 
     def common(self, i: int, j: int) -> range:
         return range(max(self.win[i][0], self.win[j][0]), min(self.win[i][1], self.win[j][1]) + 1)
@@ -63,6 +76,10 @@ def solve_gurobi(inst: Instance, time_limit: float = 600.0, threads: int = 1,
     W = m.addVar(lb=S.lb, ub=S.ub, vtype=GRB.INTEGER)
     _add_constraints(inst, S, X, B, W, lambda e: m.addConstr(e), gp.quicksum)
     m.setObjective(W, GRB.MINIMIZE)
+    for v, val in S.start_values(X, B):
+        v.Start = val
+    if S.start_sol is not None:
+        W.Start = compute_peak(inst, S.start_sol)
     m.Params.TimeLimit = max(1.0, time_limit - (time.perf_counter() - t0))
     m.Params.Threads = threads
     build_time = time.perf_counter() - t0
@@ -98,6 +115,13 @@ def solve_cplex_mip(inst: Instance, time_limit: float = 600.0, threads: int = 1,
     W = m.integer_var(lb=S.lb, ub=S.ub)
     _add_constraints(inst, S, X, B, W, m.add_constraint, m.sum)
     m.minimize(W)
+    if S.start_sol is not None:
+        start = m.new_solution()
+        for v, val in S.start_values(X, B):
+            if val:
+                start.add_var_value(v, val)
+        start.add_var_value(W, compute_peak(inst, S.start_sol))
+        m.add_mip_start(start)
     m.parameters.threads = threads
     m.set_time_limit(max(1.0, time_limit - (time.perf_counter() - t0)))
     build_time = time.perf_counter() - t0

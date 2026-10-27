@@ -14,15 +14,13 @@ from __future__ import annotations
 import argparse
 import csv
 import random
-import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
-from salb3pm.bounds import lower_bounds, upper_bounds  # noqa: E402
-from salb3pm.instance import Instance, parse_in2  # noqa: E402
+from salb3pm.bounds import lower_bounds, upper_bounds
+from salb3pm.instance import Instance, parse_in2
 
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "instances"

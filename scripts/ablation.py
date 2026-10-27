@@ -20,18 +20,15 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
 
-from run_all import RES_ROOT, run_job, select_instances  # noqa: E402
-from salb3pm.encoding.amo import AMO_ENCODINGS  # noqa: E402
+from salb3pm.bench import RES_ROOT, run_job, select_instances
+from salb3pm.encoding.amo import AMO_ENCODINGS
 
 METHOD = "sat-inc"
 BASE_AMO, BASE_PB = "seqcounter", "binmerge"

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "salb3pm"
+version = "0.1.0"
+description = "SAT/MaxSAT, ILP and CP models for SALBP with power peak minimization (SALB3PM)"
+requires-python = ">=3.9"
+# Solver packages and pinned versions: see requirements.txt
+
+[tool.setuptools.packages.find]
+include = ["salb3pm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

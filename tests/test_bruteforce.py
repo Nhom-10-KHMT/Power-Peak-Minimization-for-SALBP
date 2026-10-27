@@ -14,22 +14,20 @@ from __future__ import annotations
 
 import itertools
 import random
-import sys
-from pathlib import Path
 from typing import Optional
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from salb3pm.bounds import lower_bound, station_windows, upper_bound  # noqa: E402
-from salb3pm.heuristic import heuristic_solution  # noqa: E402
-from salb3pm.instance import Instance  # noqa: E402
-from salb3pm.models import get_method  # noqa: E402
-from salb3pm.result import OPTIMAL  # noqa: E402
-from salb3pm.solution import Solution, VerificationError, verify  # noqa: E402
+from salb3pm.bounds import lower_bound, upper_bound
+from salb3pm.graph import station_windows
+from salb3pm.heuristic import heuristic_solution
+from salb3pm.instance import Instance
+from salb3pm.models import get_method
+from salb3pm.result import OPTIMAL
+from salb3pm.solution import Solution, VerificationError, verify
 
 N_INSTANCES = 30
 METHODS = ["sat-iter", "sat-iter-shrink", "sat-inc", "sat-inc-order", "sat-iter-order",
-           "maxsat-unary-rc2", "maxsat-bin-rc2", "maxsat-bin-order-rc2", "cpsat"]
+           "maxsat-unary-rc2", "maxsat-bin-rc2", "maxsat-bin-order-rc2", "maxsat-bin-evalmaxsat", "cpsat"]
 
 
 def random_instance(rng: random.Random, k: int) -> Instance:
