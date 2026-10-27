@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "BOWMAN8-1", "status": "OPT", "peak": 130, "lower_bound": 130, "time": 0.139, "solution": {"station": [0, 1, 2, 3, 2, 3, 4, 3], "start": [9, 0, 0, 0, 12, 5, 0, 17]}, "stats": {"n_vars": 115, "n_constrs": 1050, "build_time": 0.052, "threads": 1, "n": 8, "m": 5, "c": 20, "time_limit": 300.0}}

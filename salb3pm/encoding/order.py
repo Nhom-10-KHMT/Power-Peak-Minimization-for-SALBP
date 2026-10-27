@@ -22,7 +22,7 @@ from typing import Dict, List, Tuple, Union
 
 from pysat.formula import IDPool
 
-from ..bounds import station_windows
+from ..graph import station_windows
 from ..instance import Instance
 from ..solution import Solution
 

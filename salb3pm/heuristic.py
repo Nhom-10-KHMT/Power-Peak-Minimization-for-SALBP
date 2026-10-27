@@ -18,6 +18,7 @@ import random
 import time
 from typing import List, Optional
 
+from .graph import transitive_closure
 from .instance import Instance
 from .solution import Solution, compute_peak
 
@@ -90,8 +91,6 @@ def _schedule(inst: Instance, stations: List[List[int]], passes: int = 3) -> Sol
 
 def heuristic_solution(inst: Instance, seed: int = 0, tries: int = 100,
                        time_budget: float = 2.0) -> Optional[Solution]:
-    from .bounds import transitive_closure
-
     succ_all = transitive_closure(inst.successors())
     prio = [inst.t[i] + sum(inst.t[j] for j in succ_all[i]) for i in inst.tasks]
     rng = random.Random(seed)

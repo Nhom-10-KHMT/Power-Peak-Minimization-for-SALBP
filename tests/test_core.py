@@ -7,15 +7,14 @@ from __future__ import annotations
 
 import csv
 import random
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
-from salb3pm.bounds import energetic_bound, lower_bounds, station_windows, upper_bounds  # noqa: E402
-from salb3pm.instance import Instance, load_instance, parse_in2  # noqa: E402
-from salb3pm.solution import Solution, VerificationError, verify  # noqa: E402
+from salb3pm.bounds import energetic_bound, lower_bounds, upper_bounds
+from salb3pm.graph import station_windows
+from salb3pm.instance import Instance, load_instance, parse_in2
+from salb3pm.solution import Solution, VerificationError, verify
 
 EX_PY = ROOT / "data" / "instances" / "examples" / "EX-PY.json"
 

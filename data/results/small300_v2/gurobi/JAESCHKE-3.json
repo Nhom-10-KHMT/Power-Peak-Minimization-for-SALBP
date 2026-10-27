@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "JAESCHKE-3", "status": "OPT", "peak": 207, "lower_bound": 207, "time": 0.807, "solution": {"station": [0, 1, 1, 2, 3, 4, 2, 3, 5], "start": [0, 5, 0, 0, 0, 0, 6, 4, 0]}, "stats": {"n_vars": 67, "n_constrs": 407, "build_time": 0.794, "threads": 1, "n": 9, "m": 6, "c": 8, "time_limit": 300.0}}

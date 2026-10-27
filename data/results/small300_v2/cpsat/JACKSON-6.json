@@ -1,0 +1,1 @@
+{"method": "cpsat", "instance": "JACKSON-6", "status": "OPT", "peak": 76, "lower_bound": 76, "time": 0.035, "solution": {"station": [0, 0, 1, 0, 0, 0, 1, 1, 1, 2, 2], "start": [0, 6, 6, 8, 19, 15, 11, 0, 14, 0, 17]}, "stats": {"build_time": 0.019, "threads": 1, "n": 11, "m": 3, "c": 21, "time_limit": 300.0}}

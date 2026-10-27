@@ -39,3 +39,6 @@ data/results/*.log
 Thumbs.db
 .vscode/
 .idea/
+
+*.egg-info/
+Power-Peak-Minimization-for-SALBP/
