@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "MERTENS-1", "status": "OPT", "peak": 146, "lower_bound": 146, "time": 1.867, "solution": {"station": [0, 0, 5, 2, 1, 3, 4], "start": [0, 1, 1, 3, 0, 0, 1]}, "stats": {"n_vars": 49, "n_constrs": 421, "build_time": 1.825, "threads": 1, "n": 7, "m": 6, "c": 6, "time_limit": 300.0}}

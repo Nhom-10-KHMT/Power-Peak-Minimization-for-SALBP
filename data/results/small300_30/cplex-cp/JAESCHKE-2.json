@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "JAESCHKE-2", "status": "OPT", "peak": 194, "lower_bound": 194, "time": 0.036, "solution": {"station": [0, 1, 1, 2, 3, 4, 2, 5, 6], "start": [0, 4, 0, 0, 0, 0, 6, 0, 0]}, "stats": {"build_time": 0.008, "threads": 1, "solver_status": "Optimal", "n": 9, "m": 7, "c": 7, "time_limit": 300.0}}

@@ -1,0 +1,1 @@
+{"method": "cpsat", "instance": "MERTENS-6", "status": "OPT", "peak": 50, "lower_bound": 50, "time": 0.015, "solution": {"station": [0, 0, 0, 0, 0, 1, 1], "start": [0, 1, 14, 11, 6, 11, 1]}, "stats": {"build_time": 0.007, "threads": 1, "n": 7, "m": 2, "c": 18, "time_limit": 300.0}}

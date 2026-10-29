@@ -43,6 +43,8 @@ LABELS = {
     "maxsat-unary-rc2": "MS-unary (RC2)", "maxsat-bin-rc2": "MS-bin (RC2)",
     "maxsat-bin-order-rc2": "MS-bin-O (RC2)", "maxsat-unary-maxhs": "MS-unary (MaxHS)",
     "maxsat-bin-maxhs": "MS-bin (MaxHS)", "maxsat-bin-order-maxhs": "MS-bin-O (MaxHS)",
+    "maxsat-unary-evalmaxsat": "MS-unary (EvalMaxSAT)", "maxsat-bin-evalmaxsat": "MS-bin (EvalMaxSAT)",
+    "maxsat-bin-order-evalmaxsat": "MS-bin-O (EvalMaxSAT)",
     "gurobi": "Gurobi", "cplex-mip": "CPLEX MIP", "cplex-cp": "CPLEX CP", "cpsat": "CP-SAT",
 }
 

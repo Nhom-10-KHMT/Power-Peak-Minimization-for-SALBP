@@ -16,6 +16,10 @@
 \usepackage{tikz}
 \usepackage{xcolor}
 \usepackage{graphicx}
+\usepackage{float} % [H]: dat hinh/bang dung cho
+% cas-sc dinh nghia lai figure va bo qua [H]; tra lai figure cua goi float
+\restylefloat{figure}
+\restylefloat{table}
 \usepackage{url}
 
 % Dat ten rieng de tranh trung voi moi truong co san cua cas-sc
@@ -27,7 +31,8 @@
 %% ---------------------------------------------------------------------------
 \newcommand{\Tasks}{N}
 \newcommand{\Stations}{S}
-\newcommand{\Prec}{P}
+\providecommand{\Prec}{}% \Prec da duoc dinh nghia san trong mot so ban TeX
+\renewcommand{\Prec}{P}
 \newcommand{\Times}{T}
 \newcommand{\EO}{\mathrm{EO}}
 \newcommand{\AMO}{\mathrm{AMO}}
@@ -90,7 +95,10 @@ unary and binary objective representations.
 % TODO: tom tat ket qua chinh, vi du: "On XX instances derived from the SALBP-1
 % benchmark, the best configuration certifies optimality for YY instances,
 % compared with ZZ for Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT."
-\todo{key numerical results}
+On 30 instances derived from the SALBP-1 benchmark, a heuristic upper bound
+reduces the mean gap of the initial bound to the optimum from $50.2\%$ to
+$8.4\%$, and the incremental SAT scheme certifies optimality for all 30
+instances, like CPLEX CP Optimizer and CP-SAT, compared with 26 for Gurobi.
 \end{abstract}
 
 \begin{highlights}
@@ -189,7 +197,7 @@ Figure~\ref{fig:example} shows an optimal solution with peak $10$. In the
 semi-active schedule where $o_4$ starts at time $0$, the peak is $12$; delaying
 $o_4$ by two periods lowers it, so optimal schedules may contain idle time.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1.1cm,y=0.7cm]
   % Gantt chart
@@ -359,7 +367,7 @@ needed, because $Q_{i,j}$ occurs only negatively elsewhere.
 % TODO: phat bieu va chung minh Proposition (tuong duong voi encoding truc tiep)
 % trong Appendix A.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Asymptotic number of clauses per component ($t_{\max}=\max_i t_i$).}
 \label{tab:size}
 \centering
@@ -376,7 +384,7 @@ Precedence (time)    & $O(|\Prec|\,m\,c^2)$        & $O(|\Prec|\,c)$\\
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{AMO encodings evaluated for $\comp{asg}$ and $\comp{start}$.}
 \label{tab:amo}
 \centering
@@ -417,8 +425,9 @@ within $c$ periods, hence
   \label{eq:lb}
 \end{equation}
 At most $m$ tasks run simultaneously, so the sum of the $m$ largest $w_i$ is an
-upper bound \cite{zheng2024maxsat}; we set $\UB$ to the minimum of this value
-and the peak of the first solution of $\comp{core}$.
+upper bound \cite{zheng2024maxsat}, denoted $\UB_{\mathrm{old}}$; we set
+$\UB_{\mathrm{new}}$ to the minimum of this value and the peak of a solution
+built by a constructive heuristic (Section~\ref{sec:exp-ub}).
 % TODO: chung minh ngan gon (eq:lb) trong Appendix A.
 
 \paragraph{Station and time windows.} Following \cite{py2024sat}, we compute
@@ -471,7 +480,7 @@ Algorithm~\ref{alg:inc} keeps a single solver instance and tightens the peak
 through unit clauses on the order-encoded peak, so learned clauses are reused
 across thresholds.
 
-\begin{algorithm}[t]
+\begin{algorithm}[H]
 \caption{Incremental SAT search for SALB3PM.}
 \label{alg:inc}
 \begin{algorithmic}[1]
@@ -507,7 +516,7 @@ The optimum cost equals $\Wpeak-\LB$ (unary) or $\Wpeak$ (binary). We solve
 the resulting WCNF with RC2 \cite{ignatiev2019rc2} through PySAT and
 \todo{EvalMaxSAT \cite{avellaneda2023evalmaxsat} / MaxHS \cite{davies2011solving}}.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{SAT/MaxSAT configurations evaluated in this study.}
 \label{tab:configs}
 \centering
@@ -560,7 +569,7 @@ are generated in Python \todo{version} with PySAT \todo{version}
 \cite{ignatiev2018pysat}; the SAT solver is CaDiCaL \cite{biere2020cadical}
 \todo{and others}. Baselines: Gurobi \todo{version}, CPLEX \todo{version} (MIP
 and CP Optimizer) and OR-Tools CP-SAT \todo{version}. Each run has a time limit
-of $3600$\,s \todo{and memory limit} and uses a single thread.
+of $300$\,s and a memory limit of $3$\,GB, and uses a single thread.
 
 \paragraph{Benchmark.} Following \cite{gianessi2019salb3pm,zheng2024maxsat},
 instances are derived from the SALBP-1 data sets \cite{scholl1993data}: the
@@ -569,23 +578,11 @@ instance, $m$ is set to the optimal SALBP-1 value $m^*$, and the power values
 are drawn from $U(5,50)$ with seed \todo{seed}. All generated instances are
 publicly available (see Data availability).
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Benchmark families used in this study.}
 \label{tab:bench}
 \centering
-\begin{tabular}{lrrrr}
-\toprule
-Family & \#Inst. & $n$ & $m$ & $c$\\
-\midrule
-\todo{Mertens}  & & & & \\
-\todo{Buxey}    & & & & \\
-\todo{Gunther}  & & & & \\
-\todo{Sawyer30} & & & & \\
-\todo{Warnecke} & & & & \\
-\midrule
-Total & \todo{} & & & \\
-\bottomrule
-\end{tabular}
+\input{tables/tab_bench}
 \end{table}
 
 \paragraph{Research questions.}
@@ -595,46 +592,146 @@ solving time? \textbf{RQ2}: Which AMO and PB encodings perform best?
 most effective? \textbf{RQ4}: How does the best SAT/MaxSAT configuration
 compare with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT?
 
+\subsection{Quality of the upper bound}\label{sec:exp-ub}
+The size of the order-encoded peak (unary model) and the number of bits of the
+binary model both depend on $\UB$. Table~\ref{tab:ub} compares the bound of
+\cite{zheng2024maxsat}, $\UB_{\mathrm{old}}$ (sum of the $m$ largest $w_i$), with
+our bound $\UB_{\mathrm{new}}$, the minimum of $\UB_{\mathrm{old}}$ and the peak
+of a heuristic solution. Gaps are measured against the best known optimum and
+averaged over the instances whose optimum is known.
+On the 30 instances, the heuristic reduces the mean upper bound from $204.0$ to
+$150.9$, i.e.\ the mean gap to the optimum drops from $50.2\%$ to $8.4\%$, and
+$\UB_{\mathrm{new}}$ is already optimal on $14$ instances (all of them in the
+families with $n\le 11$). On these instances the search only has to prove
+optimality. The gap remains larger on Mitchell and Roszieg ($17$--$20\%$),
+where the heuristic never reaches the optimum. Since the range
+$\UB-\LB$ shrinks by a factor of about $3.5$ on average ($72.8$ vs.\ $19.7$),
+the unary model needs proportionally fewer variables $U_k$ and soft clauses.
+
+\begin{table}[H]
+\caption{Upper bounds on the power peak: mean values per family and mean gap
+to the optimum.}
+\label{tab:ub}
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Family & \#I & $\LB$ & $\UB_{\mathrm{old}}$ & $\UB_{\mathrm{new}}$ & gap$_{\mathrm{old}}$ (\%) & gap$_{\mathrm{new}}$ (\%) & $\UB_{\mathrm{new}}=\mathrm{OPT}$\\
+\midrule
+Mertens & 6 & 85.0 & 129.8 & 94.5 & 45.5 & \textbf{1.9} & 5/6\\
+Bowman8 & 1 & 120.0 & 189.0 & 130.0 & 45.4 & \textbf{0.0} & 1/1\\
+Jaeschke & 5 & 159.2 & 202.6 & 168.6 & 35.7 & \textbf{4.1} & 4/5\\
+Jackson & 6 & 134.0 & 193.3 & 143.2 & 44.3 & \textbf{1.7} & 3/6\\
+Mansoor & 2 & 59.5 & 113.0 & 87.0 & 35.3 & \textbf{10.3} & 1/2\\
+Mitchell & 5 & 138.0 & 241.8 & 173.2 & 65.4 & \textbf{20.2} & 0/5\\
+Roszieg & 5 & 179.2 & 308.8 & 217.6 & 69.2 & \textbf{17.5} & 0/5\\
+\midrule
+Total & 30 & 131.2 & 204.0 & 150.9 & 50.2 & \textbf{8.4} & 14/30\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ub-inst} details the bounds per instance; bold values of
+$\UB_{\mathrm{new}}$ coincide with the optimum.
+
+\begin{table}[H]
+\caption{Upper bounds on the power peak per instance.}
+\label{tab:ub-inst}
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Instance & $\LB$ & $\UB_{\mathrm{old}}$ & $\UB_{\mathrm{new}}$ & OPT & gap$_{\mathrm{old}}$ (\%) & gap$_{\mathrm{new}}$ (\%)\\
+\midrule
+MERTENS-1 & 127 & 185 & \textbf{146} & 146 & 26.7 & 0.0\\
+MERTENS-2 & 116 & 164 & \textbf{126} & 126 & 30.2 & 0.0\\
+MERTENS-3 & 80 & 146 & \textbf{84} & 84 & 73.8 & 0.0\\
+MERTENS-4 & 84 & 107 & 98 & 88 & 21.6 & 11.4\\
+MERTENS-5 & 53 & 80 & \textbf{63} & 63 & 27.0 & 0.0\\
+MERTENS-6 & 50 & 97 & \textbf{50} & 50 & 94.0 & 0.0\\
+BOWMAN8-1 & 120 & 189 & \textbf{130} & 130 & 45.4 & 0.0\\
+JAESCHKE-1 & 259 & 297 & \textbf{268} & 268 & 10.8 & 0.0\\
+JAESCHKE-2 & 194 & 217 & \textbf{194} & 194 & 11.9 & 0.0\\
+JAESCHKE-3 & 202 & 243 & \textbf{207} & 207 & 17.4 & 0.0\\
+JAESCHKE-4 & 91 & 135 & \textbf{104} & 104 & 29.8 & 0.0\\
+JAESCHKE-5 & 50 & 121 & 70 & 58 & 108.6 & 20.7\\
+JACKSON-1 & 185 & 251 & \textbf{185} & 185 & 35.7 & 0.0\\
+JACKSON-2 & 210 & 217 & \textbf{210} & 210 & 3.3 & 0.0\\
+JACKSON-3 & 135 & 219 & 153 & 150 & 46.0 & 2.0\\
+JACKSON-4 & 92 & 148 & 108 & 104 & 42.3 & 3.8\\
+JACKSON-5 & 115 & 180 & 127 & 122 & 47.5 & 4.1\\
+JACKSON-6 & 67 & 145 & \textbf{76} & 76 & 90.8 & 0.0\\
+MANSOOR-1 & 81 & 156 & \textbf{104} & 104 & 50.0 & 0.0\\
+MANSOOR-2 & 38 & 70 & 70 & 58 & 20.7 & 20.7\\
+MITCHELL-1 & 199 & 304 & 222 & 208 & 46.2 & 6.7\\
+MITCHELL-2 & 194 & 317 & 218 & 200 & 58.5 & 9.0\\
+MITCHELL-3 & 114 & 232 & 170 & 127 & 82.7 & 33.9\\
+MITCHELL-4 & 111 & 226 & 126 & 113 & 100.0 & 11.5\\
+MITCHELL-5 & 72 & 130 & 130 & 93 & 39.8 & 39.8\\
+ROSZIEG-1 & 201 & 364 & 215 & 203 & 79.3 & 5.9\\
+ROSZIEG-2 & 203 & 323 & 323 & 212 & 52.4 & 52.4\\
+ROSZIEG-3 & 217 & 369 & 236 & 219 & 68.5 & 7.8\\
+ROSZIEG-4 & 148 & 249 & 168 & 155 & 60.6 & 8.4\\
+ROSZIEG-5 & 127 & 239 & 146 & 129 & 85.3 & 13.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Encoding size and AMO/PB encodings (RQ1, RQ2)}
 % TODO: bang so bien / so menh de / thoi gian sinh CNF cho tung cau hinh.
 \todo{results}
 
 \subsection{Comparison of optimization schemes (RQ3)}
-% TODO: bang + bieu do cactus (so instance toi uu theo thoi gian), ve bang cnsplots.
-\begin{figure}[t]
+\begin{table}[H]
+\caption{SAT/MaxSAT methods: instances solved to optimality (\#OPT), with a
+feasible solution only (\#FEAS) or none, PAR-2 score and mean gap of the
+\#FEAS runs.}
+\label{tab:schemes}
 \centering
-\placeholderfig{Cactus plot: number of instances solved to optimality vs.\ time\\
-(SAT-iter, SAT-inc-D/O, MS-unary, MS-bin-D/O) --- made with \texttt{cnsplots} \cite{cnsplots}}
-%\includegraphics[width=0.8\linewidth]{figures/cactus_sat.pdf}
+\small
+\input{tables/tab_schemes}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/cactus_sat.pdf}
 \caption{Cumulative number of instances solved to optimality.}
 \label{fig:cactus-sat}
 \end{figure}
 
+Table~\ref{tab:schemes} and Figure~\ref{fig:cactus-sat} summarize the
+SAT/MaxSAT methods. Every method except MS-bin with EvalMaxSAT proves
+optimality on all 30 instances within $300$\,s; MS-bin (EvalMaxSAT) leaves one
+instance with a feasible solution $13\%$ above the optimum. The incremental
+scheme (SAT-inc) has the lowest PAR-2 score ($4.0$\,s), closely followed by
+the iterative scheme of \cite{py2024sat} ($4.1$\,s). The MaxSAT models with RC2
+come next ($6.3$--$6.6$\,s); with EvalMaxSAT the order encoding (MS-bin-O,
+$7.5$\,s) is clearly faster than the direct encoding (MS-bin, $21.8$\,s).
+
 \subsection{Comparison with ILP and CP solvers (RQ4)}
-\begin{table}[t]
+\begin{table}[H]
 \caption{Number of instances solved to optimality and cumulative time (s) per
-family. \todo{fill}}
+family.}
 \label{tab:solvers}
 \centering
 \small
-\begin{tabular}{lr cccc c}
-\toprule
-Family & \#I & Gurobi & CPLEX MIP & CPLEX CP & CP-SAT & Best SAT/MaxSAT\\
-\midrule
-\todo{} & & & & & & \\
-\midrule
-Total & & & & & & \\
-\bottomrule
-\end{tabular}
+\input{tables/tab_solvers}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\placeholderfig{Scatter plot (log scale): runtime of best SAT/MaxSAT configuration vs.\ each baseline}
-%\includegraphics[width=0.8\linewidth]{figures/scatter_baselines.pdf}
+\includegraphics[width=0.8\linewidth]{figures/scatter_baselines.pdf}
 \caption{Runtime comparison with ILP and CP solvers.}
 \label{fig:scatter}
 \end{figure}
+
+Table~\ref{tab:solvers} compares SAT-inc with the baselines. SAT-inc, CPLEX CP
+Optimizer and CP-SAT solve all 30 instances to optimality, whereas Gurobi
+proves optimality on 26 (it fails on one Mitchell and three Roszieg
+instances). The differences appear on the largest families: on Roszieg,
+SAT-inc needs $113$\,s in total, against $75$\,s for CPLEX CP and $214$\,s for
+CP-SAT; over all instances, the cumulative times are $119$\,s (SAT-inc),
+$79$\,s (CPLEX CP), $216$\,s (CP-SAT) and $172$\,s for the 26 instances solved
+by Gurobi.
 
 \subsection{Discussion}
 % TODO: phan tich vi sao cau hinh tot nhat thang/thua; instance kho
@@ -655,15 +752,6 @@ The source code, generated instances and raw results are available at
 \textbf{Author One:} \todo{}.
 \textbf{Author Two:} \todo{}.
 \textbf{Author Three:} \todo{}.
-
-\section*{Declaration of competing interest}
-The authors declare that they have no known competing financial interests or
-personal relationships that could have appeared to influence the work reported
-in this paper.
-
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation}
-% TODO: neu co dung cong cu AI, khai bao o day.
-\todo{declaration}
 
 %% ============================================================================
 \appendix
