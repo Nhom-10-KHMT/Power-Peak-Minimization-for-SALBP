@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "WEE-MAG-24", "status": "TO", "peak": null, "lower_bound": null, "time": 300.078, "solution": null, "stats": {"build_time": 0.054, "threads": 1, "solver_status": "Unknown", "n": 75, "m": 30, "c": 56, "time_limit": 300.0}}

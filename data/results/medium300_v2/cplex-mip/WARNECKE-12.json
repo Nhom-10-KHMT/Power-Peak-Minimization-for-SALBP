@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "WARNECKE-12", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 262.952, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 4.0}}

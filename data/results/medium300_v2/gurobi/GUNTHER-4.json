@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "GUNTHER-4", "status": "TO", "peak": null, "lower_bound": null, "time": 300.098, "solution": null, "stats": {"n_vars": 1589, "n_constrs": 74097, "build_time": 1.438, "threads": 1, "n": 35, "m": 9, "c": 54, "time_limit": 300.0}}

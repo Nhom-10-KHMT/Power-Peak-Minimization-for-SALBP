@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "BUXEY-5", "status": "TO", "peak": null, "lower_bound": null, "time": 300.118, "solution": null, "stats": {"n_vars": 1017, "n_constrs": 43456, "build_time": 2.377, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 29, "m": 8, "c": 41, "time_limit": 300.0}}

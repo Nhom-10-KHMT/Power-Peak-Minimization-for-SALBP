@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "WEE-MAG-24", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 196.479, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 4.0}}

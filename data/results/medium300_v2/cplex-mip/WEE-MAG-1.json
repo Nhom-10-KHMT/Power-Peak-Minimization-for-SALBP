@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "WEE-MAG-1", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 305.391, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 4.0}}

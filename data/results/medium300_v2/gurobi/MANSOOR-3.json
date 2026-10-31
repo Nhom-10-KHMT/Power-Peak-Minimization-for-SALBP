@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "MANSOOR-3", "status": "OPT", "peak": 81, "lower_bound": 81, "time": 8.001, "solution": {"station": [1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1], "start": [12, 46, 0, 16, 84, 30, 0, 38, 28, 50, 60]}, "stats": {"n_vars": 880, "n_constrs": 9072, "build_time": 1.043, "threads": 1, "n": 11, "m": 2, "c": 94, "time_limit": 300.0}}

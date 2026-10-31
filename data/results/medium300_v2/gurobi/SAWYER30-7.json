@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "SAWYER30-7", "status": "TO", "peak": null, "lower_bound": null, "time": 300.099, "solution": null, "stats": {"n_vars": 1246, "n_constrs": 62060, "build_time": 1.258, "threads": 1, "n": 30, "m": 7, "c": 47, "time_limit": 300.0}}

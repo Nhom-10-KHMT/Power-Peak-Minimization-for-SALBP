@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "WARNECKE-6", "status": "TO", "peak": null, "lower_bound": null, "time": 301.279, "solution": null, "stats": {"n_vars": 2975, "n_constrs": 705117, "build_time": 33.348, "threads": 1, "n": 58, "m": 25, "c": 65, "time_limit": 300.0}}
