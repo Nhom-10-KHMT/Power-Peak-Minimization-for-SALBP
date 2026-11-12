@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "BARTHOL2-1", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 151.0, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 5.0}}

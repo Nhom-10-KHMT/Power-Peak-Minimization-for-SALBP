@@ -101,10 +101,15 @@ def run_job(method: str, inst_path: Path, out: Path, args, opts: dict = None) ->
     if killed:
         # the kill happens up to `grace` seconds late; a killed run counts as the full limit
         elapsed = args.time_limit if killed == "TO" else round(time.perf_counter() - t0, 3)
-        if out.exists():          # incumbent reported before the kill -> FEAS
+        if out.exists():
             rec = json.loads(out.read_text(encoding="utf-8"))
-            rec.pop("partial", None)
-            rec["status"], rec["time"] = "FEAS", elapsed
+            if rec.pop("partial", False):
+                # incumbent reported before the kill -> FEAS
+                rec["status"], rec["time"] = "FEAS", elapsed
+            # otherwise the run had already written its final record and was killed while
+            # exiting (e.g. slow solver shutdown): keep its own status and time
+            if rec["status"] == "FEAS" and rec.get("solution") is None:
+                rec["status"] = "TO"
             rec["stats"]["killed"] = True
         else:
             rec = {"method": method, "instance": inst_path.stem, "status": killed, "peak": None,

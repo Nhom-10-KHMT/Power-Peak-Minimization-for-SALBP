@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "S2013-N20-41", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 180.038, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 3.0}}

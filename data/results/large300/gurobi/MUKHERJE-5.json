@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "MUKHERJE-5", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 218.17, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 5.0}}

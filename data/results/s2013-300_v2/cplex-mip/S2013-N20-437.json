@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "S2013-N20-437", "status": "TO", "peak": null, "lower_bound": null, "time": 300.0, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

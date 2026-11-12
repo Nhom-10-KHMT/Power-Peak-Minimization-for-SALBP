@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "S2013-N20-118", "status": "MEMOUT", "peak": null, "lower_bound": null, "time": 98.969, "solution": null, "stats": {"killed": true, "time_limit": 300.0, "memout": 3.0}}

@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "BARTHOL2-15", "status": "TO", "peak": null, "lower_bound": null, "time": 300.332, "solution": null, "stats": {"build_time": 0.276, "threads": 1, "solver_status": "Unknown", "n": 148, "m": 37, "c": 115, "time_limit": 300.0, "lb_used": 952, "lb_energetic": 952, "ub_used": 1580, "ub_mlargest": 1580, "ub_heuristic": null}}
