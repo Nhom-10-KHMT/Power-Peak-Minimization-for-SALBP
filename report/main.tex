@@ -2,7 +2,7 @@
 %% Bao cao BTL so 2 - Cac van de hien dai KHMT
 %% De tai 9: Power Peak Minimization for SALBP (SALB3PM)
 %% Template: Elsevier CAS single column (cas-sc) - bien dich tren Overleaf
-%% Cac cho can dien duoc danh dau "TODO".
+%% Bang/hinh: scripts/analysis/make_figures.py, scripts/analysis/extra_tables.py
 %% ============================================================================
 \documentclass[a4paper,fleqn]{cas-sc}
 % Neu trang tieu de bi tran sang trang 2, doi sang:
@@ -24,6 +24,7 @@
 
 % Dat ten rieng de tranh trung voi moi truong co san cua cas-sc
 \newtheorem{prop}{Proposition}
+\newtheorem{lem}{Lemma}
 \newenvironment{prf}{\par\noindent\textit{Proof.}\ }{\hfill$\square$\par\medskip}
 
 %% ---------------------------------------------------------------------------
@@ -41,10 +42,6 @@
 \newcommand{\LB}{\mathit{LB}}
 \newcommand{\UB}{\mathit{UB}}
 \newcommand{\comp}[1]{\Phi_{\mathrm{#1}}}
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-% Khung thay the cho hinh chua co (xoa khi da co file hinh that)
-\newcommand{\placeholderfig}[1]{%
-  \fbox{\parbox[c][5cm][c]{0.8\linewidth}{\centering\small #1}}}
 
 %% ---------------------------------------------------------------------------
 %% Front matter
@@ -55,21 +52,17 @@
 \def\textpagefraction{.001}
 
 \shorttitle{SAT and MaxSAT for SALB3PM}
-\shortauthors{TODO et al.}
+\shortauthors{V.T. Pham and T.K. Nguyen}
 
 \title [mode = title]{Exact SAT and MaxSAT Approaches for the Simple Assembly
 Line Balancing Problem with Power Peak Minimization}
 
-% TODO: dien ten, ORCID, email cua cac thanh vien nhom
-\author[1]{Author One}[orcid=0000-0000-0000-0000]
-\ead{xxxxxxxx@vnu.edu.vn}
-
-\author[1]{Author Two}[orcid=0000-0000-0000-0000]
-\ead{xxxxxxxx@vnu.edu.vn}
-
-\author[1]{Author Three}[orcid=0000-0000-0000-0000]
+\author[1]{Vinh Tri Pham}
 \cormark[1]
-\ead{xxxxxxxx@vnu.edu.vn}
+\ead{24021646@vnu.edu.vn}
+
+\author[1]{Truong Khang Nguyen}
+\ead{24021526@vnu.edu.vn}
 
 \affiliation[1]{organization={Faculty of Information Technology, VNU University of Engineering and Technology},
   addressline={144 Xuan Thuy, Cau Giay},
@@ -82,30 +75,34 @@ Line Balancing Problem with Power Peak Minimization}
 The Simple Assembly Line Balancing Problem with Power Peak Minimization
 (SALB3PM) assigns tasks to an ordered sequence of workstations and schedules
 them within a fixed cycle time so that the maximum instantaneous power
-consumption of the line is minimized.
-% TODO: 1-2 cau ve khoang trong nghien cuu (SAT lap cua Py et al. chua tan dung
-% solver toi uu; MaxSAT cua Zheng et al. chua so sanh voi CP).
-In this paper, we develop exact SAT- and MaxSAT-based approaches for SALB3PM.
-We present a modular CNF encoding of the feasibility constraints, an
-order-encoding variant that reduces the dominant clause families by one
-order of magnitude, pseudo-Boolean (PB) encodings of the power constraint via
-PySAT, and three optimization schemes: iterative SAT with conflict cuts,
-incremental SAT over an order-encoded peak variable, and weighted MaxSAT with
-unary and binary objective representations.
-% TODO: tom tat ket qua chinh, vi du: "On XX instances derived from the SALBP-1
-% benchmark, the best configuration certifies optimality for YY instances,
-% compared with ZZ for Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT."
-On 30 instances derived from the SALBP-1 benchmark, a heuristic upper bound
-reduces the mean gap of the initial bound to the optimum from $50.2\%$ to
-$8.4\%$, and the incremental SAT scheme certifies optimality for all 30
-instances, like CPLEX CP Optimizer and CP-SAT, compared with 26 for Gurobi.
+consumption of the line is minimized. Existing exact approaches either solve
+a time-indexed integer program, which scales poorly, or solve a sequence of SAT
+problems with conflict cuts or a weighted MaxSAT model; they rely on weak
+bounds on the peak, on CNF formulas with millions of clauses, and have not been
+compared with constraint programming. We develop exact SAT- and MaxSAT-based
+approaches for SALB3PM: a modular CNF encoding of the feasibility constraints,
+an order-encoding variant that removes the quadratic dependence on the cycle
+time of the largest clause families, pseudo-Boolean (PB) encodings of the power
+constraint via PySAT, energetic lower bounds and a heuristic upper bound, and
+three optimization schemes (iterative SAT with conflict cuts, incremental SAT
+over an order-encoded peak, and weighted MaxSAT solved with RC2, MaxHS and
+EvalMaxSAT). On 122 instances derived from the SALBP-1 benchmarks of 1993 and
+2013, compared with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT under a
+300\,s limit, the heuristic upper bound reduces the gap of the initial bound to
+the optimum from $50.2\%$ to $8.4\%$; the order encoding reduces the formula by
+a factor of $3.2$ on average and is part of all four best configurations on 50
+medium-size instances, which certify 16 optima against 7 for Gurobi and 2 for
+CPLEX MIP; CP solvers find the best feasible solutions and dominate on
+instances with a long cycle time ($c=1000$), where time-indexed models become
+too large.
 \end{abstract}
 
 \begin{highlights}
-\item Modular SAT encoding of SALB3PM with an order-encoding variant.
-\item PB power-peak constraints encoded with PySAT and solved by SAT and MaxSAT.
-\item Tighter energy-based lower bound on the optimal power peak.
-\item Comparison with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT.
+\item Modular SAT encoding of SALB3PM and an order-encoding variant 3.2 times smaller.
+\item PB power-peak constraints encoded with PySAT and optimized by SAT and three MaxSAT solvers.
+\item Energetic lower bound and heuristic upper bound shrink the peak range by 3.5 times.
+\item Ablation of 11 AMO encodings (incl.\ commander and product) and 5 PB encodings.
+\item Comparison with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT on 122 instances.
 \end{highlights}
 
 \begin{keywords}
@@ -122,40 +119,72 @@ Order encoding
 %% ============================================================================
 \section{Introduction}\label{sec:intro}
 %% ============================================================================
-% TODO (khoang 1 trang):
-% - Boi canh: SALBP la bai toan kinh dien cua san xuat
-%   \cite{scholl2006state,boysen2022assembly}; cac bien the SALBP-F/1/2/E.
-% - Nang luong & dinh cong suat: chi phi dien theo dinh, phat thai
-%   -> SALB3PM \cite{gianessi2019salb3pm}.
-% - Cac huong da co: ILP \cite{gianessi2019salb3pm}, metaheuristic
-%   \cite{lamy2020line,delorme2023decoder}, SAT lap \cite{py2024sat},
-%   MaxSAT \cite{zheng2024maxsat}.
-% - Khoang trong: SAT lap khong dung solver toi uu; kich thuoc CNF lon
-%   (hang trieu menh de); chua co so sanh voi CP.
-% - Dong gop cua nhom (gach dau dong), vi du duoi day.
 Assembly line balancing is a central problem in production planning
-\cite{scholl2006state,boysen2022assembly}. \todo{motivation}
+\cite{scholl2006state,boysen2022assembly}. A simple assembly line consists of
+$m$ workstations arranged in sequence; every product passes through all of
+them, and each workstation must complete its tasks within the cycle time $c$.
+The simple assembly line balancing problem (SALBP) assigns the tasks to the
+workstations so that the precedence relations between tasks are respected.
+Its classical variants decide feasibility for given $m$ and $c$ (SALBP-F),
+minimize the number of stations for a given cycle time (SALBP-1), minimize the
+cycle time for a given number of stations (SALBP-2), or minimize their product
+(SALBP-E) \cite{scholl2006state}.
+
+Manufacturing is a major consumer of electricity, and industrial tariffs
+charge not only the energy consumed but also the highest power drawn during a
+billing period. Reducing power peaks therefore lowers costs and the load on the
+grid without changing the total energy. Gianessi et al.\
+\cite{gianessi2019salb3pm} introduced the Simple Assembly Line Balancing
+Problem with Power Peak Minimization (SALB3PM), in which each task draws a
+constant power while it runs and the objective is to minimize the maximum total
+power over the cycle. Unlike SALBP-1 and SALBP-2, SALB3PM also decides the order
+and the start times of the tasks inside each station, since these determine
+which tasks run simultaneously on different stations.
+
+Gianessi et al.\ \cite{gianessi2019salb3pm} proposed a time-indexed integer
+linear program (ILP); heuristics were later designed for a variant without idle
+time \cite{lamy2020line,delorme2023decoder}. Py et al.\ \cite{py2024sat} solve
+SALB3PM by a sequence of SAT calls that adds conflict cuts forbidding sets of
+tasks to run together, and Zheng et al.\ \cite{zheng2024maxsat} proposed
+weighted MaxSAT models with a unary or binary representation of the peak. These
+SAT-based approaches outperform the ILP, but three limitations remain. First,
+the CNF formulas are large: the clauses that order tasks on a station grow
+quadratically with the cycle time, and instances with a few hundred periods
+already exceed one million clauses \cite{py2024sat}. Second, the bounds on the
+peak are weak: the upper bound of \cite{zheng2024maxsat}, the sum of the $m$
+largest powers, is on average $50\%$ above the optimum on our benchmark, and the
+size of the peak representation grows with it. Third, the SAT-based methods
+have only been compared with an ILP solver, not with constraint programming
+(CP), whose scheduling constraints are a natural fit for SALB3PM.
 
 The main contributions of this paper are as follows:
 \begin{itemize}
 \item A modular CNF encoding of SALB3PM (Section~\ref{sec:sat}) together with an
   order-encoding variant \cite{crawford1994experimental,tamura2009compiling}
   that reduces the precedence and non-overlap clause families from
-  $O(|\Prec| m c^2)$ and $O(n^2 m c)$ to $O(|\Prec|(m+c))$ and $O(n^2(m+c))$.
-\item An energy-based lower bound on the optimal power peak
-  (Section~\ref{sec:bounds}).
+  $O(|\Prec|\,m\,c^2)$ and $O(n^2 m\,c)$ to $O(|\Prec|(m+c))$ and $O(n^2(m+c))$,
+  with correctness proofs (Appendix~\ref{app:proofs}).
+\item Tighter bounds on the optimal peak (Section~\ref{sec:bounds}): an
+  energetic lower bound that generalizes the energy and compulsory-part
+  bounds, and an upper bound from a constructive heuristic.
 \item Three exact optimization schemes built on PB encodings from PySAT
-  \cite{ignatiev2018pysat}: iterative SAT, incremental SAT and weighted MaxSAT.
-\item An experimental comparison with ILP and CP solvers (Gurobi, CPLEX MIP,
-  CPLEX CP Optimizer, CP-SAT) on instances derived from the SALBP-1 benchmark
-  \cite{scholl1993data}.
+  \cite{ignatiev2018pysat}: iterative SAT, incremental SAT and weighted MaxSAT,
+  the latter solved with RC2 \cite{ignatiev2019rc2}, MaxHS
+  \cite{davies2011solving} and EvalMaxSAT \cite{avellaneda2023evalmaxsat}.
+\item An ablation of 11 at-most-one (AMO) encodings, including our own
+  implementations of the commander \cite{klieber2007efficient} and product
+  \cite{chen2010new} encodings, and of 5 PB encodings.
+\item An experimental comparison with Gurobi, CPLEX MIP, CPLEX CP Optimizer and
+  CP-SAT on 122 instances derived from the SALBP-1 benchmarks of 1993
+  \cite{scholl1993data} and 2013 \cite{otto2013salbpgen}, including medium-size
+  instances and instances with a long cycle time.
 \end{itemize}
 
 The remainder of the paper is organized as follows. Section~\ref{sec:background}
 defines SALB3PM, presents its ILP formulation and reviews related work.
-Section~\ref{sec:sat} presents the SAT encodings and Section~\ref{sec:opt} the
-optimization schemes. Section~\ref{sec:cp} describes the CP models used as
-baselines. Section~\ref{sec:exp} reports the experiments and
+Section~\ref{sec:sat} presents the SAT encodings and the bounds,
+Section~\ref{sec:opt} the optimization schemes and Section~\ref{sec:cp} the CP
+models used as baselines. Section~\ref{sec:exp} reports the experiments and
 Section~\ref{sec:conclusion} concludes the paper.
 
 %% ============================================================================
@@ -258,21 +287,64 @@ successor from being placed on an earlier station than its predecessor,
 requires $i$ to finish before $j$ starts when both share a station,
 \eqref{ilp:novl} forbids overlapping tasks on a station, and
 \eqref{ilp:power} bounds the power drawn in every period by $W$.
-% Ghi chu: (ilp:cycle) la du thua khi da co cua so thoi gian + non-overlap,
-% nhung giu lai vi giup LP relaxation chat hon.
+Constraint~\eqref{ilp:cycle} is implied by the time windows and
+\eqref{ilp:novl}, but it is kept because it strengthens the linear relaxation.
+The model has $O(n(m+c))$ variables and $O(n^2 m\,c)$ constraints of type
+\eqref{ilp:novl}, which is what makes it hard to scale.
 
 \subsection{Related work}\label{sec:related}
-% TODO (khoang 0.5-1 trang):
-% - SALBP tong quan \cite{scholl2006state,boysen2022assembly}.
-% - SALB3PM: ILP \cite{gianessi2019salb3pm}; bien the khong idle + metaheuristic
-%   \cite{lamy2020line}; decoder hoan vi \cite{delorme2023decoder}.
-% - SAT lap voi cat xung dot \cite{py2024sat}: 19/21 instance toi uu, ILP 15/21.
-% - MaxSAT unary/binary \cite{zheng2024maxsat}: 97 instance; CPLEX 33,
-%   CaDiCaL 46, EvalMaxSAT (binary) 52.
-% - Ky thuat encoding: AMO/ALO \cite{sinz2005towards,klieber2007efficient,
-%   chen2010new,frisch2001solving}, PB \cite{manthey2014more,bofill2022sat},
-%   order encoding \cite{crawford1994experimental,tamura2009compiling}.
-\todo{related work}
+\paragraph{Assembly line balancing.} SALBP has been studied for more than six
+decades; Scholl and Becker \cite{scholl2006state} survey exact and heuristic
+methods for its classical variants and Boysen et al.\
+\cite{boysen2022assembly} review the developments of the last fifteen years,
+including the growing interest in energy-aware variants. The standard
+benchmark is the SALBP-1 data set of Scholl \cite{scholl1993data}, whose
+precedence graphs come from the literature; Otto et al.\
+\cite{otto2013salbpgen} later generated a larger and systematically designed
+data set with the generator SALBPGen.
+
+\paragraph{SALB3PM.} Gianessi et al.\ \cite{gianessi2019salb3pm} introduced the
+problem and the ILP of Section~\ref{sec:ilp}, solved with CPLEX on 23 instances.
+Lamy et al.\ \cite{lamy2020line} studied a variant in which tasks of a station
+are processed without idle time and proposed a metaheuristic; Delorme et al.\
+\cite{delorme2023decoder} designed a decoder for permutation-based heuristics.
+Py et al.\ \cite{py2024sat} encoded the feasibility problem in CNF and minimized
+the peak by repeatedly calling a SAT solver (Glucose through Sat4j) and adding
+clauses that forbid the set of tasks causing the current peak to run
+simultaneously; they solved 19 of 21 instances to optimality, against 15 for
+the ILP. Zheng et al.\ \cite{zheng2024maxsat} proposed the first MaxSAT models,
+in which the peak is represented in unary or in binary by soft clauses, with
+the power constraint encoded by the binary merger PB encoding of PySAT; on 97
+instances and with a 3600\,s limit, the binary model solved by EvalMaxSAT
+certified 52 optima, against 46 for the iterative SAT method of
+\cite{py2024sat} and 33 for the ILP with CPLEX. Neither SAT-based work compares
+with CP solvers, studies the size of the encoding in depth, or tightens the
+bounds on the peak, which are the topics of this paper.
+
+\paragraph{SAT encodings.} Exactly-one constraints are encoded as an
+at-least-one clause and an AMO constraint, for which many encodings exist
+\cite{biere2021handbook}:
+pairwise, sequential counter \cite{sinz2005towards}, binary (bitwise)
+\cite{frisch2001solving}, ladder \cite{gent2004new}, totalizer
+\cite{bailleux2003efficient}, commander \cite{klieber2007efficient} and
+product \cite{chen2010new}. PB constraints $\sum_i a_i l_i\le b$ can be encoded
+with BDDs \cite{een2006translating,abio2011bdds}, adders
+\cite{warners1998linear,een2006translating}, sorting networks
+\cite{een2006translating} or the binary merger \cite{manthey2014more}; Bofill
+et al.\ \cite{bofill2022sat} study their interaction with AMO constraints. The
+order encoding \cite{crawford1994experimental,tamura2009compiling} represents an
+integer $x$ by literals $[x\ge k]$; it makes comparisons between integers short
+and propagates well, which we exploit for the station and start time of every
+task and for the peak.
+
+\paragraph{MaxSAT.} Weighted partial MaxSAT minimizes the total weight of the
+falsified soft clauses subject to hard clauses \cite{bacchus2021maxsat}. We use
+three complete solvers of different families: RC2 \cite{ignatiev2019rc2}, a
+core-guided solver shipped with PySAT; MaxHS \cite{davies2011solving}, an
+implicit hitting set solver that combines a SAT solver with an ILP solver
+(CPLEX); and EvalMaxSAT \cite{avellaneda2023evalmaxsat}, a core-guided solver
+that won categories of recent MaxSAT Evaluations and performed best in
+\cite{zheng2024maxsat}.
 
 %% ============================================================================
 \section{SAT encoding}\label{sec:sat}
@@ -302,7 +374,7 @@ Table~\ref{tab:amo}.
 \item $A_{i,t}$, $t\in\Times$: task $i$ is active at time $t$.
 \end{itemize}
 
-\subsection{Direct (pairwise) encoding}\label{sec:direct}
+\subsection{Direct encoding}\label{sec:direct}
 Following \cite{py2024sat,zheng2024maxsat}:
 \begin{align}
 \comp{asg}:\ & \EO(\{X_{i,s}: s\in\Stations\})
@@ -327,11 +399,12 @@ tightens the formula, but they make decoding unambiguous).
 Clauses~\eqref{sat:prect} only order the start times; together with
 \eqref{sat:novl} they imply that $i$ completes before $j$ starts. The cycle-time
 constraint~\eqref{ilp:cycle} needs no clause: time windows and non-overlap
-already imply it.
+already imply it. Proposition~\ref{prop:direct} in
+Appendix~\ref{app:proofs} proves the encoding correct.
 
 \subsection{Order-encoding variant}\label{sec:order}
-% Y tuong lay tu order encoding (Crawford & Baker; Tamura et al.) va bai
-% Radio Mean Labeling cua nhom thay Khanh.
+The order encoding \cite{crawford1994experimental,tamura2009compiling}
+represents the station and the start time of each task by threshold literals.
 We introduce order variables
 $Y_{i,s}\Leftrightarrow(\mathrm{station}(i)\ge s)$ for $s\in\{1,\dots,m+1\}$,
 $G_{i,t}\Leftrightarrow(s_i\ge t)$ for $t\in\{0,\dots,c-t_i+1\}$, and, for each
@@ -352,7 +425,7 @@ with $t>c-t_i$ constant false.
 & \neg X_{i,s}\vee\neg X_{j,s}\vee Q_{i,j}
   && \forall i<j,\ s\in\Stations \label{ord:q}\\
 & \neg Q_{i,j}\vee\neg A_{i,t}\vee\neg A_{j,t}
-  && \forall i<j,\ t\in\Times \label{ord:novl}\\
+  && \forall i<j\ \text{not related by}\ \Prec,\ t\in\Times \label{ord:novl}\\
 & \neg Q_{i,j}\vee\neg G_{i,t}\vee G_{j,t+t_i}
   && \forall (i,j)\in\Prec,\ 0\le t\le c-t_i \label{ord:prect}
 \end{align}
@@ -362,10 +435,13 @@ Clauses~\eqref{ord:ymono}--\eqref{ord:ylink} replace $\comp{asg}$ (no AMO
 encoding is needed), \eqref{ord:precst} replaces \eqref{sat:precst},
 \eqref{ord:gmono}--\eqref{ord:act} replace $\comp{start}$ and $\comp{act}$,
 and \eqref{ord:prect} directly states $s_j\ge s_i+t_i$ when $i$ and $j$ share a
-station. Only the direction $X_{i,s}\wedge X_{j,s}\rightarrow Q_{i,j}$ is
-needed, because $Q_{i,j}$ occurs only negatively elsewhere.
-% TODO: phat bieu va chung minh Proposition (tuong duong voi encoding truc tiep)
-% trong Appendix A.
+station; it also excludes overlap for such pairs, so \eqref{ord:novl} is only
+needed for pairs not related by a precedence. Only the direction
+$X_{i,s}\wedge X_{j,s}\rightarrow Q_{i,j}$ is needed, because $Q_{i,j}$ occurs
+only negatively elsewhere. Proposition~\ref{prop:order} proves that both
+encodings have the same solutions. Table~\ref{tab:size} compares their
+asymptotic sizes; the measured sizes are reported in
+Section~\ref{sec:exp-enc}.
 
 \begin{table}[H]
 \caption{Asymptotic number of clauses per component ($t_{\max}=\max_i t_i$).}
@@ -385,23 +461,38 @@ Precedence (time)    & $O(|\Prec|\,m\,c^2)$        & $O(|\Prec|\,c)$\\
 \end{table}
 
 \begin{table}[H]
-\caption{AMO encodings evaluated for $\comp{asg}$ and $\comp{start}$.}
+\caption{AMO encodings for $\comp{asg}$ and $\comp{start}$ of the direct
+encoding ($k$ literals). All 11 encodings are evaluated in
+Section~\ref{sec:exp-enc}; the PySAT ones are called through \texttt{CardEnc}.}
 \label{tab:amo}
 \centering
 \begin{tabular}{llll}
 \toprule
-Encoding & Source & Clauses & PySAT \texttt{EncType}\\
+Encoding & Source & Clauses & Implementation\\
 \midrule
-Pairwise           & folklore                      & $O(k^2)$         & \texttt{pairwise}\\
-Sequential counter & \cite{sinz2005towards}        & $O(k)$           & \texttt{seqcounter}\\
-Binary (bitwise)   & \cite{frisch2001solving}      & $O(k\log k)$     & \texttt{bitwise}\\
-Ladder             & ---                           & $O(k)$           & \texttt{ladder}\\
-Totalizer          & ---                           & $O(k^2)$         & \texttt{totalizer}\\
-Commander          & \cite{klieber2007efficient}   & $O(k)$           & own implementation\\
-Product            & \cite{chen2010new}            & $2k+O(\sqrt{k})$ & own implementation\\
+Pairwise           & folklore                        & $O(k^2)$          & PySAT \texttt{pairwise}\\
+Sequential counter & \cite{sinz2005towards}          & $O(k)$            & PySAT \texttt{seqcounter}\\
+Binary (bitwise)   & \cite{frisch2001solving}        & $O(k\log k)$      & PySAT \texttt{bitwise}\\
+Ladder             & \cite{gent2004new}              & $O(k)$            & PySAT \texttt{ladder}\\
+Totalizer          & \cite{bailleux2003efficient}    & $O(k\log k)$      & PySAT \texttt{totalizer}\\
+Sorting / cardinality networks & \cite{een2006translating} & $O(k\log^2 k)$ & PySAT \texttt{sortnetwrk}, \texttt{cardnetwrk}\\
+Modulo totalizers  & ---                             & ---               & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
+Commander          & \cite{klieber2007efficient}     & $O(k)$            & own implementation\\
+Product            & \cite{chen2010new}              & $2k+O(\sqrt{k})$  & own implementation\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Commander and product encodings.} Since PySAT provides neither, we
+implemented them. The commander encoding splits the literals into groups of 3,
+encodes AMO inside each group pairwise, introduces one commander variable per
+group equivalent to the disjunction of the group, and recursively requires AMO
+on the commanders. The product encoding places the $k$ literals on a
+$p\times q$ grid with $p=\lceil\sqrt{k}\,\rceil$ and $q=\lceil k/p\rceil$,
+introduces a row variable $u_r$ and a column variable $v_s$, adds
+$x_{r,s}\rightarrow u_r$ and $x_{r,s}\rightarrow v_s$, and recursively requires
+AMO on the $u$ and on the $v$ variables. Both were checked against all
+assignments of up to 13 literals.
 
 \subsection{Power constraint}\label{sec:power}
 For a constant threshold $K$, the power constraint is a family of PB
@@ -410,45 +501,69 @@ constraints
   \comp{pow}(K):\quad \sum_{i\in\Tasks} w_i A_{i,t}\le K\qquad\forall t\in\Times,
   \label{eq:powK}
 \end{equation}
-translated into CNF with \texttt{PBEnc.leq} of PySAT
-\cite{ignatiev2018pysat}. We evaluate the encodings
-\texttt{seqcounter}, \texttt{sortnetwrk}, \texttt{adder}, \texttt{bdd} and
-\texttt{binmerge} \cite{manthey2014more}. To keep $K$ variable across solver
-calls, we also use an order-encoded peak (Section~\ref{sec:opt}).
+translated into CNF with \texttt{PBEnc.leq} of PySAT \cite{ignatiev2018pysat},
+which relies on PBLib. We evaluate the encodings \texttt{binmerge}
+\cite{manthey2014more}, \texttt{seqcounter}, \texttt{sortnetwrk},
+\texttt{adder} and \texttt{bdd} \cite{een2006translating,abio2011bdds}. To keep
+the threshold variable across solver calls, the peak itself is represented
+by literals (Section~\ref{sec:opt}).
 
 \subsection{Bounds and preprocessing}\label{sec:bounds}
-\paragraph{Peak bounds.} Every task runs at some time, so
-$\Wpeak\ge\max_i w_i$. Moreover, the total energy $\sum_i w_i t_i$ is consumed
-within $c$ periods, hence
+\paragraph{Lower bounds.} Every task runs at some time, so
+$\Wpeak\ge\max_i w_i$, and the total energy $\sum_i w_i t_i$ is consumed within
+$c$ periods. More generally, for a time window $[a,b)\subseteq[0,c)$ let
+$\mathrm{ov}_i(a,b)$ be the smallest overlap of task $i$ with $[a,b)$ over all
+its start times $s\in\Times_i$; as the overlap is unimodal in $s$, the minimum
+is attained at $s=0$ or $s=c-t_i$. Every solution draws at least
+$\sum_i w_i\,\mathrm{ov}_i(a,b)$ units of energy in the window, hence the
+energetic bound
 \begin{equation}
-  \LB=\max\Big(\max_{i\in\Tasks} w_i,\ \Big\lceil\frac{\sum_{i\in\Tasks} w_i t_i}{c}\Big\rceil\Big).
+  \LB=\max\Big(\max_{i\in\Tasks} w_i,\ \max_{0\le a<b\le c}
+  \Big\lceil\frac{\sum_{i\in\Tasks} w_i\,\mathrm{ov}_i(a,b)}{b-a}\Big\rceil\Big).
   \label{eq:lb}
 \end{equation}
-At most $m$ tasks run simultaneously, so the sum of the $m$ largest $w_i$ is an
-upper bound \cite{zheng2024maxsat}, denoted $\UB_{\mathrm{old}}$; we set
-$\UB_{\mathrm{new}}$ to the minimum of this value and the peak of a solution
-built by a constructive heuristic (Section~\ref{sec:exp-ub}).
-% TODO: chung minh ngan gon (eq:lb) trong Appendix A.
+The window $[0,c)$ gives the energy bound $\lceil\sum_i w_i t_i/c\rceil$, and a
+single period $[t,t+1)$ gives the compulsory-part bound: a task with
+$t_i>c/2$ is active in every period of $[c-t_i,\,t_i-1]$ whatever its start.
+We evaluate \eqref{eq:lb} in $O(n\,c^2)$ time and skip the windows other than
+$[0,c)$ and the single periods when $n\,c^2>5\cdot 10^8$.
+Proposition~\ref{prop:lb} proves the bound.
 
-\paragraph{Station and time windows.} Following \cite{py2024sat}, we compute
-for each task its earliest and latest stations,
+\paragraph{Upper bounds.} At most $m$ tasks run simultaneously, so the sum of
+the $m$ largest $w_i$ is an upper bound \cite{zheng2024maxsat}, denoted
+$\UB_{\mathrm{old}}$. We set $\UB_{\mathrm{new}}=\min(\UB_{\mathrm{old}},p_H)$,
+where $p_H$ is the peak of a solution built by a randomized constructive
+heuristic. The heuristic first packs the tasks into stations $1,\dots,m$, each
+time choosing among the available tasks that still fit into the cycle time the
+one with the largest positional weight $t_i+\sum_{j\in\mathrm{Succ}^*(i)}t_j$
+perturbed by random noise; it then schedules the tasks of each station in
+packing order, giving each task the start time that minimizes the peak of the
+power profile built so far, and re-optimizes one station at a time against the
+others. It is restarted up to 100 times (at most 2\,s) with a fixed seed. The
+heuristic solution is also given to every solver as a starting point
+(Section~\ref{sec:exp-setup}).
+
+\paragraph{Station windows.} Following \cite{py2024sat}, we compute for each
+task its earliest and latest stations,
 \begin{equation}
   E_i=\Big\lceil\frac{t_i+\sum_{h\in\mathrm{Pred}^*(i)}t_h}{c}\Big\rceil,\qquad
   L_i=m+1-\Big\lceil\frac{t_i+\sum_{h\in\mathrm{Succ}^*(i)}t_h}{c}\Big\rceil,
+  \label{eq:windows}
 \end{equation}
 where $\mathrm{Pred}^*$ and $\mathrm{Succ}^*$ denote transitive predecessors and
-successors, and add the unit clauses $\neg X_{i,s}$ for $s\notin[E_i,L_i]$
-(in the order variant: $Y_{i,E_i}$ and $\neg Y_{i,L_i+1}$). Tasks with
-$t_i>c/2$ are necessarily active in the periods $[c-t_i,\,t_i-1]$.
-% TODO: mo ta them cua so thoi gian bat dau neu nhom cai dat.
+successors, and only create the variables $X_{i,s}$ with $s\in[E_i,L_i]$ (in the
+order variant: $Y_{i,E_i}$ and $\neg Y_{i,L_i+1}$ are fixed), which is
+equivalent to the unit clauses $\comp{pre}$. The same windows are given to the
+ILP and CP models.
 
 %% ============================================================================
 \section{Optimization schemes}\label{sec:opt}
 %% ============================================================================
 
-\subsection{Order-encoded peak}
-We introduce $U_k\Leftrightarrow(\Wpeak\ge k)$ for $k\in\{\LB+1,\dots,\UB\}$
-(the order encoding of the peak; $U_k$ is constant true for $k\le\LB$) and
+\subsection{Representations of the peak}
+\paragraph{Unary (order-encoded) peak.} We introduce
+$U_k\Leftrightarrow(\Wpeak\ge k)$ for $k\in\{\LB+1,\dots,\UB\}$ (the order
+encoding of the peak; $U_k$ is constant true for $k\le\LB$) and
 replace~\eqref{eq:powK} by
 \begin{align}
 & \neg U_{k+1}\vee U_k && \LB<k<\UB \label{eq:umono}\\
@@ -456,8 +571,9 @@ replace~\eqref{eq:powK} by
   && \forall t\in\Times. \label{eq:upow}
 \end{align}
 If $\Wpeak=\LB+\sum_k U_k$, then $\sum_k\neg U_k=\UB-\Wpeak$, so
-\eqref{eq:upow} is equivalent to $\sum_i w_iA_{i,t}\le\Wpeak$. The assumption
+\eqref{eq:upow} is equivalent to $\sum_i w_iA_{i,t}\le\Wpeak$. The unit clause
 $\neg U_{K+1}$ then enforces $\Wpeak\le K$ without rebuilding the PB encoding.
+The number of literals $U_k$ is $\UB-\LB$, which is why tight bounds matter.
 
 \paragraph{Binary representation \cite{zheng2024maxsat}.} With bits
 $b_0,\dots,b_L$, $L=\lceil\log_2(\UB+1)\rceil-1$, and
@@ -467,18 +583,25 @@ $\Wpeak=\sum_j 2^j b_j$:
   && \forall t\in\Times, \label{eq:bpow}\\
 & \sum_{j=0}^{L}2^j b_j\ge\LB. \label{eq:blb}
 \end{align}
+Since $\sum_j 2^j\neg b_j=2^{L+1}-1-\Wpeak$, \eqref{eq:bpow} is again
+equivalent to $\sum_i w_iA_{i,t}\le\Wpeak$.
 
 \subsection{Scheme 1: iterative SAT with conflict cuts}
 The method of Py et al.\ \cite{py2024sat} solves $\comp{core}\wedge\comp{pre}$,
 evaluates the peak $p$ of the model, and for every set $C$ of simultaneously
 active tasks with $\sum_{j\in C}w_j\ge p^{*}$ ($p^*$ the best peak so far) adds
 the cuts $\bigvee_{j\in C}\neg A_{j,t}$ for all $t\in\Times$. The search stops
-when the formula becomes unsatisfiable; the best solution is then optimal.
+when the formula becomes unsatisfiable; the best solution is then optimal. We
+also stop when $p^*=\LB$. The variant \emph{shrink} replaces $C$ by a minimal
+subset (heaviest tasks first) whose load still reaches $p^*$, which gives a
+stronger cut that is equally valid.
 
 \subsection{Scheme 2: incremental SAT}
-Algorithm~\ref{alg:inc} keeps a single solver instance and tightens the peak
-through unit clauses on the order-encoded peak, so learned clauses are reused
-across thresholds.
+Algorithm~\ref{alg:inc}, inspired by the incremental threshold search of
+\cite{tamura2009compiling}, keeps a single solver instance and tightens the
+peak through unit clauses on the order-encoded peak, so learned clauses are
+reused across thresholds. Proposition~\ref{prop:inc} proves that it returns an
+optimal solution when it reports \textsc{Optimal}.
 
 \begin{algorithm}[H]
 \caption{Incremental SAT search for SALB3PM.}
@@ -488,19 +611,19 @@ across thresholds.
 \Ensure status $\in\{\textsc{Optimal},\textsc{Feasible},\textsc{Timeout}\}$, best solution
 \State compute $\LB$, $\UB$ \Comment{Section~\ref{sec:bounds}}
 \State $\mathcal{S}\gets$ new solver; add $\comp{core}\wedge\comp{pre}\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}
-\State $K\gets\UB$;\ $best\gets\bot$
-\While{$K\ge\LB$}
-  \State $res\gets\mathcal{S}.\textsc{solve}()$ \Comment{with remaining time}
+\State $best\gets\bot$
+\Loop
+  \State $res\gets\mathcal{S}.\textsc{solve}()$ \Comment{with the remaining time}
   \If{$res=\textsc{Sat}$}
-    \State $p\gets$ peak of decoded solution; $best\gets$ solution
+    \State $p\gets$ peak of the decoded solution; $best\gets$ solution
     \If{$p=\LB$} \Return $(\textsc{Optimal},best)$ \EndIf
-    \State $\mathcal{S}.\textsc{add}(\neg U_{p})$;\ $K\gets p-1$
+    \State $\mathcal{S}.\textsc{add}(\neg U_{p})$ \Comment{$\Wpeak\le p-1$}
   \ElsIf{$res=\textsc{Unsat}$}
     \State \Return $(\textsc{Optimal},best)$
   \Else
     \State \Return $(best=\bot\ ?\ \textsc{Timeout}:\textsc{Feasible},\ best)$
   \EndIf
-\EndWhile
+\EndLoop
 \end{algorithmic}
 \end{algorithm}
 
@@ -512,24 +635,33 @@ The hard part is $\comp{core}\wedge\comp{pre}$ together with either
   \text{unary: } (\neg U_k,\,1)\ \ \forall k\in\{\LB+1,\dots,\UB\},\qquad
   \text{binary: } (\neg b_j,\,2^j)\ \ \forall j\in\{0,\dots,L\}.
 \end{equation}
-The optimum cost equals $\Wpeak-\LB$ (unary) or $\Wpeak$ (binary). We solve
-the resulting WCNF with RC2 \cite{ignatiev2019rc2} through PySAT and
-\todo{EvalMaxSAT \cite{avellaneda2023evalmaxsat} / MaxHS \cite{davies2011solving}}.
+The optimum cost equals $\Wpeak-\LB$ (unary) or $\Wpeak$ (binary). The WCNF is
+built in Python and solved by three solvers: RC2 \cite{ignatiev2019rc2}
+(stratified for the binary model) inside PySAT, and MaxHS 4.0
+\cite{davies2011solving} and EvalMaxSAT \cite{avellaneda2023evalmaxsat}, which
+read the WCNF file and run in WSL (Linux) on the same machine. MaxHS stops at
+its CPU limit and prints its best model; RC2 and EvalMaxSAT report no
+intermediate solution, so when they time out the heuristic solution
+(Section~\ref{sec:bounds}) is returned as the incumbent.
+Table~\ref{tab:configs} lists the configurations.
 
 \begin{table}[H]
-\caption{SAT/MaxSAT configurations evaluated in this study.}
+\caption{SAT/MaxSAT configurations evaluated in this study. D: direct encoding,
+O: order encoding; AMO = sequential counter and PB = binary merger unless
+stated otherwise.}
 \label{tab:configs}
 \centering
-\begin{tabular}{lll}
+\begin{tabular}{llll}
 \toprule
-Name & Encoding & Optimization\\
+Name & Encoding & Optimization & Solver\\
 \midrule
-\texttt{SAT-iter}   & direct (\S\ref{sec:direct}) & iterative cuts \cite{py2024sat}\\
-\texttt{SAT-inc-D}  & direct                      & Algorithm~\ref{alg:inc}\\
-\texttt{SAT-inc-O}  & order (\S\ref{sec:order})   & Algorithm~\ref{alg:inc}\\
-\texttt{MS-unary-D} & direct                      & MaxSAT, unary peak\\
-\texttt{MS-bin-D}   & direct                      & MaxSAT, binary peak \cite{zheng2024maxsat}\\
-\texttt{MS-bin-O}   & order                       & MaxSAT, binary peak\\
+\texttt{SAT-iter}   & D & iterative cuts \cite{py2024sat} & CaDiCaL 1.9.5\\
+\texttt{SAT-inc}    & D & Algorithm~\ref{alg:inc}          & CaDiCaL 1.9.5\\
+\texttt{SAT-inc-O}  & O & Algorithm~\ref{alg:inc}          & CaDiCaL 1.9.5\\
+\texttt{SAT-iter-O} & O & iterative cuts (shrink)          & CaDiCaL 1.9.5\\
+\texttt{MS-unary}   & D & MaxSAT, unary peak               & RC2 / EvalMaxSAT\\
+\texttt{MS-bin}     & D & MaxSAT, binary peak \cite{zheng2024maxsat} & RC2 / MaxHS / EvalMaxSAT\\
+\texttt{MS-bin-O}   & O & MaxSAT, binary peak              & MaxHS / EvalMaxSAT\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -539,7 +671,7 @@ Name & Encoding & Optimization\\
 %% ============================================================================
 \paragraph{CPLEX CP Optimizer \cite{laborie2018ibm}.} Each task $i$ is an
 interval variable $a_i$ of size $t_i$ in $[0,c]$ with optional alternatives
-$a_{i,s}$, $s\in\Stations$, linked by $\mathtt{alternative}(a_i,\{a_{i,s}\})$.
+$a_{i,s}$, $s\in[E_i,L_i]$, linked by $\mathtt{alternative}(a_i,\{a_{i,s}\})$.
 Each station has $\mathtt{noOverlap}(\{a_{i,s}\}_i)$. For $(i,j)\in\Prec$ we
 impose $\sum_s s\cdot\mathtt{presenceOf}(a_{i,s})\le
 \sum_s s\cdot\mathtt{presenceOf}(a_{j,s})$ and
@@ -555,34 +687,74 @@ indices with $\mathrm{st}_i\le\mathrm{st}_j$ for $(i,j)\in\Prec$, and
 \texttt{AddCumulative} with demands $w_i$ and capacity variable $W$, which is
 minimized.
 
+Neither CP model depends on the discretization of time: their size is
+$O(n\,m+|\Prec|\,m)$, whereas the ILP and all CNF encodings have variables for
+every period.
+
 \paragraph{MIP.} The model of Section~\ref{sec:ilp} is solved with Gurobi
-\cite{gurobi} and CPLEX \cite{cplex}.
+\cite{gurobi} and CPLEX \cite{cplex}. All four baselines use the station
+windows, $W\in[\LB,\UB]$ and the heuristic solution as a starting point.
 
 %% ============================================================================
 \section{Computational experiments}\label{sec:exp}
 %% ============================================================================
 
-\subsection{Experimental setup}
-% TODO: dien cau hinh may, phien ban solver, gioi han thoi gian/bo nho.
-All experiments were run on \todo{CPU, RAM, OS}. The SAT and MaxSAT models
-are generated in Python \todo{version} with PySAT \todo{version}
-\cite{ignatiev2018pysat}; the SAT solver is CaDiCaL \cite{biere2020cadical}
-\todo{and others}. Baselines: Gurobi \todo{version}, CPLEX \todo{version} (MIP
-and CP Optimizer) and OR-Tools CP-SAT \todo{version}. Each run has a time limit
-of $300$\,s and a memory limit of $3$\,GB, and uses a single thread.
+\subsection{Experimental setup}\label{sec:exp-setup}
+All experiments were run on a laptop with an Intel Core i7-13650HX processor
+(14 cores) and 24\,GB of RAM under Windows~11; MaxHS and EvalMaxSAT run in WSL2
+(Ubuntu 26.04) on the same machine. The models are generated in Python 3.12
+with PySAT 1.9 \cite{ignatiev2018pysat} (PBLib for the PB encodings); the SAT
+solver is CaDiCaL 1.9.5 \cite{biere2020cadical} (Glucose~4
+\cite{audemard2018glucose} gave similar results in a preliminary run). The
+MaxSAT solvers are RC2 (PySAT), MaxHS 4.0 (MaxSAT Evaluation 2021 version,
+with CPLEX 22.2 as ILP solver) and EvalMaxSAT (commit \texttt{94e6774}). The
+baselines are Gurobi 13.0.3, CPLEX 22.2 (MIP and CP Optimizer) and OR-Tools
+CP-SAT 9.15. Each run uses a single thread, a time limit of $300$\,s including
+model generation, and a memory limit of $3$\,GB ($4$\,GB on the medium set);
+eight runs are executed in parallel. Every returned solution is checked by an
+independent verifier, and the optimal values reported by different methods
+are cross-checked: no disagreement occurred. A run is \textsc{Opt} if the
+method proves optimality, \textsc{Feas} if it returns a solution without
+proof, and \textsc{None} if it returns no solution or exceeds the memory limit.
+PAR-2 counts unsolved runs as twice the time limit.
 
-\paragraph{Benchmark.} Following \cite{gianessi2019salb3pm,zheng2024maxsat},
-instances are derived from the SALBP-1 data sets \cite{scholl1993data}: the
-precedence graph, the processing times and $c$ are taken from the original
-instance, $m$ is set to the optimal SALBP-1 value $m^*$, and the power values
-are drawn from $U(5,50)$ with seed \todo{seed}. All generated instances are
-publicly available (see Data availability).
+\paragraph{Benchmarks.} Following \cite{gianessi2019salb3pm,zheng2024maxsat},
+instances are derived from SALBP-1 data sets: the precedence graph, the
+processing times and $c$ are taken from the original instance, $m$ is set to
+the optimal SALBP-1 value $m^*$ (the best known upper bound when $m^*$ is
+open), and the power values are drawn from $U(5,50)$ with a deterministic
+per-instance seed (seed 2026). Instances of a family are numbered by
+increasing cycle time, as in \cite{zheng2024maxsat}. We use three sets:
+\begin{itemize}
+\item \textbf{Small} (30 instances): from the 1993 data set of Scholl
+  \cite{scholl1993data}, the 30 instances with the smallest $n\cdot c$
+  ($n\le 25$, $c\le 62$; Table~\ref{tab:bench}).
+\item \textbf{Medium} (50 instances): a stratified sample of the 72 instances
+  of the 1993 data set with $1000<n\cdot c\le 5000$ ($11\le n\le 89$); families
+  with at most 8 instances are kept entirely, Warnecke, Wee-mag and Lutz2 are
+  reduced to 8, 10 and 6 instances spread over their cycle times
+  (Table~\ref{tab:bench-medium}).
+\item \textbf{Long horizon} (42 instances): from the 2013 data set of Otto et
+  al.\ \cite{otto2013salbpgen}, two instances with $n=20$ and proven $m^*$ for
+  each of the 21 classes (graph structure $\times$ order strength $\times$
+  distribution of task times). All of them have $c=1000$.
+\end{itemize}
+The remaining instances of the 1993 data set (58 with $n\cdot c\le 20000$ and
+99 larger ones, with $c$ up to $17067$) and the 2013 instances with $n\ge 50$ are
+beyond the reach of time-indexed models within our time limit.
 
 \begin{table}[H]
-\caption{Benchmark families used in this study.}
+\caption{Small set: families of the 1993 data set.}
 \label{tab:bench}
 \centering
 \input{tables/tab_bench}
+\end{table}
+
+\begin{table}[H]
+\caption{Medium set: families of the 1993 data set.}
+\label{tab:bench-medium}
+\centering
+\input{tables/tab_bench_medium}
 \end{table}
 
 \paragraph{Research questions.}
@@ -591,26 +763,29 @@ solving time? \textbf{RQ2}: Which AMO and PB encodings perform best?
 \textbf{RQ3}: Which optimization scheme (iterative, incremental, MaxSAT) is
 most effective? \textbf{RQ4}: How does the best SAT/MaxSAT configuration
 compare with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT?
+\textbf{RQ5}: How do the approaches behave when the cycle time is long?
 
-\subsection{Quality of the upper bound}\label{sec:exp-ub}
+\subsection{Quality of the bounds}\label{sec:exp-ub}
 The size of the order-encoded peak (unary model) and the number of bits of the
 binary model both depend on $\UB$. Table~\ref{tab:ub} compares the bound of
 \cite{zheng2024maxsat}, $\UB_{\mathrm{old}}$ (sum of the $m$ largest $w_i$), with
-our bound $\UB_{\mathrm{new}}$, the minimum of $\UB_{\mathrm{old}}$ and the peak
-of a heuristic solution. Gaps are measured against the best known optimum and
-averaged over the instances whose optimum is known.
-On the 30 instances, the heuristic reduces the mean upper bound from $204.0$ to
-$150.9$, i.e.\ the mean gap to the optimum drops from $50.2\%$ to $8.4\%$, and
+our bound $\UB_{\mathrm{new}}$ on the small set. Gaps are measured against the
+optimum, which is known for all 30 instances.
+The heuristic reduces the mean upper bound from $204.0$ to $150.9$, i.e.\ the
+mean gap to the optimum drops from $50.2\%$ to $8.4\%$, and
 $\UB_{\mathrm{new}}$ is already optimal on $14$ instances (all of them in the
 families with $n\le 11$). On these instances the search only has to prove
 optimality. The gap remains larger on Mitchell and Roszieg ($17$--$20\%$),
 where the heuristic never reaches the optimum. Since the range
 $\UB-\LB$ shrinks by a factor of about $3.5$ on average ($72.8$ vs.\ $19.7$),
 the unary model needs proportionally fewer variables $U_k$ and soft clauses.
+On the same instances, the lower bound~\eqref{eq:lb} is on average $7.9\%$
+below the optimum and equals it on 4 instances, which are then solved as soon
+as a solution of peak $\LB$ is found (Table~\ref{tab:ub-inst}).
 
 \begin{table}[H]
-\caption{Upper bounds on the power peak: mean values per family and mean gap
-to the optimum.}
+\caption{Upper bounds on the power peak on the small set: mean values per
+family and mean gap to the optimum.}
 \label{tab:ub}
 \centering
 \small
@@ -635,7 +810,7 @@ Table~\ref{tab:ub-inst} details the bounds per instance; bold values of
 $\UB_{\mathrm{new}}$ coincide with the optimum.
 
 \begin{table}[H]
-\caption{Upper bounds on the power peak per instance.}
+\caption{Bounds on the power peak per instance (small set).}
 \label{tab:ub-inst}
 \centering
 \small
@@ -677,40 +852,139 @@ ROSZIEG-5 & 127 & 239 & 146 & 129 & 85.3 & 13.2\\
 \end{tabular}
 \end{table}
 
-\subsection{Encoding size and AMO/PB encodings (RQ1, RQ2)}
-% TODO: bang so bien / so menh de / thoi gian sinh CNF cho tung cau hinh.
-\todo{results}
+\subsection{Encoding size and AMO/PB encodings (RQ1, RQ2)}\label{sec:exp-enc}
+\paragraph{Direct vs.\ order encoding.} Table~\ref{tab:size-medium} reports
+the mean size of the formulas built for the medium set. The order encoding
+hardly changes the number of variables (the threshold literals $Y$ and $G$
+replace the auxiliary variables of the AMO encodings) but divides the number
+of clauses by $3.2$ on average and by up to $10$ on the binary model of
+Wee-mag, whose instances have many stations ($m$ up to 63): there the clauses
+\eqref{sat:novl} and \eqref{sat:prect}, repeated for every station, dominate the
+direct encoding, while \eqref{ord:novl} and \eqref{ord:prect} are stated once
+per pair through $Q_{i,j}$. In the unary model the PB constraints
+\eqref{eq:upow}, which contain $\UB-\LB$ peak literals, account for most of the
+remaining size. The effect on solving is reported in Section~\ref{sec:exp-opt}:
+the order encoding is part of all four best configurations on the medium set.
+On the long-horizon set ($c=1000$), the clauses~\eqref{sat:prect} of the direct
+encoding alone number $11$--$21$ million on three instances we measured,
+whereas the complete order-encoded binary model has $0.85$--$1.4$ million
+clauses on all 42 instances.
 
-\subsection{Comparison of optimization schemes (RQ3)}
 \begin{table}[H]
-\caption{SAT/MaxSAT methods: instances solved to optimality (\#OPT), with a
-feasible solution only (\#FEAS) or none, PAR-2 score and mean gap of the
-\#FEAS runs.}
+\caption{Mean number of variables and clauses (thousands) of the direct and
+order encodings on the medium set, including the power constraint, as built by
+SAT-inc (unary peak) and by MS-bin (binary peak).}
+\label{tab:size-medium}
+\centering
+\small
+\input{tables/tab_size_medium}
+\end{table}
+
+\paragraph{AMO and PB encodings.} Tables~\ref{tab:ablation-amo}
+and~\ref{tab:ablation-pb} report an ablation of SAT-inc on the 40 instances
+of the 1993 data set with $n\cdot c\le 1000$ (the small set plus ten slightly
+larger Buxey, Sawyer30, Lutz2, Mitchell and Roszieg instances), varying one
+encoding at a time around the default (sequential counter, binary merger).
+The AMO encoding has little influence: the constraints $\comp{asg}$ and
+$\comp{start}$ involve at most $m$ and $c$ literals per task and represent a
+small part of the formula, so all 11 encodings produce formulas of similar size
+($136$--$143$ thousand clauses) and prove 34 or 35 optima. Our commander and
+product encodings are among the best (35 optima, the smallest build time for
+commander), on par with the sequential counter, bitwise and ladder encodings,
+while pairwise, totalizer and its $k$-modulo variant lose one instance. The PB
+encoding matters much more because it encodes the $c$ largest constraints of
+the formula: the binary merger \cite{manthey2014more} is both compact and the
+most effective (35 optima, PAR-2 $89.4$\,s); the BDD encoding comes close (34
+optima) with three times more clauses, the sequential counter yields formulas
+twelve times larger, and the adder is the most compact but propagates poorly
+(31 optima).
+
+\input{tables/tab_ablation_amo}
+\input{tables/tab_ablation_pb}
+
+\subsection{Comparison of optimization schemes (RQ3)}\label{sec:exp-opt}
+\paragraph{Small set.} Table~\ref{tab:schemes} and
+Figure~\ref{fig:cactus-sat} summarize the SAT/MaxSAT methods on the small set.
+Every method except MS-bin with EvalMaxSAT proves optimality on all 30
+instances within $300$\,s; MS-bin (EvalMaxSAT) leaves one instance with a
+feasible solution $13\%$ above the optimum. The incremental scheme (SAT-inc)
+has the lowest PAR-2 score ($4.0$\,s), closely followed by the iterative scheme
+of \cite{py2024sat} ($4.1$\,s). The MaxSAT models with RC2 come next
+($6.3$--$6.6$\,s); with EvalMaxSAT the order encoding (MS-bin-O, $7.5$\,s) is
+clearly faster than the direct encoding (MS-bin, $21.8$\,s).
+
+\begin{table}[H]
+\caption{SAT/MaxSAT methods on the small set: instances solved to optimality
+(\#OPT), with a feasible solution only (\#FEAS) or none, PAR-2 score and mean
+gap $(\text{peak}-\text{bound})/\text{peak}$ of the \#FEAS runs.}
 \label{tab:schemes}
 \centering
 \small
 \input{tables/tab_schemes}
 \end{table}
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/cactus_sat.pdf}
-\caption{Cumulative number of instances solved to optimality.}
+\caption{Small set: cumulative number of instances solved to optimality by the
+SAT/MaxSAT methods.}
 \label{fig:cactus-sat}
 \end{figure}
 
-Table~\ref{tab:schemes} and Figure~\ref{fig:cactus-sat} summarize the
-SAT/MaxSAT methods. Every method except MS-bin with EvalMaxSAT proves
-optimality on all 30 instances within $300$\,s; MS-bin (EvalMaxSAT) leaves one
-instance with a feasible solution $13\%$ above the optimum. The incremental
-scheme (SAT-inc) has the lowest PAR-2 score ($4.0$\,s), closely followed by
-the iterative scheme of \cite{py2024sat} ($4.1$\,s). The MaxSAT models with RC2
-come next ($6.3$--$6.6$\,s); with EvalMaxSAT the order encoding (MS-bin-O,
-$7.5$\,s) is clearly faster than the direct encoding (MS-bin, $21.8$\,s).
+\paragraph{Medium set.} The medium set separates the methods
+(Table~\ref{tab:schemes-medium}, Figure~\ref{fig:cactus-sat-medium}): only 17
+of the 50 instances are solved to optimality by at least one method. Four
+configurations prove 16 optima: SAT-inc-O, MS-bin-O with MaxHS and with
+EvalMaxSAT, and SAT-inc. Three observations stand out.
+(i)~The order encoding helps every scheme: MS-bin proves 14 optima with either
+MaxSAT solver and MS-bin-O 16; for SAT-inc the number of optima is unchanged
+but the cumulative time on solved instances drops from $603$\,s to $246$\,s and
+SAT-inc-O obtains the best PAR-2 score.
+(ii)~The binary representation of the peak dominates the unary one:
+MS-unary with EvalMaxSAT proves only 12 optima and returns no solution on 17
+instances, presumably because its $\UB-\LB$ unit-weight soft clauses and the
+longer PB constraints~\eqref{eq:upow} make the cores larger; this confirms the
+observation of \cite{zheng2024maxsat}.
+(iii)~The incremental scheme returns the best feasible solutions: when they
+time out, SAT-inc and SAT-inc-O stay within $3.6$--$4.2\%$ of their lower
+bound, against $7.8$--$10.0\%$ for the MaxSAT models, since every improving
+solution is kept, whereas the MaxSAT solvers (core-guided or implicit hitting
+set) mainly raise the lower bound and leave the incumbent mostly to the
+heuristic. The iterative scheme of \cite{py2024sat} proves 13
+optima.
 
-\subsection{Comparison with ILP and CP solvers (RQ4)}
 \begin{table}[H]
-\caption{Number of instances solved to optimality and cumulative time (s) per
-family.}
+\caption{SAT/MaxSAT methods on the medium set (50 instances, $300$\,s).
+Columns as in Table~\ref{tab:schemes}.}
+\label{tab:schemes-medium}
+\centering
+\small
+\input{tables/tab_schemes_medium}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/cactus_sat_medium.pdf}
+\caption{Medium set: cumulative number of instances solved to optimality by the
+SAT/MaxSAT methods.}
+\label{fig:cactus-sat-medium}
+\end{figure}
+
+\subsection{Comparison with ILP and CP solvers (RQ4)}\label{sec:exp-baselines}
+\paragraph{Small set.} Table~\ref{tab:solvers} compares SAT-inc with the
+baselines. SAT-inc, CPLEX CP Optimizer and CP-SAT solve all 30 instances to
+optimality, whereas Gurobi proves optimality on 26 (it fails on one Mitchell
+and three Roszieg instances). The differences appear on the largest families:
+on Roszieg, SAT-inc needs $113$\,s in total, against $75$\,s for CPLEX CP and
+$214$\,s for CP-SAT; over all instances, the cumulative times are $119$\,s
+(SAT-inc), $79$\,s (CPLEX CP), $216$\,s (CP-SAT) and $172$\,s for the 26
+instances solved by Gurobi. Figure~\ref{fig:scatter} compares the running times
+instance by instance. CPLEX MIP was not run on this set; it is compared on the
+medium set below.
+
+\begin{table}[H]
+\caption{Small set: number of instances solved to optimality and cumulative
+time (s) per family.}
 \label{tab:solvers}
 \centering
 \small
@@ -720,70 +994,264 @@ family.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/scatter_baselines.pdf}
-\caption{Runtime comparison with ILP and CP solvers.}
+\caption{Small set: running time of SAT-inc against each baseline (log scale,
+unsolved runs at the time limit).}
 \label{fig:scatter}
 \end{figure}
 
-Table~\ref{tab:solvers} compares SAT-inc with the baselines. SAT-inc, CPLEX CP
-Optimizer and CP-SAT solve all 30 instances to optimality, whereas Gurobi
-proves optimality on 26 (it fails on one Mitchell and three Roszieg
-instances). The differences appear on the largest families: on Roszieg,
-SAT-inc needs $113$\,s in total, against $75$\,s for CPLEX CP and $214$\,s for
-CP-SAT; over all instances, the cumulative times are $119$\,s (SAT-inc),
-$79$\,s (CPLEX CP), $216$\,s (CP-SAT) and $172$\,s for the 26 instances solved
-by Gurobi.
+\paragraph{Medium set.} On the medium set (Table~\ref{tab:solvers-medium},
+Figure~\ref{fig:cactus-all-medium}), the time-indexed ILP no longer scales:
+Gurobi proves 7 optima and CPLEX MIP 2, and they exceed the memory limit on 6
+and 11 instances respectively, because the non-overlap
+constraints~\eqref{ilp:novl} grow with $n^2 m\,c$. The best SAT/MaxSAT
+configuration (SAT-inc-O) and CPLEX CP Optimizer both prove 16 optima, CP-SAT
+13; SAT-inc-O needs less than half of the time of CPLEX CP on the instances it
+solves ($246$\,s vs.\ $566$\,s in total). Only SAT-based methods (SAT-inc,
+SAT-inc-O and MS-bin-O with both MaxSAT solvers) prove an optimum on Lutz2
+($n=89$), whereas CPLEX CP is the only method that closes the Heskia instance
+($c=138$). The CP solvers, however, find the best solutions on
+the instances that nobody solves: CP-SAT returns the best known peak on 33
+instances and CPLEX CP on 29, against 28 for SAT-inc-O and at most 18 for the
+MaxSAT models. CPLEX CP, however, returns no solution at all on 7 instances, whereas the
+SAT/MaxSAT methods with order encoding always return one. Both families are
+thus complementary: SAT and MaxSAT are
+stronger at proving optimality, CP at finding good solutions quickly.
 
-\subsection{Discussion}
-% TODO: phan tich vi sao cau hinh tot nhat thang/thua; instance kho
-% (vi du Heskiaoff-2 > 1 trieu menh de, Buxey-1 du capacity nhieu);
-% anh huong cua LB nang luong (eq:lb).
-\todo{discussion}
+\begin{table}[H]
+\caption{Medium set: number of instances solved to optimality and cumulative
+time (s) per family; best SAT/MaxSAT method = SAT-inc-O.}
+\label{tab:solvers-medium}
+\centering
+\small
+\input{tables/tab_solvers_medium}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/cactus_all_medium.pdf}
+\caption{Medium set: cumulative number of instances solved to optimality by the
+best SAT/MaxSAT method and the ILP/CP baselines.}
+\label{fig:cactus-all-medium}
+\end{figure}
+
+\subsection{Long cycle time (RQ5)}\label{sec:exp-2013}
+Table~\ref{tab:s2013} reports the long-horizon set ($n=20$, $c=1000$). This
+set was run with the previous version of our code, i.e.\ with the energy and
+compulsory-part lower bounds, $\UB=\UB_{\mathrm{old}}$ and without heuristic
+starting solutions, and with the order-encoded configurations only, since the
+direct encoding does not fit in memory. Here CP dominates: CPLEX CP
+Optimizer proves 34 optima and returns the best known solution on all 42
+instances, CP-SAT proves 28. Among the SAT-based methods the iterative scheme
+with order encoding is the best (22 optima): its formula contains no power
+constraint at all (at most $0.26$ million clauses), whereas the PB
+constraints~\eqref{eq:upow} or~\eqref{eq:bpow} are repeated for each of the
+$1000$ periods. Gurobi returns no solution on any instance; on 23 of them it
+could not even build the ILP within the time limit.
+Time-indexed models therefore remain limited to moderate cycle times; on long
+horizons, interval-based CP models are the method of choice, and a coarser time
+discretization would be needed for SAT.
+
+\begin{table}[H]
+\caption{Long-horizon set (42 instances of the 2013 data set, $n=20$,
+$c=1000$, $300$\,s, previous code version): instances solved to optimality,
+with a solution only or none, instances where the method returns the best known
+peak, and cumulative time on the solved instances. Optima proved after the
+time limit (one run of SAT-inc-O, as CaDiCaL cannot be interrupted) are
+counted as \#FEAS.}
+\label{tab:s2013}
+\centering
+\small
+\input{tables/tab_s2013}
+\end{table}
+
+\subsection{Discussion}\label{sec:discussion}
+\paragraph{Encoding.} The size of the CNF formula is the main obstacle for
+SAT-based approaches to SALB3PM. The order encoding removes the dependence on
+$c^2$ and on the number of stations of the largest clause families, which
+pays off with both incremental SAT and MaxSAT and makes long horizons at least
+tractable. By contrast, the choice of the AMO encoding hardly matters, while the
+PB encoding of the power constraint does: the binary merger should be used.
+
+\paragraph{Bounds and representation of the peak.} Tight bounds pay twice: they
+shorten the search, and they shrink the unary representation of the peak, whose
+size is $\UB-\LB$. The heuristic upper bound divides this range by $3.5$ and
+the energetic lower bound often proves optimality directly. The binary
+representation is nevertheless preferable for MaxSAT, while the unary one is
+what makes the incremental scheme possible, since a single unit clause
+$\neg U_{K+1}$ tightens the threshold.
+
+\paragraph{Exact methods.} On small instances all SAT-based schemes are fast
+and CPLEX CP Optimizer is competitive. On medium instances, incremental SAT
+with order encoding and binary MaxSAT with order encoding certify the largest
+number of optima, while the ILP of \cite{gianessi2019salb3pm} fails because of
+its size; this agrees with \cite{py2024sat,zheng2024maxsat}. CP solvers, which
+were not considered in these works, are strong competitors: they find the best
+solutions on hard instances and dominate when the cycle time is long. Two
+MaxSAT solvers of different families (implicit hitting set and core-guided)
+behave very similarly, which suggests that the formulation matters more than
+the solver.
+
+\paragraph{Limitations.} Our time limit ($300$\,s) is shorter than the one of
+\cite{zheng2024maxsat} ($3600$\,s); the medium set is a stratified sample of 50
+of the 72 medium instances; the long-horizon set was run with the previous
+version of the code; and, as the power values are random, absolute peaks
+cannot be compared with those reported in the literature, only the relative
+performance of the methods.
 
 %% ============================================================================
 \section{Conclusion}\label{sec:conclusion}
 %% ============================================================================
-\todo{conclusion and future work}
+We presented exact SAT- and MaxSAT-based approaches to SALB3PM: a direct CNF
+encoding and an order-encoding variant, PB encodings of the power constraint
+through PySAT, tighter bounds on the peak, and three optimization schemes,
+which we compared with an ILP solved by Gurobi and CPLEX and with two CP
+solvers on 122 instances. The order encoding reduces the formulas by a factor
+of $3.2$ on average and is part of the four best configurations on medium
+instances, where incremental SAT and binary MaxSAT certify more optima than
+the ILP solvers and as many as CPLEX CP Optimizer. CP solvers find better
+solutions on the hardest instances and dominate when the cycle time is long.
+
+Future work includes hybrid approaches that use a CP solver to find good
+solutions and a SAT or MaxSAT solver to prove optimality, a compact encoding of
+time (for instance with event points instead of all periods) to handle long
+cycle times, symmetry breaking between interchangeable tasks, incremental
+MaxSAT with solution-improving search, and experiments on the remaining
+instances of the benchmarks with longer time limits.
 
 \section*{Data availability}
-The source code, generated instances and raw results are available at
-\url{https://github.com/TODO/salb3pm-sat}.
+The source code, the generated instances (with their seeds), the raw results of
+every run and the scripts that produce the tables and figures are available at
+\url{https://github.com/khangnb0111/Power-Peak-Minimization-for-SALBP}.
+The figures were produced with cnsplots \cite{cnsplots}.
 
 \section*{CRediT authorship contribution statement}
-\textbf{Author One:} \todo{}.
-\textbf{Author Two:} \todo{}.
-\textbf{Author Three:} \todo{}.
+\textbf{Vinh Tri Pham:} Conceptualization, Methodology, Software (instance
+generation, SAT and MaxSAT models, order encoding, benchmark runner, MaxHS
+integration), Investigation, Data curation, Writing -- original draft.
+\textbf{Truong Khang Nguyen:} Methodology (bounds and heuristic), Software
+(code restructuring, EvalMaxSAT integration, warm starts, ablation study),
+Formal analysis, Visualization, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work reported
+in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the
+manuscript preparation process}
+During the preparation of this work, the authors used Claude (Anthropic) to
+assist with programming, the analysis of experimental results and the
+language editing of the manuscript. After using this tool, the authors
+reviewed and edited the content as needed and take full responsibility for the
+content of the published article.
 
 %% ============================================================================
 \appendix
 \section{Correctness proofs}\label{app:proofs}
 %% ============================================================================
+Throughout, a \emph{solution} is a pair of vectors (station, start) satisfying
+the definition of Section~\ref{sec:problem}, and the peak of a solution is
+given by~\eqref{eq:peak}.
+
+\begin{lem}\label{lem:windows}
+Every solution satisfies $E_i\le\mathrm{station}(i)\le L_i$ for all $i$, with
+$E_i,L_i$ as in~\eqref{eq:windows}. Hence $\comp{pre}$ removes no solution.
+\end{lem}
+\begin{prf}
+Let $s=\mathrm{station}(i)$. Every $h\in\mathrm{Pred}^*(i)$ is on a station
+$\le s$ (by induction along a path $h\prec\dots\prec i$). On each station the
+tasks do not overlap and lie in $[0,c)$, so stations $1,\dots,s$ hold a total
+processing time of at most $s\,c$. As they hold $i$ and $\mathrm{Pred}^*(i)$,
+$s\,c\ge t_i+\sum_{h\in\mathrm{Pred}^*(i)}t_h$, i.e.\ $s\ge E_i$. Symmetrically,
+$i$ and $\mathrm{Succ}^*(i)$ lie on stations $s,\dots,m$, so
+$(m-s+1)\,c\ge t_i+\sum_{h\in\mathrm{Succ}^*(i)}t_h$, i.e.\ $s\le L_i$.
+\end{prf}
+
 \begin{prop}\label{prop:direct}
-A truth assignment satisfies $\comp{core}$ iff the decoded assignment
-$\mathrm{station}(i)=s\Leftrightarrow X_{i,s}$, $s_i=t\Leftrightarrow B_{i,t}$
-is a feasible SALB3PM solution.
+A truth assignment satisfies $\comp{core}\wedge\comp{pre}$ iff the decoded
+assignment $\mathrm{station}(i)=s\Leftrightarrow X_{i,s}$,
+$s_i=t\Leftrightarrow B_{i,t}$ is a solution and
+$A_{i,t}\Leftrightarrow s_i\le t<s_i+t_i$.
 \end{prop}
 \begin{prf}
-\todo{proof}
+($\Rightarrow$) By~\eqref{sat:asg} and~\eqref{sat:start} every task has exactly
+one station and one start time $s_i\in\Times_i$, so $i$ lies within $[0,c)$.
+By~\eqref{sat:act1}, $A_{i,t}$ is true for $t\in[s_i,s_i+t_i)$; by
+\eqref{sat:act2} and the uniqueness of the start time, $A_{i,t}$ true implies
+$s_i\le t<s_i+t_i$. If $(i,j)\in\Prec$, \eqref{sat:precst} gives
+$\mathrm{station}(i)\le\mathrm{station}(j)$. If two tasks share a station they
+are never active at the same period by \eqref{sat:novl}, so they do not
+overlap. Finally, let $(i,j)\in\Prec$ on the same station:
+\eqref{sat:prect} gives $s_i\le s_j$; $s_i=s_j$ would make both active at
+$s_i$, and $s_i<s_j<s_i+t_i$ would make both active at $s_j$, contradicting
+\eqref{sat:novl}; hence $s_j\ge s_i+t_i$, i.e.\ $i$ completes before $j$ starts.
+($\Leftarrow$) Given a solution, set $X$, $B$ and $A$ as in the statement and
+the auxiliary variables of the AMO encodings accordingly; every clause holds by
+the corresponding property of the solution, and $\comp{pre}$ holds by
+Lemma~\ref{lem:windows}.
 \end{prf}
 
 \begin{prop}\label{prop:order}
-The order encoding (\ref{ord:ymono})--(\ref{ord:prect}) and the direct encoding
-(\ref{sat:asg})--(\ref{sat:prect}) have the same set of feasible solutions
-after decoding.
+The order encoding \eqref{ord:ymono}--\eqref{ord:prect} (with $\comp{pre}$) and
+the direct encoding \eqref{sat:asg}--\eqref{sat:prect} have the same set of
+solutions after decoding $\mathrm{station}(i)=\max\{s: Y_{i,s}\}$ and
+$s_i=\max\{t: G_{i,t}\}$, and in both $A_{i,t}$ holds iff $i$ is active at $t$.
 \end{prop}
 \begin{prf}
-\todo{proof}
+($\Rightarrow$) By~\eqref{ord:ymono} the sequence $Y_{i,1},\dots,Y_{i,m+1}$ is
+true then false, with $Y_{i,1}$ true and $Y_{i,m+1}$ false, so it switches at a
+unique $s$, and by~\eqref{ord:ylink} $X_{i,s}$ is the only true $X$ of $i$.
+Likewise \eqref{ord:gmono} defines a unique start $s_i\in\Times_i$, and
+\eqref{ord:act} gives $A_{i,t}\Leftrightarrow(s_i\ge t-t_i+1)\wedge
+\neg(s_i\ge t+1)\Leftrightarrow s_i\le t<s_i+t_i$. For $(i,j)\in\Prec$,
+\eqref{ord:precst} with $s=\mathrm{station}(i)$ gives $Y_{j,s}$, i.e.\
+$\mathrm{station}(j)\ge\mathrm{station}(i)$. If $i$ and $j$ share a station
+$s$, \eqref{ord:q} forces $Q_{i,j}$. If they are not related by $\Prec$,
+\eqref{ord:novl} forbids a common active period. If $(i,j)\in\Prec$,
+\eqref{ord:prect} with $t=s_i$ (where $G_{i,s_i}$ is true) forces $G_{j,s_i+t_i}$,
+i.e.\ $s_j\ge s_i+t_i$, so $i$ completes before $j$ starts and they do not
+overlap. Hence the decoded assignment is a solution.
+($\Leftarrow$) Given a solution, set $Y_{i,s}\Leftrightarrow
+\mathrm{station}(i)\ge s$, $G_{i,t}\Leftrightarrow s_i\ge t$, $X$ and $A$ by
+\eqref{ord:ylink} and \eqref{ord:act}, and $Q_{i,j}$ true iff $i$ and $j$
+share a station. Clauses \eqref{ord:ymono}--\eqref{ord:q} hold by construction
+and by the precedence on stations; \eqref{ord:novl} holds since tasks of a
+station do not overlap; for \eqref{ord:prect}, if $Q_{i,j}$ and $s_i\ge t$ then
+$s_j\ge s_i+t_i\ge t+t_i$. By Proposition~\ref{prop:direct} both encodings
+therefore represent exactly the solutions of the instance.
 \end{prf}
 
 \begin{prop}\label{prop:lb}
 $\LB$ in \eqref{eq:lb} is a valid lower bound on the optimal power peak.
 \end{prop}
 \begin{prf}
-Let $p_t=\sum_{i\text{ active at }t}w_i$. Each task $i$ is active during exactly
-$t_i$ periods, so $\sum_{t\in\Times}p_t=\sum_i w_it_i$. Hence
-$\Wpeak=\max_t p_t\ge\frac{1}{c}\sum_i w_it_i$, and since $\Wpeak$ is an integer
-it is at least the ceiling of this value. The bound $\Wpeak\ge\max_i w_i$
-holds because every task is active in at least one period.
+Every task is active in at least one period, so $\Wpeak\ge\max_i w_i$. Fix a
+solution, a window $[a,b)$ and let $p_t$ be the power drawn at $t$. Task $i$
+is active in $|[s_i,s_i+t_i)\cap[a,b)|\ge\mathrm{ov}_i(a,b)$ periods of the
+window, so
+$(b-a)\,\Wpeak\ge\sum_{t=a}^{b-1}p_t\ge\sum_i w_i\,\mathrm{ov}_i(a,b)$, and since
+$\Wpeak$ is an integer it is at least the ceiling of the ratio. The overlap
+$g(s)=|[s,s+t_i)\cap[a,b)|$ is non-decreasing then non-increasing in $s$ (it
+grows while the task enters the window and shrinks while it leaves it), so its
+minimum over the interval $\Times_i=\{0,\dots,c-t_i\}$ is attained at an end
+point, which justifies the computation of $\mathrm{ov}_i(a,b)$. With $[a,b)=[0,c)$
+one obtains the energy bound $\lceil\sum_i w_it_i/c\rceil$.
+\end{prf}
+
+\begin{lem}\label{lem:unary}
+Let $F$ be a satisfiable formula equivalent to $\comp{core}\wedge\comp{pre}$ in
+the sense of Propositions~\ref{prop:direct} and~\ref{prop:order}, and
+$\LB\le K<\UB$. Then $F\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}$\wedge\neg
+U_{K+1}$ is satisfiable iff there is a solution with peak at most $K$.
+\end{lem}
+\begin{prf}
+($\Leftarrow$) For a solution of peak $p\le K$, set $U_k$ true iff $k\le p$;
+\eqref{eq:umono} holds, $\neg U_{K+1}$ holds, and
+$\sum_k\neg U_k=\UB-p$ so \eqref{eq:upow} reads $\sum_iw_iA_{i,t}\le p$, true
+for every $t$. ($\Rightarrow$) By \eqref{eq:umono} the true $U_k$ form a prefix
+$\LB+1,\dots,\LB+r$ with $\LB+r\le K$ because of $\neg U_{K+1}$; then
+\eqref{eq:upow} gives $\sum_iw_iA_{i,t}\le\LB+r\le K$ for every $t$, and the
+decoded solution has peak at most $K$.
 \end{prf}
 
 \begin{prop}\label{prop:inc}
@@ -791,8 +1259,27 @@ If Algorithm~\ref{alg:inc} returns \textsc{Optimal}, the returned solution
 has minimum power peak.
 \end{prop}
 \begin{prf}
-\todo{proof}
+Since $\UB$ is the peak of a solution or the sum of the $m$ largest powers, the
+initial formula is satisfiable whenever the instance is feasible (by
+Lemma~\ref{lem:unary} with $K=\UB$, the constraint being vacuous). After the
+iterations with peaks $p_1>p_2>\dots>p_r$, the solver contains the unit
+clauses $\neg U_{p_1},\dots,\neg U_{p_r}$, which, by \eqref{eq:umono}, are
+equivalent to $\neg U_{p_r}$; by Lemma~\ref{lem:unary} the formula is
+satisfiable iff a solution with peak at most $p_r-1$ exists (learned clauses
+are consequences of the clauses and do not change this). The peaks strictly
+decrease and are bounded below by $\LB$, so the loop terminates. If it returns
+because $p=\LB$, the solution is optimal by Proposition~\ref{prop:lb}. If it
+returns because the solver reports \textsc{Unsat} after the last solution of
+peak $p_r$, no solution has a peak below $p_r$, so the last solution is
+optimal.
 \end{prf}
+
+The correctness of the MaxSAT models follows in the same way: by
+Lemma~\ref{lem:unary} and the identity $\sum_j 2^j\neg b_j=2^{L+1}-1-\Wpeak$,
+the satisfying assignments of the hard clauses are exactly the solutions
+together with any value $W\ge\Wpeak$ of the peak variables, and the soft
+clauses charge $W-\LB$ (unary) or $W$ (binary), so an optimal assignment has
+$W$ equal to the minimum peak.
 
 %% ============================================================================
 \bibliographystyle{cas-model2-names}

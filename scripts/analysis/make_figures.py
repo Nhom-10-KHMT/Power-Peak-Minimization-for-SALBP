@@ -12,7 +12,8 @@ Writes into report/figures/ and report/tables/:
 Unsolved runs (not OPT) are plotted at the time limit; PAR-2 counts them as 2 x time limit.
 
 Example:
-  python scripts/make_figures.py --run small300 --time-limit 300
+  python scripts/analysis/make_figures.py --run small300 --time-limit 300
+  python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium
 """
 
 from __future__ import annotations
@@ -222,7 +223,10 @@ def main() -> None:
     ap.add_argument("--time-limit", type=float, required=True)
     ap.add_argument("--sat-methods", nargs="*", help="SAT/MaxSAT methods for the cactus plot (default: all)")
     ap.add_argument("--best", help="method used as 'best SAT/MaxSAT' (default: most OPT, then PAR-2)")
+    ap.add_argument("--suffix", default="", help="appended to every output name, e.g. _medium, so that "
+                                                   "several runs can be reported side by side")
     args = ap.parse_args()
+    sfx = args.suffix
 
     rows, cat = load(args.run)
     by_m = per_method(rows)
@@ -233,15 +237,15 @@ def main() -> None:
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     cnsplots.setup_matplotlib()
 
-    cactus(by_m, sat_ms, tl, FIG_DIR / "cactus_sat.pdf", "SAT / MaxSAT methods")
-    cactus(by_m, [best] + [b for b in BASELINES if b in by_m], tl, FIG_DIR / "cactus_all.pdf",
+    cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf", "SAT / MaxSAT methods")
+    cactus(by_m, [best] + [b for b in BASELINES if b in by_m], tl, FIG_DIR / f"cactus_all{sfx}.pdf",
            "Best SAT/MaxSAT vs ILP/CP")
-    scatter(by_m, best, tl, FIG_DIR / "scatter_baselines.pdf")
+    scatter(by_m, best, tl, FIG_DIR / f"scatter_baselines{sfx}.pdf")
 
     insts = sorted({r["instance"] for r in rows})
-    (TAB_DIR / "tab_bench.tex").write_text(tab_bench(insts, cat), encoding="utf-8")
-    (TAB_DIR / "tab_schemes.tex").write_text(tab_schemes(by_m, tl), encoding="utf-8")
-    (TAB_DIR / "tab_solvers.tex").write_text(tab_solvers(by_m, best, cat, tl), encoding="utf-8")
+    (TAB_DIR / f"tab_bench{sfx}.tex").write_text(tab_bench(insts, cat), encoding="utf-8")
+    (TAB_DIR / f"tab_schemes{sfx}.tex").write_text(tab_schemes(by_m, tl), encoding="utf-8")
+    (TAB_DIR / f"tab_solvers{sfx}.tex").write_text(tab_solvers(by_m, best, cat, tl), encoding="utf-8")
 
     print(f"best SAT/MaxSAT method: {best}")
     for p in sorted(FIG_DIR.glob("*.pdf")) + sorted(TAB_DIR.glob("tab_*.tex")):

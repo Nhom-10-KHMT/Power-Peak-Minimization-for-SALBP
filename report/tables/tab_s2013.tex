@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Method & \#OPT & \#FEAS & \#none & best peak & time OPT (s)\\
+\midrule
+CPLEX CP & 34 & 8 & 0 & 42 & 900\\
+CP-SAT & 28 & 14 & 0 & 39 & 567\\
+SAT-iter-O & 22 & 20 & 0 & 28 & 1180\\
+SAT-inc-O & 16 & 26 & 0 & 24 & 1199\\
+MS-bin-O (MaxHS) & 15 & 27 & 0 & 18 & 773\\
+Gurobi & 0 & 0 & 42 & 0 & 0\\
+\bottomrule
+\end{tabular}
+% OPT proved after the 300 s limit (CaDiCaL cannot be interrupted) is counted as FEAS

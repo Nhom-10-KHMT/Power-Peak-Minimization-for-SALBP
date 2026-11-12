@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "S2013-N20-456", "status": "TO", "peak": null, "lower_bound": null, "time": 306.147, "solution": null, "stats": {"n_vars": 16536, "n_constrs": 192782, "build_time": 69.402, "threads": 1, "n": 20, "m": 4, "c": 1000, "time_limit": 300.0}}
