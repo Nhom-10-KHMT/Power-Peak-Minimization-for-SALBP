@@ -6,8 +6,11 @@
 %% ============================================================================
 \documentclass[a4paper,fleqn]{cas-sc}
 
-\usepackage{fontspec}
-\setmainfont{TeX Gyre Termes}   % phong chu co day du dau tieng Viet
+\usepackage[no-math]{fontspec}  % no-math: giu nguyen phong toan cua cas-sc
+% TeX Gyre Termes (giong Times, du dau tieng Viet), goi theo ten file de chay
+% duoc ca tren MiKTeX/TeX Live may ca nhan lan Overleaf
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+  BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,multirow}
