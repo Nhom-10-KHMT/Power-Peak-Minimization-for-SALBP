@@ -539,7 +539,9 @@ one with the largest positional weight $t_i+\sum_{j\in\mathrm{Succ}^*(i)}t_j$
 perturbed by random noise; it then schedules the tasks of each station in
 packing order, giving each task the start time that minimizes the peak of the
 power profile built so far, and re-optimizes one station at a time against the
-others. It is restarted up to 100 times (at most 2\,s) with a fixed seed. The
+others. It is restarted 100 times with a fixed seed (fewer times on the
+huge instances), so that $\UB_{\mathrm{new}}$ is deterministic; it takes less
+than $0.3$\,s on every instance of our experiments. The
 heuristic solution is also given to every solver as a starting point
 (Section~\ref{sec:exp-setup}).
 

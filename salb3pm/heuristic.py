@@ -9,7 +9,9 @@
    that minimizes the peak of the power profile built so far. A few passes re-place one
    station at a time against the profile of all other stations.
 
-Deterministic for a given seed; stops after `tries` restarts or `time_budget` seconds.
+Deterministic for a given seed: the number of restarts depends only on the instance
+(default_tries); an optional `time_budget` cap exists but is off by default, because a
+clock-based stop would make the upper bound depend on the machine load.
 """
 
 from __future__ import annotations
@@ -89,13 +91,28 @@ def _schedule(inst: Instance, stations: List[List[int]], passes: int = 3) -> Sol
     return Solution(station=station, start=start)
 
 
-def heuristic_solution(inst: Instance, seed: int = 0, tries: int = 100,
-                       time_budget: float = 2.0) -> Optional[Solution]:
+WORK_PER_RUN = 2 * 10**7   # n*c budget of all restarts together: 100 restarts up to n*c = 2e5
+
+
+def default_tries(inst: Instance) -> int:
+    """Number of restarts, a function of the instance only (never of the clock), so that the
+    heuristic upper bound is reproducible: 100 for every instance with n*c <= 2e5 (all
+    instances used in the experiments), fewer for the huge ones (at least 5)."""
+    return max(5, min(100, WORK_PER_RUN // (inst.n * inst.c)))
+
+
+def heuristic_solution(inst: Instance, seed: int = 0, tries: Optional[int] = None,
+                       time_budget: Optional[float] = None) -> Optional[Solution]:
+    """Best solution over `tries` restarts (default: default_tries). `time_budget` (seconds)
+    is an optional extra cap; it makes the result depend on the machine, so it is off by
+    default."""
+    if tries is None:
+        tries = default_tries(inst)
     succ_all = transitive_closure(inst.successors())
     prio = [inst.t[i] + sum(inst.t[j] for j in succ_all[i]) for i in inst.tasks]
     rng = random.Random(seed)
     best, best_peak = None, None
-    t_end = time.perf_counter() + time_budget
+    t_end = time.perf_counter() + time_budget if time_budget is not None else None
     for k in range(tries):
         stations = _pack(inst, prio, rng, noise=0.0 if k == 0 else 0.5)
         if stations is not None:
@@ -103,7 +120,7 @@ def heuristic_solution(inst: Instance, seed: int = 0, tries: int = 100,
             p = compute_peak(inst, sol)
             if best_peak is None or p < best_peak:
                 best, best_peak = sol, p
-        if time.perf_counter() > t_end:
+        if t_end is not None and time.perf_counter() > t_end:
             break
     return best
 
@@ -117,3 +134,7 @@ def cached_heuristic_solution(inst: Instance) -> Optional[Solution]:
     if key not in _CACHE:
         _CACHE[key] = heuristic_solution(inst)
     return _CACHE[key]
+
+
+def clear_heuristic_cache() -> None:
+    _CACHE.clear()

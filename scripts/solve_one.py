@@ -15,6 +15,8 @@ import time
 import traceback
 from pathlib import Path
 
+from salb3pm.bounds import lower_bounds, upper_bounds
+from salb3pm.heuristic import clear_heuristic_cache
 from salb3pm.instance import load_instance
 from salb3pm.models import get_method
 from salb3pm.result import ERROR, SolveResult
@@ -41,6 +43,15 @@ def main() -> None:
 
     inst = load_instance(args.instance)
 
+    # Record the bounds the models will use (both are deterministic). They are computed
+    # before the timer starts and the heuristic cache is then cleared, so that every method
+    # still pays for its own bound computation inside its measured time, as before.
+    lbs, ubs = lower_bounds(inst), upper_bounds(inst)
+    bound_stats = {"lb_used": lbs["best"], "lb_energetic": lbs["energetic"],
+                   "ub_used": ubs["best"], "ub_mlargest": ubs["m_largest"],
+                   "ub_heuristic": ubs["heuristic"]}
+    clear_heuristic_cache()
+
     def on_incumbent(partial: SolveResult) -> None:
         """Persist every improving solution so a hard kill at the time limit keeps it."""
         if args.out is None:
@@ -48,7 +59,8 @@ def main() -> None:
         verify(inst, partial.solution)
         d = partial.to_dict()
         d["method"], d["partial"] = args.method, True
-        d["stats"] = dict(d["stats"], n=inst.n, m=inst.m, c=inst.c, time_limit=args.time_limit)
+        d["stats"] = dict(d["stats"], n=inst.n, m=inst.m, c=inst.c, time_limit=args.time_limit,
+                          **bound_stats)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(d), encoding="utf-8")
 
@@ -72,7 +84,8 @@ def main() -> None:
         except VerificationError as e:
             res.status = ERROR
             res.stats["error"] = f"verification failed: {e}"
-    res.stats.update({"n": inst.n, "m": inst.m, "c": inst.c, "time_limit": args.time_limit})
+    res.stats.update({"n": inst.n, "m": inst.m, "c": inst.c, "time_limit": args.time_limit,
+                      **bound_stats})
 
     text = json.dumps(res.to_dict())
     if args.out:

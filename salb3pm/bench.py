@@ -132,7 +132,8 @@ def summarize(run_dir: Path) -> None:
                      "peak": r["peak"], "lower_bound": r["lower_bound"], "time": r["time"],
                      "n": st.get("n"), "m": st.get("m"), "c": st.get("c"),
                      "n_vars": st.get("n_vars"), "n_clauses": st.get("n_clauses", st.get("n_constrs")),
-                     "build_time": st.get("build_time"), "error": st.get("error", "")[:200]})
+                     "build_time": st.get("build_time"), "lb_used": st.get("lb_used"),
+                     "ub_used": st.get("ub_used"), "error": st.get("error", "")[:200]})
     if not rows:
         return
     with open(run_dir / "summary.csv", "w", newline="", encoding="utf-8") as f:

@@ -515,8 +515,9 @@ các công việc sẵn sàng còn vừa chu kỳ công việc có trọng số 
 $t_i+\sum_{j\in\mathrm{Succ}^*(i)}t_j$ lớn nhất (có nhiễu ngẫu nhiên); sau đó nó
 xếp lịch các công việc của mỗi trạm theo thứ tự đã xếp, chọn cho mỗi công việc thời
 điểm bắt đầu làm đỉnh của biểu đồ công suất hiện có nhỏ nhất, rồi tối ưu lại từng
-trạm so với các trạm còn lại. Heuristic được chạy lại tối đa 100 lần (tối đa 2\,s)
-với seed cố định. Lời giải heuristic cũng được đưa cho mọi bộ giải làm điểm bắt đầu
+trạm so với các trạm còn lại. Heuristic được chạy lại 100 lần với seed cố định (ít
+hơn trên các instance rất lớn), nên $\UB_{\mathrm{new}}$ là tất định; nó mất chưa tới
+$0{,}3$\,s trên mọi instance trong thực nghiệm. Lời giải heuristic cũng được đưa cho mọi bộ giải làm điểm bắt đầu
 (Mục~\ref{sec:exp-setup}).
 
 \paragraph{Cửa sổ trạm.} Theo \cite{py2024sat}, chúng tôi tính cho mỗi công việc
