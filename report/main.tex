@@ -86,15 +86,15 @@ time of the largest clause families, pseudo-Boolean (PB) encodings of the power
 constraint via PySAT, energetic lower bounds and a heuristic upper bound, and
 three optimization schemes (iterative SAT with conflict cuts, incremental SAT
 over an order-encoded peak, and weighted MaxSAT solved with RC2, MaxHS and
-EvalMaxSAT). On 122 instances derived from the SALBP-1 benchmarks of 1993 and
+EvalMaxSAT). On 142 instances derived from the SALBP-1 benchmarks of 1993 and
 2013, compared with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT under a
 300\,s limit, the heuristic upper bound reduces the gap of the initial bound to
 the optimum from $50.2\%$ to $8.4\%$; the order encoding reduces the formula by
 a factor of $3.2$ on average and is part of all four best configurations on 50
 medium-size instances, which certify 16 optima against 7 for Gurobi and 2 for
 CPLEX MIP; CP solvers find the best feasible solutions and dominate on
-instances with a long cycle time ($c=1000$), where time-indexed models become
-too large.
+instances with a long cycle time ($c=1000$) and on large instances
+($n$ up to 148), where time-indexed models become too large.
 \end{abstract}
 
 \begin{highlights}
@@ -102,7 +102,7 @@ too large.
 \item PB power-peak constraints encoded with PySAT and optimized by SAT and three MaxSAT solvers.
 \item Energetic lower bound and heuristic upper bound shrink the peak range by 3.5 times.
 \item Ablation of 11 AMO encodings (incl.\ commander and product) and 5 PB encodings.
-\item Comparison with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT on 122 instances.
+\item Comparison with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT on 142 instances.
 \end{highlights}
 
 \begin{keywords}
@@ -175,9 +175,9 @@ The main contributions of this paper are as follows:
   implementations of the commander \cite{klieber2007efficient} and product
   \cite{chen2010new} encodings, and of 5 PB encodings.
 \item An experimental comparison with Gurobi, CPLEX MIP, CPLEX CP Optimizer and
-  CP-SAT on 122 instances derived from the SALBP-1 benchmarks of 1993
+  CP-SAT on 142 instances derived from the SALBP-1 benchmarks of 1993
   \cite{scholl1993data} and 2013 \cite{otto2013salbpgen}, including medium-size
-  instances and instances with a long cycle time.
+  and large instances and instances with a long cycle time.
 \end{itemize}
 
 The remainder of the paper is organized as follows. Section~\ref{sec:background}
@@ -706,14 +706,16 @@ All experiments were run on a laptop with an Intel Core i7-13650HX processor
 (14 cores) and 24\,GB of RAM under Windows~11; MaxHS and EvalMaxSAT run in WSL2
 (Ubuntu 26.04) on the same machine. The models are generated in Python 3.12
 with PySAT 1.9 \cite{ignatiev2018pysat} (PBLib for the PB encodings); the SAT
-solver is CaDiCaL 1.9.5 \cite{biere2020cadical} (Glucose~4
-\cite{audemard2018glucose} gave similar results in a preliminary run). The
+solver is CaDiCaL 1.9.5 \cite{biere2020cadical}; Glucose~4
+\cite{audemard2018glucose} is compared on the small set. The
 MaxSAT solvers are RC2 (PySAT), MaxHS 4.0 (MaxSAT Evaluation 2021 version,
 with CPLEX 22.2 as ILP solver) and EvalMaxSAT (commit \texttt{94e6774}). The
 baselines are Gurobi 13.0.3, CPLEX 22.2 (MIP and CP Optimizer) and OR-Tools
 CP-SAT 9.15. Each run uses a single thread, a time limit of $300$\,s including
-model generation, and a memory limit of $3$\,GB ($4$\,GB on the medium set);
-eight runs are executed in parallel. Every returned solution is checked by an
+model generation, and a memory limit of $3$\,GB ($4$\,GB on the medium set and
+$5$\,GB on the large set); eight runs are executed in parallel (four on the
+large set). The bounds of Section~\ref{sec:bounds} are deterministic and are
+recorded with every run. Every returned solution is checked by an
 independent verifier, and the optimal values reported by different methods
 are cross-checked: no disagreement occurred. A run is \textsc{Opt} if the
 method proves optimality, \textsc{Feas} if it returns a solution without
@@ -726,7 +728,7 @@ processing times and $c$ are taken from the original instance, $m$ is set to
 the optimal SALBP-1 value $m^*$ (the best known upper bound when $m^*$ is
 open), and the power values are drawn from $U(5,50)$ with a deterministic
 per-instance seed (seed 2026). Instances of a family are numbered by
-increasing cycle time, as in \cite{zheng2024maxsat}. We use three sets:
+increasing cycle time, as in \cite{zheng2024maxsat}. We use four sets:
 \begin{itemize}
 \item \textbf{Small} (30 instances): from the 1993 data set of Scholl
   \cite{scholl1993data}, the 30 instances with the smallest $n\cdot c$
@@ -736,14 +738,18 @@ increasing cycle time, as in \cite{zheng2024maxsat}. We use three sets:
   with at most 8 instances are kept entirely, Warnecke, Wee-mag and Lutz2 are
   reduced to 8, 10 and 6 instances spread over their cycle times
   (Table~\ref{tab:bench-medium}).
+\item \textbf{Large} (20 instances): a stratified sample of the 58 instances of
+  the 1993 data set with $5000<n\cdot c\le 20000$ ($28\le n\le 148$,
+  $c\le 342$); every family keeps between a quarter and a half of its
+  instances, spread over its cycle times (Table~\ref{tab:bench-large}).
 \item \textbf{Long horizon} (42 instances): from the 2013 data set of Otto et
   al.\ \cite{otto2013salbpgen}, two instances with $n=20$ and proven $m^*$ for
   each of the 21 classes (graph structure $\times$ order strength $\times$
   distribution of task times). All of them have $c=1000$.
 \end{itemize}
-The remaining instances of the 1993 data set (58 with $n\cdot c\le 20000$ and
-99 larger ones, with $c$ up to $17067$) and the 2013 instances with $n\ge 50$ are
-beyond the reach of time-indexed models within our time limit.
+The 99 instances of the 1993 data set with $n\cdot c>20000$ (with $c$ up to
+$17067$) and the 2013 instances with $n\ge 50$ are beyond the reach of
+time-indexed models within our time limit.
 
 \begin{table}[H]
 \caption{Small set: families of the 1993 data set.}
@@ -759,13 +765,21 @@ beyond the reach of time-indexed models within our time limit.
 \input{tables/tab_bench_medium}
 \end{table}
 
+\begin{table}[H]
+\caption{Large set: families of the 1993 data set.}
+\label{tab:bench-large}
+\centering
+\input{tables/tab_bench_large}
+\end{table}
+
 \paragraph{Research questions.}
 \textbf{RQ1}: How do the direct and order encodings compare in size and
 solving time? \textbf{RQ2}: Which AMO and PB encodings perform best?
 \textbf{RQ3}: Which optimization scheme (iterative, incremental, MaxSAT) is
 most effective? \textbf{RQ4}: How does the best SAT/MaxSAT configuration
 compare with Gurobi, CPLEX MIP, CPLEX CP Optimizer and CP-SAT?
-\textbf{RQ5}: How do the approaches behave when the cycle time is long?
+\textbf{RQ5}: How do the approaches scale to large instances and to long
+cycle times?
 
 \subsection{Quality of the bounds}\label{sec:exp-ub}
 The size of the order-encoded peak (unary model) and the number of bits of the
@@ -913,7 +927,10 @@ feasible solution $13\%$ above the optimum. The incremental scheme (SAT-inc)
 has the lowest PAR-2 score ($4.0$\,s), closely followed by the iterative scheme
 of \cite{py2024sat} ($4.1$\,s). The MaxSAT models with RC2 come next
 ($6.3$--$6.6$\,s); with EvalMaxSAT the order encoding (MS-bin-O, $7.5$\,s) is
-clearly faster than the direct encoding (MS-bin, $21.8$\,s).
+clearly faster than the direct encoding (MS-bin, $21.8$\,s). The SAT solver
+matters less than the scheme: with Glucose instead of CaDiCaL, SAT-inc still
+proves all 30 optima, but needs $251$\,s in total instead of $119$\,s (PAR-2
+$8.4$ vs.\ $4.0$\,s), almost entirely on the Roszieg instances.
 
 \begin{table}[H]
 \caption{SAT/MaxSAT methods on the small set: instances solved to optimality
@@ -975,14 +992,14 @@ SAT/MaxSAT methods.}
 \subsection{Comparison with ILP and CP solvers (RQ4)}\label{sec:exp-baselines}
 \paragraph{Small set.} Table~\ref{tab:solvers} compares SAT-inc with the
 baselines. SAT-inc, CPLEX CP Optimizer and CP-SAT solve all 30 instances to
-optimality, whereas Gurobi proves optimality on 26 (it fails on one Mitchell
-and three Roszieg instances). The differences appear on the largest families:
+optimality, whereas Gurobi and CPLEX MIP both prove optimality on 26: they fail
+on the same four instances (Mitchell-4 and three Roszieg instances), where they
+only return a feasible solution. The differences appear on the largest families:
 on Roszieg, SAT-inc needs $113$\,s in total, against $75$\,s for CPLEX CP and
 $214$\,s for CP-SAT; over all instances, the cumulative times are $119$\,s
-(SAT-inc), $79$\,s (CPLEX CP), $216$\,s (CP-SAT) and $172$\,s for the 26
-instances solved by Gurobi. Figure~\ref{fig:scatter} compares the running times
-instance by instance. CPLEX MIP was not run on this set; it is compared on the
-medium set below.
+(SAT-inc), $79$\,s (CPLEX CP), $216$\,s (CP-SAT), and $172$\,s and $176$\,s for
+the 26 instances solved by Gurobi and CPLEX MIP. Figure~\ref{fig:scatter}
+compares the running times instance by instance.
 
 \begin{table}[H]
 \caption{Small set: number of instances solved to optimality and cumulative
@@ -1036,30 +1053,73 @@ best SAT/MaxSAT method and the ILP/CP baselines.}
 \label{fig:cactus-all-medium}
 \end{figure}
 
-\subsection{Long cycle time (RQ5)}\label{sec:exp-2013}
-Table~\ref{tab:s2013} reports the long-horizon set ($n=20$, $c=1000$). This
-set was run with the previous version of our code, i.e.\ with the energy and
-compulsory-part lower bounds, $\UB=\UB_{\mathrm{old}}$ and without heuristic
-starting solutions, and with the order-encoded configurations only, since the
-direct encoding does not fit in memory. Here CP dominates: CPLEX CP
-Optimizer proves 34 optima and returns the best known solution on all 42
-instances, CP-SAT proves 28. Among the SAT-based methods the iterative scheme
-with order encoding is the best (22 optima): its formula contains no power
-constraint at all (at most $0.26$ million clauses), whereas the PB
-constraints~\eqref{eq:upow} or~\eqref{eq:bpow} are repeated for each of the
-$1000$ periods. Gurobi returns no solution on any instance; on 23 of them it
-could not even build the ILP within the time limit.
-Time-indexed models therefore remain limited to moderate cycle times; on long
+\subsection{Scalability: large instances and long cycle times (RQ5)}\label{sec:exp-2013}
+\paragraph{Large set.} Tables~\ref{tab:large} and~\ref{tab:large-inst} report
+the 20 large instances ($28\le n\le 148$) for the CP solvers, Gurobi and the
+three best order-encoded SAT/MaxSAT configurations of the medium set; CPLEX MIP
+and the direct encoding, which already fail on the medium set, are not run.
+Optimality is out of reach: only the two Heskia instances are closed, by both
+CP solvers and, for Heskia-2, by MS-bin-O with EvalMaxSAT. The CP solvers find
+by far the best solutions: CP-SAT returns the best known peak on 12 instances
+and CPLEX CP on 8, and these solutions are on average within $2.1\%$ of the
+lower bound (at most $7.5\%$, on Kilbrid-10). The heuristic of
+Section~\ref{sec:bounds} finds a solution on 11 instances only; when it fails
+(Warnecke, Lutz3-1, Lutz3-8 and Barthol2), the SAT-based methods mostly fail
+too: SAT-inc-O and MaxHS find a solution on 2 and 4 of these 9 instances, and
+nobody finds one on the four Barthol2 instances with $32$ to $51$ stations.
+When the heuristic succeeds, SAT-inc-O improves its solution on all 11
+instances, whereas EvalMaxSAT and MaxHS return it unchanged on 8 and 6 of them,
+which confirms that the MaxSAT solvers spend their effort on the lower bound.
+Gurobi exceeds the memory limit on 8 instances and its 5 solutions are the
+heuristic ones.
+
+\begin{table}[H]
+\caption{Large set (20 instances, $300$\,s, $5$\,GB): instances solved to
+optimality, with a solution only, without solution (time or memory limit),
+instances where the method returns the best known peak, and cumulative time on
+the solved instances.}
+\label{tab:large}
+\centering
+\small
+\input{tables/tab_large}
+\end{table}
+
+\begin{table}[H]
+\caption{Large set per instance: best lower bound proved by any method,
+heuristic upper bound ($-$: no solution found) and peak returned by each
+method (bold: best known, $^*$: proved optimal, $-$: no solution). MaxHS and
+EvalMS denote MS-bin-O with these solvers.}
+\label{tab:large-inst}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/tab_large_inst}
+\end{table}
+
+\paragraph{Long cycle time.} Table~\ref{tab:s2013} reports the long-horizon set
+($n=20$, $c=1000$) with the same code and bounds as the other sets; the
+heuristic finds a solution on 35 of the 42 instances. Only order-encoded
+configurations are run, since the direct encoding does not fit in memory. Here
+CP dominates: CPLEX CP Optimizer proves 35 optima and returns the best known
+solution on all 42 instances, CP-SAT proves 30. Among the SAT-based methods the
+iterative scheme with order encoding is the best (23 optima): its formula
+contains no power constraint at all ($0.17$--$0.26$ million clauses), whereas
+the PB constraints~\eqref{eq:upow} or~\eqref{eq:bpow} are repeated for each of
+the $1000$ periods ($0.85$--$1.4$ million clauses for MS-bin-O, $1.1$--$5.0$
+million for SAT-inc-O, which exceeds the memory limit on 3 instances). The two
+MaxSAT solvers prove 17 and 18 optima, but they are the only methods that close
+instance S2013-N20-317, on which both CP solvers find the optimal peak without
+proving it. The feasible solutions of the SAT schemes are good (on average
+$0.6\%$ above the best known peak for SAT-iter-O and $0.8\%$ for SAT-inc-O,
+against $7\%$ for the MaxSAT models). The ILP does not scale to $c=1000$: Gurobi
+exceeds $3$\,GB on all 42 instances before finding a solution, and CPLEX MIP on
+32. Time-indexed models therefore remain limited to moderate cycle times; on long
 horizons, interval-based CP models are the method of choice, and a coarser time
 discretization would be needed for SAT.
 
 \begin{table}[H]
 \caption{Long-horizon set (42 instances of the 2013 data set, $n=20$,
-$c=1000$, $300$\,s, previous code version): instances solved to optimality,
-with a solution only or none, instances where the method returns the best known
-peak, and cumulative time on the solved instances. Optima proved after the
-time limit (one run of SAT-inc-O, as CaDiCaL cannot be interrupted) are
-counted as \#FEAS.}
+$c=1000$, $300$\,s, $3$\,GB). Columns as in Table~\ref{tab:large}.}
 \label{tab:s2013}
 \centering
 \small
@@ -1088,17 +1148,23 @@ with order encoding and binary MaxSAT with order encoding certify the largest
 number of optima, while the ILP of \cite{gianessi2019salb3pm} fails because of
 its size; this agrees with \cite{py2024sat,zheng2024maxsat}. CP solvers, which
 were not considered in these works, are strong competitors: they find the best
-solutions on hard instances and dominate when the cycle time is long. Two
+solutions on hard instances and dominate on large instances and when the cycle
+time is long. The SAT-based methods also depend on a good starting solution:
+on the large set they rarely find a solution where the heuristic fails, and the
+MaxSAT solvers often return the heuristic solution unchanged. Two
 MaxSAT solvers of different families (implicit hitting set and core-guided)
 behave very similarly, which suggests that the formulation matters more than
 the solver.
 
 \paragraph{Limitations.} Our time limit ($300$\,s) is shorter than the one of
-\cite{zheng2024maxsat} ($3600$\,s); the medium set is a stratified sample of 50
-of the 72 medium instances; the long-horizon set was run with the previous
-version of the code; and, as the power values are random, absolute peaks
-cannot be compared with those reported in the literature, only the relative
-performance of the methods.
+\cite{zheng2024maxsat} ($3600$\,s), and the medium and large sets are
+stratified samples (50 of 72 and 20 of 58 instances). All solvers run on one
+thread, which handicaps CP-SAT, whose default search is a parallel portfolio.
+The runs were executed in parallel on a laptop whose processor mixes
+performance and efficiency cores, so running times can vary by a small factor
+between runs; runs interrupted by a system suspend were discarded and repeated.
+Finally, as the power values are random, absolute peaks cannot be compared with
+those reported in the literature, only the relative performance of the methods.
 
 %% ============================================================================
 \section{Conclusion}\label{sec:conclusion}
@@ -1107,11 +1173,14 @@ We presented exact SAT- and MaxSAT-based approaches to SALB3PM: a direct CNF
 encoding and an order-encoding variant, PB encodings of the power constraint
 through PySAT, tighter bounds on the peak, and three optimization schemes,
 which we compared with an ILP solved by Gurobi and CPLEX and with two CP
-solvers on 122 instances. The order encoding reduces the formulas by a factor
+solvers on 142 instances. The order encoding reduces the formulas by a factor
 of $3.2$ on average and is part of the four best configurations on medium
 instances, where incremental SAT and binary MaxSAT certify more optima than
 the ILP solvers and as many as CPLEX CP Optimizer. CP solvers find better
-solutions on the hardest instances and dominate when the cycle time is long.
+solutions on the hardest instances and dominate on large instances ($n$ up to
+148), where they stay within $2.1\%$ of the lower bound on average, and when
+the cycle time is long. The time-indexed ILP does not scale beyond small
+instances, with either Gurobi or CPLEX.
 
 Future work includes hybrid approaches that use a CP solver to find good
 solutions and a SAT or MaxSAT solver to prove optimality, a compact encoding of
