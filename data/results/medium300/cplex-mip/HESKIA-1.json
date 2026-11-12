@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "HESKIA-1", "status": "TO", "peak": null, "lower_bound": null, "time": 301.438, "solution": null, "stats": {"n_vars": 3051, "n_constrs": 296177, "build_time": 30.679, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 28, "m": 8, "c": 138, "time_limit": 300.0}}

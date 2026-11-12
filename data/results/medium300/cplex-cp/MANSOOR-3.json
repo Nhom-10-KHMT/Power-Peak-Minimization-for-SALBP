@@ -1,0 +1,1 @@
+{"method": "cplex-cp", "instance": "MANSOOR-3", "status": "OPT", "peak": 81, "lower_bound": 81, "time": 0.603, "solution": {"station": [1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1], "start": [0, 45, 0, 4, 83, 28, 16, 38, 36, 48, 58]}, "stats": {"build_time": 0.002, "threads": 1, "solver_status": "Optimal", "n": 11, "m": 2, "c": 94, "time_limit": 300.0}}

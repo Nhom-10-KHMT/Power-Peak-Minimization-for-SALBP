@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "WEE-MAG-1", "status": "FEAS", "peak": null, "lower_bound": null, "time": 345.275, "solution": null, "stats": {"n_vars": 4467, "n_constrs": 3436686, "build_time": 274.961, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 75, "m": 63, "c": 28, "time_limit": 300.0, "killed": true}}

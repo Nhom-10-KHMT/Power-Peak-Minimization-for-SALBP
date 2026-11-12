@@ -1,0 +1,1 @@
+{"method": "gurobi", "instance": "HESKIA-1", "status": "TO", "peak": null, "lower_bound": null, "time": 300.614, "solution": null, "stats": {"n_vars": 3051, "n_constrs": 296177, "build_time": 11.338, "threads": 1, "n": 28, "m": 8, "c": 138, "time_limit": 300.0}}

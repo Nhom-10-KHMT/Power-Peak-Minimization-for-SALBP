@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "WARNECKE-11", "status": "TO", "peak": null, "lower_bound": null, "time": 305.467, "solution": null, "stats": {"n_vars": 3841, "n_constrs": 754951, "build_time": 83.376, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 58, "m": 20, "c": 82, "time_limit": 300.0}}

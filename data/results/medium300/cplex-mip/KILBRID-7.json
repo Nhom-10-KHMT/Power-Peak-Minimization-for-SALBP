@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "KILBRID-7", "status": "TO", "peak": null, "lower_bound": null, "time": 300.863, "solution": null, "stats": {"n_vars": 4649, "n_constrs": 403188, "build_time": 39.624, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 45, "m": 6, "c": 110, "time_limit": 300.0}}

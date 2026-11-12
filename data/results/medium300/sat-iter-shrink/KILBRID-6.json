@@ -1,0 +1,1 @@
+{"method": "sat-iter-shrink", "instance": "KILBRID-6", "status": "FEAS", "peak": null, "lower_bound": null, "time": 346.147, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

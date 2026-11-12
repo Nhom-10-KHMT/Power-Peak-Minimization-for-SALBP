@@ -84,6 +84,37 @@ def load_instance(path: Path | str) -> Instance:
         return Instance.from_dict(json.load(f))
 
 
+def parse_alb(path: Path | str) -> Tuple[int, List[int], List[Tuple[int, int]]]:
+    """Parse an .alb file of the SALBP 2013 benchmark (Otto, Otto & Scholl 2013).
+
+    Sections: <number of tasks>, <cycle time>, <order strength>, <task times> ("id time"),
+    <precedence relations> ("i,j", 1-indexed), <end>. Returns (c, times, precedences).
+    """
+    sections: dict = {}
+    current = None
+    with open(path, encoding="latin-1") as f:
+        for raw in f:
+            ln = raw.strip()
+            if not ln:
+                continue
+            if ln.startswith("<") and ln.endswith(">"):
+                current = ln[1:-1].strip().lower()
+                sections[current] = []
+            elif current is not None:
+                sections[current].append(ln)
+    n = int(sections["number of tasks"][0])
+    c = int(sections["cycle time"][0])
+    times = [0] * n
+    for ln in sections["task times"]:
+        k, tk = ln.split()
+        times[int(k) - 1] = int(tk)
+    prec = []
+    for ln in sections.get("precedence relations", []):
+        a, b = (int(x) for x in ln.split(","))
+        prec.append((a - 1, b - 1))
+    return c, times, prec
+
+
 def parse_in2(path: Path | str) -> Tuple[List[int], List[Tuple[int, int]]]:
     """Parse a Scholl SALBP .IN2 file.
 

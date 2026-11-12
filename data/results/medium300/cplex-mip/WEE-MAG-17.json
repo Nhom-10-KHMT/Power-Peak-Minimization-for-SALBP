@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "WEE-MAG-17", "status": "TO", "peak": null, "lower_bound": null, "time": 345.42, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}

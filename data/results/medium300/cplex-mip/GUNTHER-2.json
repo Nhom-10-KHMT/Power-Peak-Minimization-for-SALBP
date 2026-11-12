@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "GUNTHER-2", "status": "TO", "peak": null, "lower_bound": null, "time": 300.14, "solution": null, "stats": {"n_vars": 1296, "n_constrs": 90460, "build_time": 4.977, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 35, "m": 12, "c": 44, "time_limit": 300.0}}

@@ -1,0 +1,1 @@
+{"method": "cplex-mip", "instance": "SAWYER30-7", "status": "TO", "peak": null, "lower_bound": null, "time": 300.14, "solution": null, "stats": {"n_vars": 1246, "n_constrs": 62060, "build_time": 2.296, "threads": 1, "solver_status": "time limit exceeded, no integer solution", "n": 30, "m": 7, "c": 47, "time_limit": 300.0}}
