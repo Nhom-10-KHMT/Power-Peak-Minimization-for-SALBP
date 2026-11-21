@@ -14,3 +14,7 @@ include = ["salb3pm*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not integration'"
+markers = [
+    "integration: requires external MaxSAT executables or commercial solver installations",
+]

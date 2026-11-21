@@ -1,12 +1,10 @@
-"""Every exact method must find the known optimum of the two paper examples.
-
-Run:  python -m pytest tests/test_models.py   (or: python tests/test_models.py)
-External back-ends (MaxHS) are skipped here; they need WSL.
-"""
+"""Check the known optima of the two paper examples on each registered method."""
 
 from __future__ import annotations
 
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,7 +14,13 @@ from salb3pm.result import OPTIMAL
 from salb3pm.solution import verify
 
 EXAMPLES = sorted((ROOT / "data" / "instances" / "examples").glob("*.json"))
-METHODS = [m for m in method_names() if "maxhs" not in m]
+INTEGRATION = {"gurobi", "cplex-mip", "cplex-cp"}
+METHODS = [
+    pytest.param(method, marks=pytest.mark.integration)
+    if method in INTEGRATION or method.endswith(("-evalmaxsat", "-maxhs"))
+    else method
+    for method in method_names()
+]
 
 
 def check(method: str, path: Path) -> None:
@@ -27,12 +31,11 @@ def check(method: str, path: Path) -> None:
         f"{method} on {inst.name}: peak {res.peak}, expected {inst.meta['known_opt']}"
 
 
-def test_examples():
-    for method in METHODS:
-        for path in EXAMPLES:
-            check(method, path)
+@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("path", EXAMPLES, ids=lambda path: path.stem)
+def test_examples(method, path):
+    check(method, path)
 
 
 if __name__ == "__main__":
-    test_examples()
-    print(f"OK: {len(METHODS)} methods x {len(EXAMPLES)} examples")
+    raise SystemExit(pytest.main([__file__]))

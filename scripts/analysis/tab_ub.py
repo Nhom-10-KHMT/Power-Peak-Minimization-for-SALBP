@@ -1,9 +1,8 @@
-"""LaTeX table comparing the old and new upper bounds on the peak (Table ub).
+"""LaTeX tables comparing the old and new upper bounds on the peak.
 
 Reads data/results/ub_comparison.csv (written by compare_ub.py) and keeps the instances
-of a benchmark run (any <run>/<method>/<instance>.json). Writes report/tables/tab_ub.tex
-with, per family: mean LB, UB_old (sum of the m largest w), UB_new (min with the
-heuristic peak), the best known peak, and the mean gaps (UB - best)/best in %.
+of a benchmark run (any <run>/<method>/<instance>.json). Writes tab_ub.tex by family
+and tab_ub_inst.tex by instance. Gaps are computed against the known optimum.
 
 Example:
   python scripts/analysis/tab_ub.py --run small300_30
@@ -27,6 +26,16 @@ def gap(ub: float, ref: float) -> float:
     return 100.0 * (ub - ref) / ref
 
 
+def instance_line(row: dict) -> str:
+    optimum = int(row["opt"]) if row["opt"] else None
+    old, new = int(row["ub_old"]), int(row["ub_new"])
+    new_cell = rf"\textbf{{{new}}}" if new == optimum else str(new)
+    gap_old = "--" if optimum is None else f"{gap(old, optimum):.1f}"
+    gap_new = "--" if optimum is None else f"{gap(new, optimum):.1f}"
+    return (f"{row['name']} & {row['lb']} & {old} & {new_cell} & "
+            f"{row['opt'] or '--'} & {gap_old} & {gap_new}\\\\")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True, help="results sub-directory whose instances are kept")
@@ -38,6 +47,8 @@ def main() -> None:
         n_of = {r["name"]: int(r["n"]) for r in csv.DictReader(f)}
     with open(args.csv, newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["name"] in names]
+    if not rows:
+        ap.error(f"no instances from {args.run!r} found in {args.csv}")
 
     fam = defaultdict(list)
     for r in rows:
@@ -55,15 +66,27 @@ def main() -> None:
         return (f"{name} & {len(rs)} & {lb:.1f} & {old:.1f} & {new:.1f} & "
                 f"{f(g_old)} & \\textbf{{{f(g_new)}}} & {hit}/{len(known)}\\\\")
 
+    by_family = sorted(fam, key=lambda k: (n_of[fam[k][0]["name"]], k))
     lines = ["\\begin{tabular}{lrrrrrrr}", "\\toprule",
-             "Family & \\#I & $\\LB$ & $\\UB_{\\mathrm{old}}$ & $\\UB_{\\mathrm{new}}$ & "
+             "\\UBFamily & \\#I & $\\LB$ & $\\UB_{\\mathrm{old}}$ & $\\UB_{\\mathrm{new}}$ & "
              "gap$_{\\mathrm{old}}$ (\\%) & gap$_{\\mathrm{new}}$ (\\%) & $\\UB_{\\mathrm{new}}=\\mathrm{OPT}$\\\\",
              "\\midrule"]
-    for k in sorted(fam, key=lambda k: (n_of[fam[k][0]["name"]], k)):
+    for k in by_family:
         lines.append(line(k.capitalize(), fam[k]))
-    lines += ["\\midrule", line("Total", rows), "\\bottomrule", "\\end{tabular}", ""]
+    lines += ["\\midrule", line(r"\UBTotal", rows), "\\bottomrule", "\\end{tabular}", ""]
+
+    by_instance = ["\\begin{tabular}{lrrrrrr}", "\\toprule",
+                   "Instance & $\\LB$ & $\\UB_{\\mathrm{old}}$ & $\\UB_{\\mathrm{new}}$ & OPT & "
+                   "gap$_{\\mathrm{old}}$ (\\%) & gap$_{\\mathrm{new}}$ (\\%)\\\\", "\\midrule"]
+    for k in by_family:
+        # Generated instance names end with their numeric index within the family.
+        for row in sorted(fam[k], key=lambda r: int(r["name"].rsplit("-", 1)[-1])):
+            by_instance.append(instance_line(row))
+    by_instance += ["\\bottomrule", "\\end{tabular}", ""]
+
     TAB_DIR.mkdir(parents=True, exist_ok=True)
-    (TAB_DIR / "tab_ub.tex").write_text("\n".join(lines), encoding="utf-8")
+    for name, table in [("tab_ub.tex", lines), ("tab_ub_inst.tex", by_instance)]:
+        (TAB_DIR / name).write_text("\n".join(table), encoding="utf-8")
     print("\n".join(lines))
 
 

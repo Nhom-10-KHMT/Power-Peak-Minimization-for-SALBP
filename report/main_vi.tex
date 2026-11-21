@@ -45,6 +45,8 @@
 \newcommand{\Wpeak}{W_{\mathrm{peak}}}
 \newcommand{\LB}{\mathit{LB}}
 \newcommand{\UB}{\mathit{UB}}
+\newcommand{\UBFamily}{Họ}
+\newcommand{\UBTotal}{Tổng}
 \newcommand{\comp}[1]{\Phi_{\mathrm{#1}}}
 
 \begin{document}
@@ -89,18 +91,19 @@ cắt, SAT tăng dần trên đỉnh được order-encode, và MaxSAT có trọ
 RC2, MaxHS và EvalMaxSAT). Trên 142 instance sinh từ các bộ benchmark SALBP-1 năm
 1993 và 2013, so sánh với Gurobi, CPLEX MIP, CPLEX CP Optimizer và CP-SAT với
 giới hạn 300\,s: cận trên heuristic giảm khoảng cách của cận ban đầu tới tối ưu
-từ $50{,}2\%$ xuống $8{,}4\%$; order encoding làm công thức nhỏ đi trung bình
-$3{,}2$ lần và có mặt trong cả bốn cấu hình tốt nhất trên 50 instance cỡ vừa,
-vốn chứng minh được 16 tối ưu so với 7 của Gurobi và 2 của CPLEX MIP; các bộ giải
+từ $50{,}2\%$ xuống $8{,}4\%$. Order encoding giảm số mệnh đề trung bình
+$3{,}2$ lần và được dùng trong cấu hình SAT/MaxSAT có PAR-2 tốt nhất trên 50
+instance cỡ vừa. Cấu hình này chứng minh được 16 tối ưu, so với 7 của Gurobi
+và 2 của CPLEX MIP. Các bộ giải
 CP tìm được lời giải khả thi tốt nhất và vượt trội trên các instance có chu kỳ
 dài ($c=1000$) và trên các instance lớn ($n$ tới 148), nơi các mô hình chỉ số theo
 thời gian trở nên quá lớn.
 \end{abstract}
 
 \begin{highlights}
-\item Mã hóa SAT dạng mô-đun cho SALB3PM và biến thể order encoding nhỏ hơn 3,2 lần.
+\item Mã hóa SAT dạng mô-đun và biến thể order encoding giảm số mệnh đề 3,2 lần.
 \item Ràng buộc đỉnh công suất mã hóa PB bằng PySAT, tối ưu bằng SAT và ba bộ giải MaxSAT.
-\item Cận dưới energetic và cận trên heuristic thu hẹp khoảng giá trị đỉnh 3,5 lần.
+\item Heuristic giảm khoảng cách trung bình từ cận trên tới tối ưu từ 50,2\% xuống 8,4\%.
 \item Ablation 11 mã hóa AMO (gồm commander và product) và 5 mã hóa PB.
 \item So sánh với Gurobi, CPLEX MIP, CPLEX CP Optimizer và CP-SAT trên 142 instance.
 \end{highlights}
@@ -518,9 +521,13 @@ $t_i+\sum_{j\in\mathrm{Succ}^*(i)}t_j$ lớn nhất (có nhiễu ngẫu nhiên);
 xếp lịch các công việc của mỗi trạm theo thứ tự đã xếp, chọn cho mỗi công việc thời
 điểm bắt đầu làm đỉnh của biểu đồ công suất hiện có nhỏ nhất, rồi tối ưu lại từng
 trạm so với các trạm còn lại. Heuristic được chạy lại 100 lần với seed cố định (ít
-hơn trên các instance rất lớn), nên $\UB_{\mathrm{new}}$ là tất định; nó mất chưa tới
-$0{,}3$\,s trên mọi instance trong thực nghiệm. Lời giải heuristic cũng được đưa cho mọi bộ giải làm điểm bắt đầu
-(Mục~\ref{sec:exp-setup}).
+hơn trên các instance rất lớn), nên $\UB_{\mathrm{new}}$ là tất định. Heuristic mất
+tối đa $0{,}6$\,s trên các instance của bộ 1993 trong thực nghiệm và tới khoảng
+$10$\,s trên các instance chu kỳ dài ($c=1000$); thời gian này được tính vào thời
+gian đo của mọi phương pháp dùng các cận. Lời giải heuristic được đưa cho các bộ giải
+ILP và CP làm điểm bắt đầu (Mục~\ref{sec:cp}) và là lời giải dự phòng của các mô hình
+MaxSAT (Mục~\ref{sec:opt}); SAT-inc chỉ dùng đỉnh của nó làm $\UB$, còn SAT-iter
+không dùng nó.
 
 \paragraph{Cửa sổ trạm.} Theo \cite{py2024sat}, chúng tôi tính cho mỗi công việc
 trạm sớm nhất và muộn nhất,
@@ -681,8 +688,10 @@ làm bộ giải ILP) và EvalMaxSAT (commit \texttt{94e6774}). Các bộ giải
 Gurobi 13.0.3, CPLEX 22.2 (MIP và CP Optimizer) và OR-Tools CP-SAT 9.15. Mỗi lượt
 chạy dùng một luồng, giới hạn $300$\,s tính cả thời gian sinh mô hình, và giới hạn
 bộ nhớ $3$\,GB ($4$\,GB với tập cỡ vừa và $5$\,GB với tập lớn); tám lượt chạy song
-song (bốn với tập lớn). Các cận ở Mục~\ref{sec:bounds} là tất định và được ghi lại
-cùng mỗi lượt chạy. Mọi lời giải trả
+song (bốn với tập lớn). Các cận ở Mục~\ref{sec:bounds} là tất định trên các
+tập benchmark này và được liệt kê trong danh mục instance. Phiên bản hiện tại
+ghi các cận khi xuất kết quả. Những lượt chạy trước khi bổ sung tính năng
+này và các lượt bị dừng từ bên ngoài có thể thiếu thông tin đó. Mọi lời giải trả
 về đều được kiểm tra bởi một bộ kiểm chứng độc lập, và các giá trị tối ưu do các
 phương pháp khác nhau báo cáo được đối chiếu chéo: không có mâu thuẫn nào. Một lượt
 là \textsc{Opt} nếu phương pháp chứng minh tối ưu, \textsc{Feas} nếu trả về lời giải
@@ -752,8 +761,8 @@ $150{,}9$, tức khoảng cách trung bình tới tối ưu giảm từ $50{,}2\
 $8{,}4\%$, và $\UB_{\mathrm{new}}$ đã bằng tối ưu trên $14$ instance (đều thuộc các
 họ có $n\le 11$); với các instance này bộ giải chỉ còn phải chứng minh tối ưu.
 Khoảng cách vẫn lớn hơn ở Mitchell và Roszieg ($17$--$20\%$), nơi heuristic không
-bao giờ đạt tối ưu. Vì khoảng $\UB-\LB$ thu hẹp trung bình khoảng $3{,}5$ lần
-($72{,}8$ so với $19{,}7$), mô hình unary cần ít biến $U_k$ và mệnh đề mềm hơn tương
+bao giờ đạt tối ưu. Khoảng $\UB-\LB$ giảm từ trung bình $72{,}8$ xuống $19{,}7$
+(khoảng $3{,}7$ lần), nên mô hình unary cần ít biến $U_k$ và mệnh đề mềm hơn tương
 ứng. Trên cùng các instance, cận dưới~\eqref{eq:lb} trung bình thấp hơn tối ưu
 $7{,}9\%$ và bằng tối ưu trên 4 instance, các instance này được giải ngay khi tìm
 được lời giải có đỉnh $\LB$ (Bảng~\ref{tab:ub-inst}).
@@ -764,21 +773,7 @@ khoảng cách trung bình tới tối ưu.}
 \label{tab:ub}
 \centering
 \small
-\begin{tabular}{lrrrrrrr}
-\toprule
-Họ & \#I & $\LB$ & $\UB_{\mathrm{old}}$ & $\UB_{\mathrm{new}}$ & gap$_{\mathrm{old}}$ (\%) & gap$_{\mathrm{new}}$ (\%) & $\UB_{\mathrm{new}}=\mathrm{OPT}$\\
-\midrule
-Mertens & 6 & 85.0 & 129.8 & 94.5 & 45.5 & \textbf{1.9} & 5/6\\
-Bowman8 & 1 & 120.0 & 189.0 & 130.0 & 45.4 & \textbf{0.0} & 1/1\\
-Jaeschke & 5 & 159.2 & 202.6 & 168.6 & 35.7 & \textbf{4.1} & 4/5\\
-Jackson & 6 & 134.0 & 193.3 & 143.2 & 44.3 & \textbf{1.7} & 3/6\\
-Mansoor & 2 & 59.5 & 113.0 & 87.0 & 35.3 & \textbf{10.3} & 1/2\\
-Mitchell & 5 & 138.0 & 241.8 & 173.2 & 65.4 & \textbf{20.2} & 0/5\\
-Roszieg & 5 & 179.2 & 308.8 & 217.6 & 69.2 & \textbf{17.5} & 0/5\\
-\midrule
-Tổng & 30 & 131.2 & 204.0 & 150.9 & 50.2 & \textbf{8.4} & 14/30\\
-\bottomrule
-\end{tabular}
+\input{tables/tab_ub}
 \end{table}
 
 Bảng~\ref{tab:ub-inst} cho các cận theo từng instance; giá trị
@@ -789,42 +784,7 @@ $\UB_{\mathrm{new}}$ in đậm trùng với tối ưu.
 \label{tab:ub-inst}
 \centering
 \small
-\begin{tabular}{lrrrrrr}
-\toprule
-Instance & $\LB$ & $\UB_{\mathrm{old}}$ & $\UB_{\mathrm{new}}$ & OPT & gap$_{\mathrm{old}}$ (\%) & gap$_{\mathrm{new}}$ (\%)\\
-\midrule
-MERTENS-1 & 127 & 185 & \textbf{146} & 146 & 26.7 & 0.0\\
-MERTENS-2 & 116 & 164 & \textbf{126} & 126 & 30.2 & 0.0\\
-MERTENS-3 & 80 & 146 & \textbf{84} & 84 & 73.8 & 0.0\\
-MERTENS-4 & 84 & 107 & 98 & 88 & 21.6 & 11.4\\
-MERTENS-5 & 53 & 80 & \textbf{63} & 63 & 27.0 & 0.0\\
-MERTENS-6 & 50 & 97 & \textbf{50} & 50 & 94.0 & 0.0\\
-BOWMAN8-1 & 120 & 189 & \textbf{130} & 130 & 45.4 & 0.0\\
-JAESCHKE-1 & 259 & 297 & \textbf{268} & 268 & 10.8 & 0.0\\
-JAESCHKE-2 & 194 & 217 & \textbf{194} & 194 & 11.9 & 0.0\\
-JAESCHKE-3 & 202 & 243 & \textbf{207} & 207 & 17.4 & 0.0\\
-JAESCHKE-4 & 91 & 135 & \textbf{104} & 104 & 29.8 & 0.0\\
-JAESCHKE-5 & 50 & 121 & 70 & 58 & 108.6 & 20.7\\
-JACKSON-1 & 185 & 251 & \textbf{185} & 185 & 35.7 & 0.0\\
-JACKSON-2 & 210 & 217 & \textbf{210} & 210 & 3.3 & 0.0\\
-JACKSON-3 & 135 & 219 & 153 & 150 & 46.0 & 2.0\\
-JACKSON-4 & 92 & 148 & 108 & 104 & 42.3 & 3.8\\
-JACKSON-5 & 115 & 180 & 127 & 122 & 47.5 & 4.1\\
-JACKSON-6 & 67 & 145 & \textbf{76} & 76 & 90.8 & 0.0\\
-MANSOOR-1 & 81 & 156 & \textbf{104} & 104 & 50.0 & 0.0\\
-MANSOOR-2 & 38 & 70 & 70 & 58 & 20.7 & 20.7\\
-MITCHELL-1 & 199 & 304 & 222 & 208 & 46.2 & 6.7\\
-MITCHELL-2 & 194 & 317 & 218 & 200 & 58.5 & 9.0\\
-MITCHELL-3 & 114 & 232 & 170 & 127 & 82.7 & 33.9\\
-MITCHELL-4 & 111 & 226 & 126 & 113 & 100.0 & 11.5\\
-MITCHELL-5 & 72 & 130 & 130 & 93 & 39.8 & 39.8\\
-ROSZIEG-1 & 201 & 364 & 215 & 203 & 79.3 & 5.9\\
-ROSZIEG-2 & 203 & 323 & 323 & 212 & 52.4 & 52.4\\
-ROSZIEG-3 & 217 & 369 & 236 & 219 & 68.5 & 7.8\\
-ROSZIEG-4 & 148 & 249 & 168 & 155 & 60.6 & 8.4\\
-ROSZIEG-5 & 127 & 239 & 146 & 129 & 85.3 & 13.2\\
-\bottomrule
-\end{tabular}
+\input{tables/tab_ub_inst}
 \end{table}
 
 \subsection{Kích thước mã hóa và các mã hóa AMO/PB (RQ1, RQ2)}\label{sec:exp-enc}
@@ -837,8 +797,8 @@ phân của họ Wee-mag, vốn có nhiều trạm ($m$ tới 63): ở đó các
 trực tiếp, còn \eqref{ord:novl} và \eqref{ord:prect} chỉ được phát biểu một lần cho
 mỗi cặp qua $Q_{i,j}$. Trong mô hình unary, các ràng buộc PB \eqref{eq:upow}, chứa
 $\UB-\LB$ literal đỉnh, chiếm phần lớn kích thước còn lại. Ảnh hưởng tới việc giải
-được trình bày ở Mục~\ref{sec:exp-opt}: order encoding có mặt trong cả bốn cấu hình
-tốt nhất trên tập vừa. Trên tập chu kỳ dài ($c=1000$), riêng mệnh đề
+được trình bày ở Mục~\ref{sec:exp-opt}: ba trong bốn cấu hình SAT/MaxSAT chứng minh
+được 16 tối ưu trên tập vừa dùng order encoding. Trên tập chu kỳ dài ($c=1000$), riêng mệnh đề
 \eqref{sat:prect} của mã hóa trực tiếp đã lên tới $11$--$21$ triệu trên ba instance
 chúng tôi đo, trong khi toàn bộ mô hình nhị phân dùng order encoding chỉ có
 $0{,}85$--$1{,}4$ triệu mệnh đề trên cả 42 instance.
@@ -916,8 +876,8 @@ tốt nhất.
 chứng minh 12 tối ưu và không trả lời giải nào trên 17 instance, có lẽ vì $\UB-\LB$
 mệnh đề mềm trọng số đơn vị và các ràng buộc PB~\eqref{eq:upow} dài hơn làm lõi lớn
 hơn; điều này khẳng định nhận xét của \cite{zheng2024maxsat}.
-(iii)~Lược đồ tăng dần trả về lời giải khả thi tốt nhất: khi hết giờ, SAT-inc và
-SAT-inc-O cách cận dưới của chúng chỉ $3{,}6$--$4{,}2\%$, so với $7{,}8$--$10{,}0\%$
+(iii)~Các lược đồ SAT trả về lời giải khả thi tốt hơn MaxSAT: khi hết giờ, SAT-inc,
+SAT-inc-O và SAT-iter cách cận dưới của chúng chỉ $3{,}6$--$4{,}2\%$, so với $7{,}8$--$10{,}0\%$
 của các mô hình MaxSAT, vì mọi lời giải cải thiện đều được giữ lại, còn các bộ giải
 MaxSAT (core-guided hay implicit hitting set) chủ yếu nâng cận dưới và để lời giải
 hiện có phần lớn cho heuristic. Lược đồ lặp của \cite{py2024sat} chứng minh 13 tối
@@ -980,7 +940,7 @@ giải được instance Heskia ($c=138$). Tuy nhiên, các bộ giải CP tìm 
 tốt nhất trên các instance không ai giải được: CP-SAT trả về đỉnh tốt nhất đã biết
 trên 33 instance và CPLEX CP trên 29, so với 28 của SAT-inc-O và tối đa 18 của các
 mô hình MaxSAT. Mặt khác, CPLEX CP không trả về lời giải nào trên 7 instance, trong
-khi các phương pháp SAT/MaxSAT dùng order encoding luôn trả về lời giải. Hai họ
+khi SAT-inc-O và MS-bin-O với MaxHS trả về lời giải trên cả 50 instance. Hai họ
 phương pháp vì vậy bổ sung cho nhau: SAT và MaxSAT mạnh hơn ở chứng minh tối ưu, CP
 mạnh hơn ở tìm nhanh lời giải tốt.
 
@@ -1014,8 +974,8 @@ chỉ tìm được lời giải trên 11 instance; khi nó thất bại (Warnec
 và Barthol2), các phương pháp dựa trên SAT phần lớn cũng thất bại: SAT-inc-O và
 MaxHS tìm được lời giải trên 2 và 4 trong 9 instance này, và không phương pháp nào tìm
 được lời giải trên bốn instance Barthol2 có $32$ đến $51$ trạm. Khi heuristic thành
-công, SAT-inc-O cải thiện lời giải của nó trên cả 11 instance, còn EvalMaxSAT và
-MaxHS trả lại nguyên lời giải đó trên lần lượt 8 và 6 instance, khẳng định rằng các bộ
+công, SAT-inc-O tìm được đỉnh thấp hơn heuristic trên cả 11 instance, còn EvalMaxSAT
+và MaxHS trả lại nguyên lời giải heuristic trên lần lượt 8 và 6 instance, khẳng định rằng các bộ
 giải MaxSAT dồn sức vào cận dưới. Gurobi vượt giới hạn bộ nhớ trên 8 instance và 5 lời
 giải của nó chính là lời giải heuristic.
 
@@ -1053,9 +1013,10 @@ cho từng đơn vị trong $1000$ đơn vị thời gian ($0{,}85$--$1{,}4$ tri
 MS-bin-O, $1{,}1$--$5{,}0$ triệu với SAT-inc-O, vượt giới hạn bộ nhớ trên 3
 instance). Hai bộ giải MaxSAT chứng minh 17 và 18 tối ưu, nhưng là các phương pháp
 duy nhất giải được instance S2013-N20-317, nơi cả hai bộ giải CP tìm được đỉnh tối ưu
-mà không chứng minh được. Lời giải khả thi của các lược đồ SAT khá tốt (trung bình cao
+mà không chứng minh được. Lời giải do các lược đồ SAT trả về khá tốt: trung bình cao
 hơn đỉnh tốt nhất đã biết $0{,}6\%$ với SAT-iter-O và $0{,}8\%$ với SAT-inc-O, so
-với $7\%$ của các mô hình MaxSAT). ILP không mở rộng được tới $c=1000$: Gurobi vượt
+với $7\%$ của các mô hình MaxSAT ($1{,}4\%$, $1{,}8\%$ và $11{,}5$--$13{,}0\%$ trên
+các lượt kết thúc mà không chứng minh được tối ưu). ILP không mở rộng được tới $c=1000$: Gurobi vượt
 $3$\,GB trên cả 42 instance trước khi tìm được lời giải, CPLEX MIP trên 32. Do đó các
 mô hình chỉ số theo thời gian vẫn giới hạn ở chu kỳ vừa phải; với chân trời dài, các
 mô hình CP dựa trên biến khoảng là lựa chọn tốt nhất, và SAT sẽ cần rời rạc hóa thời
@@ -1078,9 +1039,10 @@ kỳ dài ít nhất là xử lý được. Ngược lại, lựa chọn mã hó
 trọng, còn mã hóa PB của ràng buộc công suất thì có: nên dùng binary merger.
 
 \paragraph{Các cận và biểu diễn đỉnh.} Cận chặt có lợi theo hai cách: chúng rút
-ngắn tìm kiếm, và thu nhỏ biểu diễn unary của đỉnh, có kích thước $\UB-\LB$. Cận
-trên heuristic chia khoảng này cho $3{,}5$ và cận dưới energetic thường chứng minh
-tối ưu trực tiếp. Dù vậy, biểu diễn nhị phân phù hợp hơn cho MaxSAT, còn biểu diễn
+ngắn tìm kiếm và thu nhỏ biểu diễn unary của đỉnh, có kích thước $\UB-\LB$. Cận
+trên heuristic giảm khoảng này trung bình $3{,}7$ lần trên tập nhỏ. Một lời giải
+khả thi đạt cận dưới energetic đã là tối ưu. Biểu diễn nhị phân phù hợp hơn cho
+MaxSAT, còn biểu diễn
 unary là thứ làm lược đồ tăng dần khả thi, vì chỉ một mệnh đề đơn $\neg U_{K+1}$ là
 siết được ngưỡng.
 
@@ -1091,7 +1053,7 @@ với order encoding và MaxSAT nhị phân với order encoding chứng minh đ
 phù hợp với \cite{py2024sat,zheng2024maxsat}. Các bộ giải CP, vốn chưa được xét
 trong các nghiên cứu đó, là đối thủ mạnh: chúng tìm lời giải tốt nhất trên các
 instance khó và vượt trội trên instance lớn và khi chu kỳ dài. Các phương pháp dựa
-trên SAT cũng phụ thuộc vào lời giải ban đầu tốt: trên tập lớn, chúng hiếm khi tìm
+trên SAT cũng phụ thuộc vào heuristic: trên tập lớn, chúng hiếm khi tìm
 được lời giải ở nơi heuristic thất bại, và các bộ giải MaxSAT thường trả lại nguyên
 lời giải heuristic. Hai bộ giải MaxSAT thuộc hai họ khác nhau
 (implicit hitting set và core-guided) cho kết quả rất giống nhau, cho thấy cách mô
@@ -1115,9 +1077,10 @@ Chúng tôi đã trình bày các phương pháp chính xác dựa trên SAT và
 SALB3PM: một mã hóa CNF trực tiếp và một biến thể order encoding, mã hóa PB cho ràng
 buộc công suất qua PySAT, các cận chặt hơn cho đỉnh, và ba lược đồ tối ưu; chúng
 được so sánh với ILP giải bằng Gurobi và CPLEX và với hai bộ giải CP trên 142
-instance. Order encoding làm công thức nhỏ đi trung bình $3{,}2$ lần và có mặt trong
-bốn cấu hình tốt nhất trên instance cỡ vừa, nơi SAT tăng dần và MaxSAT nhị phân
-chứng minh nhiều tối ưu hơn các bộ giải ILP và ngang với CPLEX CP Optimizer. Các bộ
+instance. Order encoding giảm số mệnh đề trung bình $3{,}2$ lần tính trên các họ
+instance cỡ vừa và hai cách biểu diễn đỉnh được đo. Ba cấu hình dùng order encoding
+và SAT tăng dần với mã hóa trực tiếp cùng chứng minh được 16 tối ưu trên tập vừa,
+nhiều hơn từng bộ giải ILP và ngang với CPLEX CP Optimizer. Các bộ
 giải CP tìm lời giải tốt hơn trên các instance khó nhất và vượt trội trên instance
 lớn ($n$ tới 148), nơi chúng trung bình chỉ cách cận dưới $2{,}1\%$, và khi chu kỳ
 dài. ILP chỉ số theo thời gian không mở rộng được ra ngoài các instance nhỏ, dù với
@@ -1130,7 +1093,7 @@ MaxSAT tăng dần với tìm kiếm cải thiện lời giải; và thực nghi
 còn lại của các bộ benchmark với giới hạn thời gian dài hơn.
 
 \section*{Tính sẵn có của dữ liệu}
-Mã nguồn, các instance đã sinh (kèm seed), kết quả thô của mọi lượt chạy và các
+Mã nguồn, các instance đã sinh (kèm seed), kết quả thô dùng trong báo cáo và các
 script tạo bảng, hình có tại
 \url{https://github.com/khangnb0111/Power-Peak-Minimization-for-SALBP}.
 Các hình được vẽ bằng cnsplots \cite{cnsplots}.

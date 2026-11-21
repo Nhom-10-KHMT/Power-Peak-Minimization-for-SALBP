@@ -1,14 +1,8 @@
-# Python 3.12 (gurobipy 13 requires Python >= 3.10)
-python-sat==1.9.dev16
-# PBEnc of PySAT needs pypblib. On Windows install the patched wheel instead:
-#   pip install vendor/pypblib-0.0.4-cp312-cp312-win_amd64.whl
-pypblib==0.0.4; sys_platform != "win32"
-ortools==9.15.6755
+# Python 3.12. See README.md for solver licenses and the Windows pypblib wheel.
+-r requirements-core.txt
 gurobipy==13.0.3
 docplex==2.32.264
 cplex==22.2.0.1
 cnsplots==0.8.0
 matplotlib==3.11.2
 pandas==2.3.3
-numpy==2.4.6
-psutil==7.2.2

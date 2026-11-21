@@ -4,6 +4,33 @@ Bài tập lớn số 2 – môn Các vấn đề hiện đại trong Khoa học
 
 Đề tài: Simple Assembly Line Balancing Problem with Power Peak Minimization (SALB3PM) – giải bằng SAT/MaxSAT.
 
+[Báo cáo nộp bằng tiếng Anh](report/main.pdf) · [Bản tiếng Việt](report/main_vi.pdf) · [Kết quả và cấu hình thực nghiệm](data/results/README.md)
+
+## Chạy nhanh SAT và MaxSAT
+
+Từ thư mục gốc của repo, dùng **Python 3.12**. Ví dụ dưới đây dành cho Windows x64. Trên Linux/macOS, kích hoạt bằng `source .venv/bin/activate` và bỏ dòng cài wheel Windows.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-core.txt
+python -m pip install vendor/pypblib-0.0.4-cp312-cp312-win_amd64.whl
+python -m pip install -e .
+python scripts/solve_one.py --method sat-inc-order --instance data/instances/examples/EX-ZHENG.json --time-limit 10
+python scripts/solve_one.py --method maxsat-bin-order-rc2 --instance data/instances/examples/EX-ZHENG.json --time-limit 10
+```
+
+Cả hai lệnh trả về JSON với `"status": "OPT"` và `"peak": 9`. Trường `solution` chứa trạm và thời điểm bắt đầu của từng công việc. Script kiểm tra lịch và tính lại đỉnh công suất trước khi xuất kết quả. Demo dùng CaDiCaL và RC2 đi kèm PySAT, không cần WSL hay giấy phép thương mại.
+
+## Kiểm thử
+
+```bash
+python -m pip install pytest
+python -m pytest
+```
+
+Bộ test mặc định kiểm tra cận, bộ kiểm chứng lời giải, mã hóa AMO, hai ví dụ trong bài báo và đối chiếu SAT, MaxSAT RC2, CP-SAT với vét cạn trên 30 instance nhỏ. Khi đã cài các bộ giải và giấy phép bên dưới, chạy thêm `python -m pytest -m integration` để kiểm tra Gurobi, CPLEX MIP, CPLEX CP Optimizer, EvalMaxSAT và MaxHS.
+
 ## Cấu trúc
 
 ```
@@ -25,45 +52,38 @@ salb3pm/                     thư viện (cài bằng `pip install -e .`, xem py
   models/external.py         gọi solver MaxSAT ngoài qua WSL (EvalMaxSAT, MaxHS): ghi WCNF, đọc kết quả
   models/ilp.py, cp.py       Gurobi, CPLEX MIP, CPLEX CP Optimizer, OR-Tools CP-SAT (có warm start)
 scripts/
-  gen_instances.py           sinh 269 instance từ SALBP-1 (data/instances, catalog.csv)
+  gen_instances.py           sinh instance từ SALBP-1 (data/instances, catalog.csv)
   solve_one.py               giải 1 instance bằng 1 phương pháp (tiến trình riêng)
   run_all.py                 chạy benchmark song song, tiếp tục được, giới hạn RAM, kiểm tra chéo OPT
-  ablation.py                ablation AMO/PB cho SAT-inc (mục 3.2)
+  ablation.py                ablation AMO/PB cho SAT-inc
   check_env.py               kiểm tra solver và license
-  analysis/make_figures.py   hình cactus/scatter và bảng LaTeX từ summary.csv (mục 3.5)
+  analysis/make_figures.py   hình cactus/scatter và bảng LaTeX từ summary.csv
   analysis/compare_ub.py     so sánh UB cũ và UB mới
 tests/                       test_amo.py, test_models.py, test_core.py, test_bruteforce.py
-docs/                        tài liệu: CauTrucCode.md (vai trò từng file), SoSanhUB.md
-data/raw, data/instances     dữ liệu gốc Scholl (1993) và instance đã sinh
-report/                      main.tex, main.pdf (template cas-sc)
+data/raw, data/instances     dữ liệu gốc SALBP-1 (1993, 2013) và instance đã sinh
+data/results/                kết quả JSON/CSV và cấu hình của các lượt chạy
+report/                      nguồn LaTeX và PDF tiếng Anh/tiếng Việt (template cas-sc)
 ```
 
-## Chạy
+## Chạy benchmark và tái tạo báo cáo
+
+Chạy thử hạ tầng benchmark trên hai ví dụ đã có sẵn. Kết quả được ghi vào `data/results/smoke-review/`.
 
 ```bash
-python scripts/gen_instances.py                       # seed 2026
-python tests/test_core.py                             # cận, verifier, parser, sinh instance
-python tests/test_models.py                           # mọi phương pháp ra đúng tối ưu 2 ví dụ
-python tests/test_bruteforce.py                       # 30 instance ngẫu nhiên, so với vét cạn
-python -m pytest                                      # hoặc cả 4 bộ test (nếu đã cài pytest)
-python scripts/run_all.py --run small300 --size small --time-limit 300 --jobs 8 --mem-limit 3 \
-    --methods sat-inc sat-iter maxsat-bin-rc2 gurobi cplex-mip cplex-cp cpsat
-python scripts/analysis/make_figures.py --run small300 --time-limit 300
-python scripts/analysis/compare_ub.py
+python scripts/run_all.py --run smoke-review --instances examples --time-limit 10 --jobs 1 --methods sat-inc-order maxsat-bin-order-rc2 cpsat
 ```
-Danh sách phương pháp: xem `salb3pm/models/__init__.py`.
 
-## Cài đặt môi trường
+Để tái tạo các bảng và đồ thị từ kết quả đã lưu, dùng môi trường đầy đủ và các lệnh trong [hướng dẫn benchmark](data/results/README.md). Các instance có sẵn trong repo. Có thể sinh lại bằng `python scripts/gen_instances.py --seed 2026`. Danh sách phương pháp nằm trong [registry](salb3pm/models/__init__.py).
 
-Yêu cầu **Python 3.12** (gurobipy 13 không hỗ trợ Python 3.9).
+Hai bản PDF dùng lớp Elsevier `cas-sc`. Trong thư mục `report/`, biên dịch bản tiếng Anh với pdfLaTeX và bản tiếng Việt với XeLaTeX. Chạy BibTeX sau lượt biên dịch đầu, rồi chạy trình biên dịch thêm hai lượt để cập nhật trích dẫn và tham chiếu.
+
+## Môi trường thực nghiệm đầy đủ
+
+Sau khi cài môi trường chạy nhanh, cài thêm các bộ giải đối chứng và thư viện vẽ hình.
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate                     # Windows
-pip install -r requirements.txt
-pip install vendor/pypblib-0.0.4-cp312-cp312-win_amd64.whl   # chỉ trên Windows
-pip install -e .                           # cài package salb3pm (scripts/tests import trực tiếp)
-python scripts/check_env.py                # kiểm tra solver + giới hạn license
+python -m pip install -r requirements.txt
+python scripts/check_env.py
 ```
 
 `PBEnc` của PySAT cần `pypblib`, nhưng bản gốc 0.0.4 không build được bằng MSVC.

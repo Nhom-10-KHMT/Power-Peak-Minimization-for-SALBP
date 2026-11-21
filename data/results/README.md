@@ -19,9 +19,24 @@ Status: `OPT` optimum proved, `FEAS` solution without proof, `TO` no solution,
 | `s2013-300_v2/` | 42 SALBP 2013 instances (n = 20, c = 1000) | 8 (order-encoded SAT-iter/SAT-inc/MaxSAT MaxHS/EvalMaxSAT, Gurobi, CPLEX MIP, CPLEX CP, CP-SAT) | 300 s, 1 thread, 3 GB, 8 parallel runs | `4c858b7` | Table 18 (RQ5) |
 | `ub_comparison.csv` | small instances | — | bounds only, no solving | `1af06a8` | Tables 7–8 |
 
-Tables and figures are regenerated with
-`python scripts/analysis/make_figures.py --run <dir> --time-limit 300 [--suffix _medium|_large]`
-and `python scripts/analysis/extra_tables.py`.
+## Rebuild tables and figures from the saved runs
+
+From the repository root, use the full Python environment in the main README.
+
+```bash
+python scripts/analysis/make_figures.py --run small300_30 --time-limit 300
+python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium
+python scripts/analysis/make_figures.py --run large300 --time-limit 300 --suffix _large
+python scripts/analysis/extra_tables.py
+python scripts/analysis/tab_ub.py --run small300_30
+python scripts/ablation.py --run ablation300 --size small --time-limit 300 --summary-only
+```
+
+The first five commands write the relevant outputs to `report/tables/` and
+`report/figures/`. This includes the two upper-bound tables shared by both
+reports. The last command regenerates `ablation_amo.tex` and `ablation_pb.tex`
+under `data/results/ablation300/`. The copies under `report/tables/` have the
+`tab_` prefix and use `[H]` for table placement.
 
 ## Earlier runs (kept for reference, not used in the report)
 
@@ -37,12 +52,18 @@ upper bound of the peak representation and the warm starts differ between versio
 
 ## Known caveats
 
-- The constructive heuristic of `salb3pm/heuristic.py` stopped after 100 restarts or 2 s in
-  the runs above. On every instance of these runs, 100 restarts take less than 0.3 s, so the
-  clock never stopped it and the heuristic is deterministic: its upper bound is the value in
-  `data/instances/catalog.csv` (column `ub`). Since 12/11/2026 (`4c858b7`) the number of restarts depends
-  only on the instance (`default_tries`, 100 for n·c ≤ 2·10^5) and every run records the
-  bounds it used (`lb_used`, `ub_used` in its JSON and in `summary.csv`). The `catalog.csv`
+- In the runs made before `4c858b7` (`small300_30` except `cplex-mip` and
+  `sat-inc-glucose`, `ablation300`, `medium300_v2`), the constructive heuristic of
+  `salb3pm/heuristic.py` stopped after 100 restarts or 2 s. On these instances 100 restarts
+  take less than 0.3 s, so the clock never stopped it. Since 12/11/2026 (`4c858b7`, used by
+  `large300` and `s2013-300_v2`) the number of restarts depends only on the instance
+  (`default_tries`, 100 for n·c ≤ 2·10^5) and there is no clock limit; 100 restarts take up
+  to about 0.6 s on `large300` and about 10 s on the `c = 1000` instances of `s2013-300_v2`.
+  In every case the heuristic is deterministic: its upper bound is the value in
+  `data/instances/catalog.csv` (column `ub`), as checked against the recorded `ub_used`. The solver runner
+  now writes the bounds in `lb_used` and `ub_used`, which are exported to
+  `summary.csv`. These fields are blank in older records and can be absent when
+  the runner terminates before writing a result. The `catalog.csv`
   committed on 25/10/2026 had been produced by an older state of the code and differed on 94
   heuristic values; it has been regenerated.
 - Runs were executed 8 at a time (4 for `large300`) on an Intel Core i7-13650HX (6 performance
