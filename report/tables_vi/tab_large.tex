@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+Phương pháp & \#OPT & \#FEAS & \#TO & \#MEM & \#đỉnh tốt nhất & t.gian OPT (s)\\
+\midrule
+CPLEX CP & 2 & 11 & 7 & 0 & 8 & 13\\
+CP-SAT & 2 & 14 & 4 & 0 & 12 & 43\\
+SAT-inc-O & 0 & 13 & 7 & 0 & 0 & --\\
+MS-bin-O (MaxHS) & 0 & 15 & 5 & 0 & 0 & --\\
+MS-bin-O (EvalMaxSAT) & 1 & 10 & 9 & 0 & 1 & 220\\
+Gurobi & 0 & 5 & 7 & 8 & 0 & --\\
+\bottomrule
+\end{tabular}
+% run large300; 16 instances with a solution of 20; OPT proved after the time limit is counted as FEAS

@@ -87,11 +87,12 @@ nhất, mã hóa giả Boolean (PB) cho ràng buộc công suất qua PySAT, c�
 energetic và cận trên từ heuristic, cùng ba lược đồ tối ưu (SAT lặp với mệnh đề
 cắt, SAT tăng dần trên đỉnh được order-encode, và MaxSAT có trọng số giải bằng
 RC2, MaxHS và EvalMaxSAT). Trên 142 instance sinh từ các bộ benchmark SALBP-1 năm
-1993 và 2013, so sánh với Gurobi, CPLEX MIP, CPLEX CP Optimizer và CP-SAT với
+1993 và 2013, so sánh với Gurobi, CPLEX (MIP và CP Optimizer) và CP-SAT với
 giới hạn 300\,s: cận trên heuristic giảm khoảng cách của cận ban đầu tới tối ưu
 từ $50{,}2\%$ xuống $8{,}4\%$; order encoding làm công thức nhỏ đi trung bình
-$3{,}2$ lần và có mặt trong cả bốn cấu hình tốt nhất trên 50 instance cỡ vừa,
-vốn chứng minh được 16 tối ưu so với 7 của Gurobi và 2 của CPLEX MIP; các bộ giải
+$3{,}2$ lần và có mặt trong ba trên bốn cấu hình tốt nhất trên 50 instance cỡ vừa
+(kể cả cấu hình có PAR-2 tốt nhất), vốn chứng minh được 16 tối ưu so với 7 của
+Gurobi và 2 của CPLEX MIP; các bộ giải
 CP tìm được lời giải khả thi tốt nhất và vượt trội trên các instance có chu kỳ
 dài ($c=1000$) và trên các instance lớn ($n$ tới 148), nơi các mô hình chỉ số theo
 thời gian trở nên quá lớn.
@@ -102,7 +103,7 @@ thời gian trở nên quá lớn.
 \item Ràng buộc đỉnh công suất mã hóa PB bằng PySAT, tối ưu bằng SAT và ba bộ giải MaxSAT.
 \item Cận dưới energetic và cận trên heuristic thu hẹp khoảng giá trị đỉnh 3,5 lần.
 \item Ablation 11 mã hóa AMO (gồm commander và product) và 5 mã hóa PB.
-\item So sánh với Gurobi, CPLEX MIP, CPLEX CP Optimizer và CP-SAT trên 142 instance.
+\item So sánh với Gurobi, CPLEX (MIP và CP Optimizer) và CP-SAT trên 4 tập benchmark.
 \end{highlights}
 
 \begin{keywords}
@@ -151,8 +152,8 @@ phương chu kỳ, và các instance có vài trăm đơn vị thời gian đã 
 đề \cite{py2024sat}. Thứ hai, các cận của đỉnh còn yếu: cận trên của
 \cite{zheng2024maxsat}, tổng $m$ công suất lớn nhất, trung bình cao hơn tối ưu
 $50\%$ trên bộ dữ liệu của chúng tôi, và kích thước biểu diễn đỉnh tăng theo nó.
-Thứ ba, các phương pháp dựa trên SAT mới chỉ được so sánh với bộ giải ILP, chưa so
-với quy hoạch ràng buộc (CP), vốn có các ràng buộc lập lịch rất phù hợp với
+Thứ ba, trong các công trình nêu trên, các phương pháp dựa trên SAT chỉ được so
+sánh với bộ giải ILP, không so với quy hoạch ràng buộc (CP), vốn có các ràng buộc lập lịch rất phù hợp với
 SALB3PM.
 
 Các đóng góp chính của bài báo:
@@ -172,8 +173,8 @@ Các đóng góp chính của bài báo:
 \item Thực nghiệm ablation 11 mã hóa at-most-one (AMO), gồm cài đặt riêng của mã hóa
   commander \cite{klieber2007efficient} và product \cite{chen2010new}, cùng 5 mã
   hóa PB.
-\item So sánh thực nghiệm với Gurobi, CPLEX MIP, CPLEX CP Optimizer và CP-SAT trên
-  142 instance sinh từ các bộ benchmark SALBP-1 năm 1993 \cite{scholl1993data} và
+\item So sánh thực nghiệm với Gurobi, CPLEX (MIP và CP Optimizer) và CP-SAT trên
+  142 instance (CPLEX MIP trên 122 instance, không gồm tập lớn) sinh từ các bộ benchmark SALBP-1 năm 1993 \cite{scholl1993data} và
   2013 \cite{otto2013salbpgen}, gồm cả instance cỡ vừa, instance lớn và instance có
   chu kỳ dài.
 \end{itemize}
@@ -212,7 +213,44 @@ suất của nó là
 với $s_i$ là thời điểm bắt đầu của công việc $i$. SALB3PM tìm lời giải có đỉnh công
 suất nhỏ nhất. Khác với SALBP-1 và SALBP-2, thứ tự và thời điểm bắt đầu của các
 công việc trong mỗi trạm có ý nghĩa, vì chúng quyết định những công việc nào chạy
-đồng thời ở các trạm khác nhau.
+đồng thời ở các trạm khác nhau. Bảng~\ref{tab:notation} tóm tắt các ký hiệu dùng
+trong bài.
+
+\begin{table}[H]
+\caption{Các ký hiệu chính.}
+\label{tab:notation}
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Ký hiệu & Ý nghĩa & Mục\\
+\midrule
+\multicolumn{3}{l}{\textit{Dữ liệu của instance}}\\
+$\Tasks$, $n$; $\Stations$, $m$ & tập công việc và số công việc; tập trạm và số trạm & \ref{sec:problem}\\
+$c$, $\Times$, $\Times_i$ & chu kỳ; các đơn vị thời gian $\{0,\dots,c-1\}$; các thời điểm bắt đầu khả dĩ của $i$ & \ref{sec:problem}\\
+$t_i$, $w_i$ & thời gian xử lý và công suất của công việc $i$ & \ref{sec:problem}\\
+$\Prec$, $i\prec j$ & quan hệ thứ tự trước--sau & \ref{sec:problem}\\
+$\mathrm{Pred}^*(i)$, $\mathrm{Succ}^*(i)$ & các công việc trước/sau $i$ theo bao đóng bắc cầu & \ref{sec:bounds}\\
+\midrule
+\multicolumn{3}{l}{\textit{Lời giải và các cận}}\\
+$s_i$, $\mathrm{station}(i)$ & thời điểm bắt đầu và trạm của công việc $i$ & \ref{sec:problem}\\
+$\Wpeak$, $K$ & đỉnh công suất; ngưỡng đỉnh của bài toán quyết định & \ref{sec:problem}, \ref{sec:sat}\\
+$\LB$; $\LB^{*}$ & cận dưới energetic~\eqref{eq:lb}; cận dưới tốt nhất đã chứng minh (Bảng~\ref{tab:large-inst}) & \ref{sec:bounds}\\
+$\UB_{\mathrm{old}}$, $\UB_{\mathrm{new}}$, $\UB$ & cận trên của \cite{zheng2024maxsat}, cận trên heuristic, cận trên dùng trong mã hóa & \ref{sec:bounds}\\
+$E_i$, $L_i$ & trạm sớm nhất và muộn nhất của công việc $i$ & \ref{sec:bounds}\\
+\midrule
+\multicolumn{3}{l}{\textit{Biến của mô hình}}\\
+$X_{i,s}$ & công việc $i$ được gán vào trạm $s$ (ILP và SAT) & \ref{sec:ilp}, \ref{sec:direct}\\
+$B_{i,t}$ & công việc $i$ bắt đầu tại thời điểm $t$ (ILP và SAT) & \ref{sec:ilp}, \ref{sec:direct}\\
+$W$ & biến nguyên chặn trên đỉnh (ILP, CP) & \ref{sec:ilp}\\
+$A_{i,t}$ & công việc $i$ đang chạy tại thời điểm $t$ & \ref{sec:direct}\\
+$Y_{i,s}$, $G_{i,t}$ & literal thứ tự: $\mathrm{station}(i)\ge s$, $s_i\ge t$ & \ref{sec:order}\\
+$Q_{i,j}$ & $i$ và $j$ cùng một trạm & \ref{sec:order}\\
+$U_k$; $b_j$ & đỉnh dạng unary: $\Wpeak\ge k$; bit thứ $j$ của đỉnh dạng nhị phân & \ref{sec:opt}\\
+$\comp{core}$, $\comp{pre}$, $\comp{pow}(K)$ & các thành phần của công thức CNF~\eqref{eq:full} & \ref{sec:sat}\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Ví dụ.}
 Xét $n=4$ công việc, $m=3$ trạm, $c=5$, $(t_i)=(5,2,3,3)$, $(w_i)=(4,4,2,4)$ và
@@ -306,8 +344,10 @@ mô hình MaxSAT đầu tiên, trong đó đỉnh được biểu diễn dạng 
 bằng các mệnh đề mềm, còn ràng buộc công suất được mã hóa bằng binary merger của
 PySAT; trên 97 instance với giới hạn 3600\,s, mô hình nhị phân giải bằng EvalMaxSAT
 chứng minh 52 tối ưu, so với 46 của phương pháp SAT lặp \cite{py2024sat} và 33 của
-ILP với CPLEX. Chưa nghiên cứu nào trong số này so sánh với bộ giải CP, phân tích kỹ
-kích thước mã hóa, hay làm chặt các cận của đỉnh; đó là các chủ đề của bài báo này.
+ILP với CPLEX. Trong các nghiên cứu nêu trên, chúng tôi không thấy so sánh với bộ
+giải CP hay việc làm chặt các cận của đỉnh; bài báo này bổ sung hai khía cạnh đó,
+cùng với việc áp dụng order encoding cho cả thời điểm bắt đầu và đỉnh công suất, và
+đánh giá trên các instance lớn và có chu kỳ dài.
 
 \paragraph{Mã hóa SAT.} Ràng buộc exactly-one được mã hóa thành một mệnh đề
 at-least-one và một ràng buộc AMO, với nhiều cách mã hóa khác nhau
@@ -330,8 +370,7 @@ Chúng tôi dùng ba bộ giải đầy đủ thuộc các họ khác nhau: RC2
 \cite{ignatiev2019rc2}, bộ giải dựa trên lõi (core-guided) có sẵn trong PySAT;
 MaxHS \cite{davies2011solving}, bộ giải implicit hitting set kết hợp bộ giải SAT
 với bộ giải ILP (CPLEX); và EvalMaxSAT \cite{avellaneda2023evalmaxsat}, bộ giải
-core-guided từng thắng nhiều hạng mục MaxSAT Evaluation gần đây và cho kết quả tốt
-nhất trong \cite{zheng2024maxsat}.
+core-guided cho kết quả tốt nhất trong \cite{zheng2024maxsat}.
 
 %% ============================================================================
 \section{Mã hóa SAT}\label{sec:sat}
@@ -377,10 +416,10 @@ Theo \cite{py2024sat,zheng2024maxsat}:
 \comp{prec\text{-}t}:\ & \neg X_{i,s}\vee\neg X_{j,s}\vee\neg B_{i,t_1}\vee\neg B_{j,t_2}
   && \forall (i,j)\in\Prec,\ s,\ t_1\in\Times_i,\ t_2\in\Times_j,\ t_1>t_2 \label{sat:prect}
 \end{align}
-Mệnh đề~\eqref{sat:act1} buộc công việc đã bắt đầu phải chạy suốt thời gian xử lý;
+Ràng buộc~\eqref{sat:act1} buộc công việc đã bắt đầu phải chạy suốt thời gian xử lý;
 mệnh đề~\eqref{sat:act2} làm $A_{i,t}$ chính xác (không cần cho tính đúng của bài
 toán cực tiểu, vì một $A_{i,t}$ đúng thừa chỉ làm công thức chặt hơn, nhưng giúp
-giải mã không mơ hồ). Mệnh đề~\eqref{sat:prect} chỉ sắp thứ tự thời điểm bắt đầu;
+giải mã không mơ hồ). Ràng buộc~\eqref{sat:prect} chỉ sắp thứ tự thời điểm bắt đầu;
 kết hợp với \eqref{sat:novl}, chúng suy ra $i$ kết thúc trước khi $j$ bắt đầu.
 Ràng buộc chu kỳ~\eqref{ilp:cycle} không cần mệnh đề nào: cửa sổ thời gian và ràng
 buộc không chồng lấn đã suy ra nó. Mệnh đề~\ref{prop:direct} ở
@@ -414,7 +453,7 @@ là hằng đúng, với $t>c-t_i$ là hằng sai.
 \end{align}
 Mỗi tương đương $a\leftrightarrow b\wedge\neg d$ được dịch thành ba mệnh đề
 $\neg a\vee b$, $\neg a\vee\neg d$ và $a\vee\neg b\vee d$.
-Mệnh đề~\eqref{ord:ymono}--\eqref{ord:ylink} thay cho $\comp{asg}$ (không cần mã
+Các ràng buộc~\eqref{ord:ymono}--\eqref{ord:ylink} thay cho $\comp{asg}$ (không cần mã
 hóa AMO), \eqref{ord:precst} thay cho \eqref{sat:precst},
 \eqref{ord:gmono}--\eqref{ord:act} thay cho $\comp{start}$ và $\comp{act}$, còn
 \eqref{ord:prect} phát biểu trực tiếp $s_j\ge s_i+t_i$ khi $i$ và $j$ cùng trạm;
@@ -458,7 +497,7 @@ Binary (bitwise)   & \cite{frisch2001solving}        & $O(k\log k)$      & PySAT
 Ladder             & \cite{gent2004new}              & $O(k)$            & PySAT \texttt{ladder}\\
 Totalizer          & \cite{bailleux2003efficient}    & $O(k\log k)$      & PySAT \texttt{totalizer}\\
 Mạng sắp xếp / cardinality & \cite{een2006translating} & $O(k\log^2 k)$ & PySAT \texttt{sortnetwrk}, \texttt{cardnetwrk}\\
-Modulo totalizer   & ---                             & ---               & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
+Modulo totalizer   & \cite{ogawa2013modulo}         & ---               & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
 Commander          & \cite{klieber2007efficient}     & $O(k)$            & tự cài đặt\\
 Product            & \cite{chen2010new}              & $2k+O(\sqrt{k})$  & tự cài đặt\\
 \bottomrule
@@ -520,7 +559,7 @@ xếp lịch các công việc của mỗi trạm theo thứ tự đã xếp, ch
 trạm so với các trạm còn lại. Heuristic được chạy lại 100 lần với seed cố định (ít
 hơn trên các instance rất lớn), nên $\UB_{\mathrm{new}}$ là tất định; nó mất chưa tới
 $0{,}3$\,s trên mọi instance trong thực nghiệm. Lời giải heuristic cũng được đưa cho mọi bộ giải làm điểm bắt đầu
-(Mục~\ref{sec:exp-setup}).
+(Mục~\ref{sec:cp}).
 
 \paragraph{Cửa sổ trạm.} Theo \cite{py2024sat}, chúng tôi tính cho mỗi công việc
 trạm sớm nhất và muộn nhất,
@@ -621,20 +660,23 @@ kê các cấu hình.
 
 \begin{table}[H]
 \caption{Các cấu hình SAT/MaxSAT được đánh giá. D: mã hóa trực tiếp, O: order
-encoding; mặc định AMO = sequential counter và PB = binary merger.}
+encoding; mặc định AMO = sequential counter và PB = binary merger. Cột ``Tập'' cho
+biết tập instance mà cấu hình (với bộ giải tương ứng) được chạy: N = nhỏ, V = vừa,
+L = lớn, C = chu kỳ dài (2013).}
 \label{tab:configs}
 \centering
-\begin{tabular}{llll}
+\small
+\begin{tabular}{lllll}
 \toprule
-Tên & Mã hóa & Tối ưu & Bộ giải\\
+Tên & Mã hóa & Tối ưu & Bộ giải & Tập\\
 \midrule
-\texttt{SAT-iter}   & D & cắt lặp \cite{py2024sat}          & CaDiCaL 1.9.5\\
-\texttt{SAT-inc}    & D & Thuật toán~\ref{alg:inc}          & CaDiCaL 1.9.5\\
-\texttt{SAT-inc-O}  & O & Thuật toán~\ref{alg:inc}          & CaDiCaL 1.9.5\\
-\texttt{SAT-iter-O} & O & cắt lặp (shrink)                  & CaDiCaL 1.9.5\\
-\texttt{MS-unary}   & D & MaxSAT, đỉnh unary                & RC2 / EvalMaxSAT\\
-\texttt{MS-bin}     & D & MaxSAT, đỉnh nhị phân \cite{zheng2024maxsat} & RC2 / MaxHS / EvalMaxSAT\\
-\texttt{MS-bin-O}   & O & MaxSAT, đỉnh nhị phân             & MaxHS / EvalMaxSAT\\
+\texttt{SAT-iter}   & D & cắt lặp \cite{py2024sat}          & CaDiCaL 1.9.5 & N, V\\
+\texttt{SAT-inc}    & D & Thuật toán~\ref{alg:inc}          & CaDiCaL 1.9.5 / Glucose~4 & N, V / N\\
+\texttt{SAT-inc-O}  & O & Thuật toán~\ref{alg:inc}          & CaDiCaL 1.9.5 & V, L, C\\
+\texttt{SAT-iter-O} & O & cắt lặp (shrink)                  & CaDiCaL 1.9.5 & C\\
+\texttt{MS-unary}   & D & MaxSAT, đỉnh unary                & RC2 / EvalMaxSAT & N / N, V\\
+\texttt{MS-bin}     & D & MaxSAT, đỉnh nhị phân \cite{zheng2024maxsat} & RC2 / MaxHS / EvalMaxSAT & N / V / N, V\\
+\texttt{MS-bin-O}   & O & MaxSAT, đỉnh nhị phân             & MaxHS / EvalMaxSAT & V, L, C / N, V, L, C\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -718,21 +760,21 @@ của các mô hình chỉ số theo thời gian trong giới hạn thời gian 
 \caption{Tập nhỏ: các họ của bộ 1993.}
 \label{tab:bench}
 \centering
-\input{tables/tab_bench}
+\input{tables_vi/tab_bench}
 \end{table}
 
 \begin{table}[H]
 \caption{Tập vừa: các họ của bộ 1993.}
 \label{tab:bench-medium}
 \centering
-\input{tables/tab_bench_medium}
+\input{tables_vi/tab_bench_medium}
 \end{table}
 
 \begin{table}[H]
 \caption{Tập lớn: các họ của bộ 1993.}
 \label{tab:bench-large}
 \centering
-\input{tables/tab_bench_large}
+\input{tables_vi/tab_bench_large}
 \end{table}
 
 \paragraph{Câu hỏi nghiên cứu.}
@@ -758,9 +800,21 @@ bao giờ đạt tối ưu. Vì khoảng $\UB-\LB$ thu hẹp trung bình khoản
 $7{,}9\%$ và bằng tối ưu trên 4 instance, các instance này được giải ngay khi tìm
 được lời giải có đỉnh $\LB$ (Bảng~\ref{tab:ub-inst}).
 
+\paragraph{Ảnh hưởng tới việc giải.} Để tách riêng tác dụng của cận trên, chúng tôi
+chạy lại SAT-inc-O trên 50 instance của tập vừa với cùng thiết lập nhưng dùng
+$\UB_{\mathrm{old}}$ thay cho $\UB_{\mathrm{new}}$ (SAT-inc không nhận lời giải
+heuristic làm điểm bắt đầu, nên chỉ cận trên thay đổi). Với $\UB_{\mathrm{old}}$,
+SAT-inc-O chứng minh 15 tối ưu thay vì 16 (mất Buxey-5) và PAR-2 tăng từ
+$412{,}9$\,s lên $434{,}3$\,s. Trên 15 instance cả hai cùng giải được, tổng thời
+gian giảm từ $713$\,s xuống $154$\,s khi dùng $\UB_{\mathrm{new}}$. Trên các instance
+chưa giải được, lời giải trả về với $\UB_{\mathrm{new}}$ có đỉnh thấp hơn trên 29
+instance và không cao hơn trên instance nào. Đây là một lần chạy duy nhất cho mỗi
+cấu hình, nên chênh lệch thời gian chỉ mang tính định hướng; chênh lệch về đỉnh thì
+có hệ thống.
+
 \begin{table}[H]
 \caption{Cận trên của đỉnh công suất trên tập nhỏ: giá trị trung bình theo họ và
-khoảng cách trung bình tới tối ưu.}
+khoảng cách trung bình tới tối ưu, gap $=(\UB-\mathrm{OPT})/\mathrm{OPT}$. (Ở các bảng kết quả khác, gap của lượt \textsc{Feas} là $(\text{đỉnh}-\text{cận})/\text{đỉnh}$.)}
 \label{tab:ub}
 \centering
 \small
@@ -785,7 +839,7 @@ Bảng~\ref{tab:ub-inst} cho các cận theo từng instance; giá trị
 $\UB_{\mathrm{new}}$ in đậm trùng với tối ưu.
 
 \begin{table}[H]
-\caption{Các cận của đỉnh công suất theo từng instance (tập nhỏ).}
+\caption{Các cận của đỉnh công suất theo từng instance (tập nhỏ); gap $=(\UB-\mathrm{OPT})/\mathrm{OPT}$.}
 \label{tab:ub-inst}
 \centering
 \small
@@ -837,10 +891,10 @@ phân của họ Wee-mag, vốn có nhiều trạm ($m$ tới 63): ở đó các
 trực tiếp, còn \eqref{ord:novl} và \eqref{ord:prect} chỉ được phát biểu một lần cho
 mỗi cặp qua $Q_{i,j}$. Trong mô hình unary, các ràng buộc PB \eqref{eq:upow}, chứa
 $\UB-\LB$ literal đỉnh, chiếm phần lớn kích thước còn lại. Ảnh hưởng tới việc giải
-được trình bày ở Mục~\ref{sec:exp-opt}: order encoding có mặt trong cả bốn cấu hình
-tốt nhất trên tập vừa. Trên tập chu kỳ dài ($c=1000$), riêng mệnh đề
-\eqref{sat:prect} của mã hóa trực tiếp đã lên tới $11$--$21$ triệu trên ba instance
-chúng tôi đo, trong khi toàn bộ mô hình nhị phân dùng order encoding chỉ có
+được trình bày ở Mục~\ref{sec:exp-opt}: order encoding có mặt trong ba trên bốn cấu
+hình tốt nhất trên tập vừa, trong đó có cấu hình có PAR-2 tốt nhất (SAT-inc-O). Trên tập chu kỳ dài ($c=1000$), riêng mệnh đề
+\eqref{sat:prect} của mã hóa trực tiếp đã lên tới $11$--$21$ triệu mệnh đề trên ba
+instance chúng tôi đo (chỉ để minh họa độ lớn, không đại diện cho cả tập), trong khi toàn bộ mô hình nhị phân dùng order encoding chỉ có
 $0{,}85$--$1{,}4$ triệu mệnh đề trên cả 42 instance.
 
 \begin{table}[H]
@@ -850,7 +904,7 @@ MS-bin (đỉnh nhị phân) dựng.}
 \label{tab:size-medium}
 \centering
 \small
-\input{tables/tab_size_medium}
+\input{tables_vi/tab_size_medium}
 \end{table}
 
 \paragraph{Mã hóa AMO và PB.} Bảng~\ref{tab:ablation-amo} và~\ref{tab:ablation-pb}
@@ -869,8 +923,8 @@ hiệu quả nhất (35 tối ưu, PAR-2 $89{,}4$\,s); BDD đứng gần sau (34
 mệnh đề gấp ba, sequential counter cho công thức lớn gấp mười hai lần, còn adder gọn
 nhất nhưng lan truyền kém (31 tối ưu).
 
-\input{tables/tab_ablation_amo}
-\input{tables/tab_ablation_pb}
+\input{tables_vi/tab_ablation_amo}
+\input{tables_vi/tab_ablation_pb}
 
 \subsection{So sánh các lược đồ tối ưu (RQ3)}\label{sec:exp-opt}
 \paragraph{Tập nhỏ.} Bảng~\ref{tab:schemes} và Hình~\ref{fig:cactus-sat} tóm tắt
@@ -878,7 +932,8 @@ các phương pháp SAT/MaxSAT trên tập nhỏ. Mọi phương pháp trừ MS-
 đều chứng minh tối ưu cả 30 instance trong $300$\,s; MS-bin (EvalMaxSAT) để lại một
 instance với lời giải khả thi cao hơn tối ưu $13\%$. Lược đồ tăng dần (SAT-inc) có
 điểm PAR-2 thấp nhất ($4{,}0$\,s), sát sau là lược đồ lặp của \cite{py2024sat}
-($4{,}1$\,s). Các mô hình MaxSAT với RC2 đứng tiếp theo ($6{,}3$--$6{,}6$\,s); với
+($4{,}1$\,s); với một lần chạy, chênh lệch nhỏ như vậy không đủ để xếp hạng hai
+lược đồ. Các mô hình MaxSAT với RC2 đứng tiếp theo ($6{,}3$--$6{,}6$\,s); với
 EvalMaxSAT, order encoding (MS-bin-O, $7{,}5$\,s) nhanh hơn rõ rệt so với mã hóa
 trực tiếp (MS-bin, $21{,}8$\,s). Bộ giải SAT ít quan trọng hơn lược đồ: với Glucose
 thay cho CaDiCaL, SAT-inc vẫn chứng minh cả 30 tối ưu nhưng cần tổng cộng $251$\,s
@@ -892,7 +947,7 @@ khoảng cách trung bình $(\text{đỉnh}-\text{cận})/\text{đỉnh}$ của 
 \label{tab:schemes}
 \centering
 \small
-\input{tables/tab_schemes}
+\input{tables_vi/tab_schemes}
 \end{table}
 
 \begin{figure}[H]
@@ -906,12 +961,15 @@ SAT/MaxSAT.}
 \paragraph{Tập vừa.} Tập vừa phân biệt rõ các phương pháp
 (Bảng~\ref{tab:schemes-medium}, Hình~\ref{fig:cactus-sat-medium}): chỉ 17 trên 50
 instance được ít nhất một phương pháp chứng minh tối ưu. Bốn cấu hình chứng minh 16
-tối ưu: SAT-inc-O, MS-bin-O với MaxHS và với EvalMaxSAT, và SAT-inc. Có ba nhận xét
+tối ưu: SAT-inc-O, MS-bin-O với MaxHS và với EvalMaxSAT, và SAT-inc. Điểm PAR-2 của
+bốn cấu hình này chỉ chênh nhau dưới $2\%$ ($412{,}9$--$420{,}1$\,s); vì mỗi cấu hình
+chỉ được chạy một lần, chênh lệch này nằm trong biến động giữa các lần chạy và
+chúng tôi không kết luận thứ hạng giữa chúng. Có ba nhận xét
 nổi bật.
 (i)~Order encoding giúp mọi lược đồ: MS-bin chứng minh 14 tối ưu với cả hai bộ giải
-MaxSAT, MS-bin-O được 16; với SAT-inc, số tối ưu không đổi nhưng tổng thời gian trên
-các instance giải được giảm từ $603$\,s xuống $246$\,s và SAT-inc-O có điểm PAR-2
-tốt nhất.
+MaxSAT, MS-bin-O được 16; với SAT-inc, số tối ưu không đổi (cùng 16 instance) nhưng tổng thời gian trên
+các instance này giảm từ $603$\,s xuống $246$\,s và SAT-inc-O có điểm PAR-2
+tốt nhất ($412{,}9$\,s).
 (ii)~Biểu diễn nhị phân của đỉnh vượt trội dạng unary: MS-unary với EvalMaxSAT chỉ
 chứng minh 12 tối ưu và không trả lời giải nào trên 17 instance, có lẽ vì $\UB-\LB$
 mệnh đề mềm trọng số đơn vị và các ràng buộc PB~\eqref{eq:upow} dài hơn làm lõi lớn
@@ -929,7 +987,7 @@ như Bảng~\ref{tab:schemes}.}
 \label{tab:schemes-medium}
 \centering
 \small
-\input{tables/tab_schemes_medium}
+\input{tables_vi/tab_schemes_medium}
 \end{table}
 
 \begin{figure}[H]
@@ -956,7 +1014,7 @@ Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance.
 \label{tab:solvers}
 \centering
 \small
-\input{tables/tab_solvers}
+\input{tables_vi/tab_solvers}
 \end{table}
 
 \begin{figure}[H]
@@ -972,8 +1030,10 @@ Hình~\ref{fig:cactus-all-medium}), ILP chỉ số theo thời gian không còn 
 được: Gurobi chứng minh 7 tối ưu, CPLEX MIP 2, và chúng vượt giới hạn bộ nhớ trên
 lần lượt 6 và 11 instance, vì các ràng buộc không chồng lấn~\eqref{ilp:novl} tăng
 theo $n^2 m\,c$. Cấu hình SAT/MaxSAT tốt nhất (SAT-inc-O) và CPLEX CP Optimizer
-cùng chứng minh 16 tối ưu, CP-SAT 13; SAT-inc-O cần chưa tới một nửa thời gian của
-CPLEX CP trên các instance nó giải được (tổng $246$\,s so với $566$\,s). Chỉ các
+cùng chứng minh 16 tối ưu, CP-SAT 13; hai phương pháp có PAR-2 gần
+nhau ($412{,}9$\,s so với $419{,}3$\,s), nhưng không giải cùng một tập instance.
+Trên 15 instance cả hai cùng giải được, SAT-inc-O cần tổng cộng $176$\,s, so với
+$440$\,s của CPLEX CP. Chỉ các
 phương pháp dựa trên SAT (SAT-inc, SAT-inc-O và MS-bin-O với cả hai bộ giải MaxSAT)
 chứng minh được tối ưu trên Lutz2 ($n=89$), còn CPLEX CP là phương pháp duy nhất
 giải được instance Heskia ($c=138$). Tuy nhiên, các bộ giải CP tìm được lời giải
@@ -990,7 +1050,7 @@ pháp SAT/MaxSAT tốt nhất = SAT-inc-O.}
 \label{tab:solvers-medium}
 \centering
 \small
-\input{tables/tab_solvers_medium}
+\input{tables_vi/tab_solvers_medium}
 \end{table}
 
 \begin{figure}[H]
@@ -1026,19 +1086,19 @@ về đỉnh tốt nhất đã biết, và tổng thời gian trên các instanc
 \label{tab:large}
 \centering
 \small
-\input{tables/tab_large}
+\input{tables_vi/tab_large}
 \end{table}
 
 \begin{table}[H]
-\caption{Tập lớn theo từng instance: cận dưới tốt nhất do một phương pháp bất kỳ
-chứng minh, cận trên heuristic ($-$: không tìm được lời giải) và đỉnh mỗi phương pháp
+\caption{Tập lớn theo từng instance: $\LB^{*}$ là cận dưới tốt nhất do một phương pháp bất kỳ
+chứng minh (khác với cận energetic $\LB$ ở~\eqref{eq:lb}), cận trên heuristic ($-$: không tìm được lời giải) và đỉnh mỗi phương pháp
 trả về (đậm: tốt nhất đã biết, $^*$: đã chứng minh tối ưu, $-$: không có lời giải).
 MaxHS và EvalMS là MS-bin-O với các bộ giải này.}
 \label{tab:large-inst}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\input{tables/tab_large_inst}
+\input{tables_vi/tab_large_inst}
 \end{table}
 
 \paragraph{Chu kỳ dài.} Bảng~\ref{tab:s2013} cho kết quả trên tập chu kỳ dài
@@ -1067,7 +1127,7 @@ $3$\,GB). Các cột như Bảng~\ref{tab:large}.}
 \label{tab:s2013}
 \centering
 \small
-\input{tables/tab_s2013}
+\input{tables_vi/tab_s2013}
 \end{table}
 
 \subsection{Thảo luận}\label{sec:discussion}
@@ -1077,10 +1137,14 @@ trạm của các họ mệnh đề lớn nhất, có lợi cho cả SAT tăng d
 kỳ dài ít nhất là xử lý được. Ngược lại, lựa chọn mã hóa AMO hầu như không quan
 trọng, còn mã hóa PB của ràng buộc công suất thì có: nên dùng binary merger.
 
-\paragraph{Các cận và biểu diễn đỉnh.} Cận chặt có lợi theo hai cách: chúng rút
-ngắn tìm kiếm, và thu nhỏ biểu diễn unary của đỉnh, có kích thước $\UB-\LB$. Cận
-trên heuristic chia khoảng này cho $3{,}5$ và cận dưới energetic thường chứng minh
-tối ưu trực tiếp. Dù vậy, biểu diễn nhị phân phù hợp hơn cho MaxSAT, còn biểu diễn
+\paragraph{Các cận và biểu diễn đỉnh.} Cận chặt có lợi theo hai cách. Chúng thu
+nhỏ biểu diễn unary của đỉnh, có kích thước $\UB-\LB$: cận trên heuristic chia
+khoảng này cho $3{,}5$, và cận dưới energetic đôi khi chứng minh tối ưu trực tiếp
+(4/30 instance của tập nhỏ). Chúng cũng rút ngắn tìm kiếm: với SAT-inc-O trên tập
+vừa, thay $\UB_{\mathrm{new}}$ bằng $\UB_{\mathrm{old}}$ làm mất một tối ưu, tăng
+thời gian trên các instance cùng giải được khoảng $4{,}6$ lần và làm lời giải trả về
+kém hơn trên 29 instance (Mục~\ref{sec:exp-ub}). Ảnh hưởng của cận lên các mô hình
+MaxSAT chưa được đo riêng. Dù vậy, biểu diễn nhị phân phù hợp hơn cho MaxSAT, còn biểu diễn
 unary là thứ làm lược đồ tăng dần khả thi, vì chỉ một mệnh đề đơn $\neg U_{K+1}$ là
 siết được ngưỡng.
 
@@ -1115,8 +1179,9 @@ Chúng tôi đã trình bày các phương pháp chính xác dựa trên SAT và
 SALB3PM: một mã hóa CNF trực tiếp và một biến thể order encoding, mã hóa PB cho ràng
 buộc công suất qua PySAT, các cận chặt hơn cho đỉnh, và ba lược đồ tối ưu; chúng
 được so sánh với ILP giải bằng Gurobi và CPLEX và với hai bộ giải CP trên 142
-instance. Order encoding làm công thức nhỏ đi trung bình $3{,}2$ lần và có mặt trong
-bốn cấu hình tốt nhất trên instance cỡ vừa, nơi SAT tăng dần và MaxSAT nhị phân
+instance (CPLEX MIP trên 122 instance, không gồm tập lớn). Order encoding làm công thức nhỏ đi trung bình $3{,}2$ lần và có mặt trong
+ba trên bốn cấu hình tốt nhất trên instance cỡ vừa (kể cả cấu hình có PAR-2 tốt
+nhất, SAT-inc-O), nơi SAT tăng dần và MaxSAT nhị phân
 chứng minh nhiều tối ưu hơn các bộ giải ILP và ngang với CPLEX CP Optimizer. Các bộ
 giải CP tìm lời giải tốt hơn trên các instance khó nhất và vượt trội trên instance
 lớn ($n$ tới 148), nơi chúng trung bình chỉ cách cận dưới $2{,}1\%$, và khi chu kỳ

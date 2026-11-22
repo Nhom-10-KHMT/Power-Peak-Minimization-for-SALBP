@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\caption{Ablation mã hóa AMO cho SAT-inc (PB = binmerge). Kích thước và thời gian dựng là trung bình trên 39 instance mà mọi mã hóa đều dựng được; \#OPT tính trên 40 instance, giới hạn 300\,s; PAR-2 tính bằng giây.}
+\label{tab:ablation-amo}
+\begin{tabular}{lrrrrr}
+\toprule
+AMO & \#biến & \#mệnh đề & dựng (s) & \#OPT & PAR-2 \\
+\midrule
+pairwise & \textbf{56\,377} & 138\,659 & 0{,}32 & 34 & 96{,}3 \\
+seqcounter & 56\,700 & \textbf{136\,271} & 0{,}31 & \textbf{35} & 89{,}4 \\
+bitwise & 56\,478 & 136\,900 & 0{,}30 & \textbf{35} & \textbf{88{,}6} \\
+ladder & 56\,755 & 136\,730 & 0{,}29 & \textbf{35} & 89{,}0 \\
+totalizer & 57\,812 & 140\,120 & 0{,}31 & 34 & 97{,}5 \\
+sortnetwrk & 61\,494 & 143\,022 & 0{,}32 & \textbf{35} & 88{,}7 \\
+cardnetwrk & 57\,686 & 137\,315 & 0{,}31 & \textbf{35} & 90{,}9 \\
+mtotalizer & 57\,547 & 138\,338 & 0{,}31 & \textbf{35} & 89{,}0 \\
+kmtotalizer & 57\,022 & 136\,620 & 0{,}31 & 34 & 96{,}9 \\
+commander & 56\,527 & 136\,383 & \textbf{0{,}28} & \textbf{35} & 89{,}8 \\
+product & 56\,615 & 136\,334 & 0{,}30 & \textbf{35} & 90{,}1 \\
+\bottomrule
+\end{tabular}
+\end{table}

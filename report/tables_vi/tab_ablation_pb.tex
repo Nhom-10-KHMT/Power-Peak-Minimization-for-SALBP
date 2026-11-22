@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption{Ablation mã hóa PB cho SAT-inc (AMO = seqcounter). Kích thước và thời gian dựng là trung bình trên 39 instance mà mọi mã hóa đều dựng được; \#OPT tính trên 40 instance, giới hạn 300\,s; PAR-2 tính bằng giây.}
+\label{tab:ablation-pb}
+\begin{tabular}{lrrrrr}
+\toprule
+PB & \#biến & \#mệnh đề & dựng (s) & \#OPT & PAR-2 \\
+\midrule
+binmerge & 56\,700 & 136\,271 & 0{,}31 & \textbf{35} & \textbf{89{,}4} \\
+seqcounter & 845\,033 & 1\,712\,563 & 1{,}68 & 31 & 149{,}4 \\
+sortnetwrk & 185\,721 & 304\,410 & 0{,}52 & 32 & 134{,}9 \\
+adder & \textbf{7\,530} & \textbf{89\,986} & \textbf{0{,}07} & 31 & 139{,}7 \\
+bdd & 205\,032 & 431\,059 & 0{,}56 & 34 & 98{,}3 \\
+\bottomrule
+\end{tabular}
+\end{table}
