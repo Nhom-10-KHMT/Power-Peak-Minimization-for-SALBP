@@ -95,8 +95,8 @@ def best_sat(by_m, tl: float) -> str:
 
 
 # ---------------------------------------------------------------------------- figures
-def cactus(by_m, methods, tl: float, path: Path, title: str) -> None:
-    fig, ax = plt.subplots(figsize=(4.6, 3.4))
+def cactus(by_m, methods, tl: float, path: Path, title: str, legend_loc: str = "upper left") -> None:
+    fig, ax = plt.subplots(figsize=(6.4, 3.4) if legend_loc == "outside" else (4.6, 3.4))
     for m in sorted(methods, key=lambda m: rank_key(by_m[m].values(), tl)):
         times = sorted(r["time"] for r in by_m[m].values() if r["status"] == "OPT")
         ax.plot(range(1, len(times) + 1), times, marker="o", ms=2.5, label=f"{label(m)} ({len(times)})",
@@ -107,7 +107,10 @@ def cactus(by_m, methods, tl: float, path: Path, title: str) -> None:
     ax.set_ylim(top=tl)
     ax.set_title(title)
     ax.grid(True, which="major", alpha=0.3)
-    ax.legend(fontsize=7, loc="upper left", frameon=False)
+    if legend_loc == "outside":
+        ax.legend(fontsize=7, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False)
+    else:
+        ax.legend(fontsize=7, loc=legend_loc, frameon=False)
     plt.tight_layout()
     cnsplots.savefig(str(path))
     plt.close("all")
@@ -237,9 +240,10 @@ def main() -> None:
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     cnsplots.setup_matplotlib()
 
-    cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf", "SAT / MaxSAT methods")
+    cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf", "SAT / MaxSAT methods",
+           legend_loc="outside" if sfx == "_medium" else "upper left")
     cactus(by_m, [best] + [b for b in BASELINES if b in by_m], tl, FIG_DIR / f"cactus_all{sfx}.pdf",
-           "Best SAT/MaxSAT vs ILP/CP")
+           "Best SAT/MaxSAT vs ILP/CP", legend_loc="lower right")
     scatter(by_m, best, tl, FIG_DIR / f"scatter_baselines{sfx}.pdf")
 
     insts = sorted({r["instance"] for r in rows})

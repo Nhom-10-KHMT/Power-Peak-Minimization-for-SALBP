@@ -19,6 +19,8 @@ def _registry() -> Dict[str, Callable]:
         "sat-inc": partial(solve_sat_inc, method_name="sat-inc"),
         "sat-inc-glucose": partial(solve_sat_inc, sat_solver="glucose4", method_name="sat-inc-glucose"),
         "sat-inc-order": partial(solve_sat_inc, encoding="order", method_name="sat-inc-order"),
+        "sat-inc-order-ubold": partial(solve_sat_inc, encoding="order", ub_mode="old",
+                                       method_name="sat-inc-order-ubold"),
         "sat-iter-order": partial(solve_sat_iter, encoding="order", shrink_cuts=True,
                                   method_name="sat-iter-order"),
         "maxsat-bin-order-rc2": partial(solve_maxsat, peak_repr="binary", encoding="order", backend="rc2",

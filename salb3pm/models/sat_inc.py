@@ -11,7 +11,7 @@ import time
 
 from pysat.solvers import Solver
 
-from ..bounds import lower_bound, upper_bound
+from ..bounds import lower_bound, upper_bound, upper_bounds
 from ..encoding import make_encoding
 from ..encoding.power import UnaryPeak
 from ..instance import Instance
@@ -22,16 +22,19 @@ from ._satutil import is_interruptible, timed_solve
 
 def solve_sat_inc(inst: Instance, time_limit: float = 600.0, encoding: str = "direct", amo: str = "seqcounter",
                   pb: str = "binmerge", sat_solver: str = "cadical195",
-                  method_name: str = "sat-inc", on_incumbent=None, **_) -> SolveResult:
+                  method_name: str = "sat-inc", on_incumbent=None, ub_mode: str = "best",
+                  **_) -> SolveResult:
+    """ub_mode="old" uses only the m-largest bound UB_old (ablation of the heuristic UB)."""
     t0 = time.perf_counter()
-    lb, ub = lower_bound(inst), upper_bound(inst)
+    lb = lower_bound(inst)
+    ub = upper_bounds(inst)["m_largest"] if ub_mode == "old" else upper_bound(inst)
     enc = make_encoding(inst, encoding, amo)
     peak = UnaryPeak(enc, lb, ub, pb=pb)
     build_time = time.perf_counter() - t0
     res = SolveResult(method=method_name, instance=inst.name, lower_bound=lb,
                       stats={"n_vars": enc.pool.top, "n_clauses": len(enc.clauses) + len(peak.clauses),
                              "build_time": round(build_time, 3), "encoding": encoding, "amo": amo, "pb": pb,
-                             "sat_solver": sat_solver, "sat_calls": 0})
+                             "sat_solver": sat_solver, "sat_calls": 0, "ub": ub, "ub_mode": ub_mode})
 
     interruptible = is_interruptible(sat_solver)
     with Solver(name=sat_solver, bootstrap_with=enc.clauses + peak.clauses) as solver:
