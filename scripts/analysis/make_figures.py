@@ -211,7 +211,7 @@ def tab_solvers(by_m, best: str, cat, tl: float) -> str:
         return f"{name} & {len(names)} & " + " & ".join(out) + "\\\\"
 
     head = " & ".join(tex(label(m)) for m in cols) + "\\\\"
-    lines = [f"\\begin{{tabular}}{{lr {'c' * (len(cols) - 1)} c}}", "\\toprule",
+    lines = [f"\\begin{{tabular}}{{lr{'r' * len(cols)}}}", "\\toprule",
              "Family & \\#I & " + head, "\\midrule"]
     for f in sorted(fam, key=lambda f: (int(cat[fam[f][0]]["n"]), f)):
         lines.append(row(tex(f.capitalize()), fam[f]))

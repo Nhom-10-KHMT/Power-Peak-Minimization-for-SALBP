@@ -10,7 +10,8 @@
 
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,multirow}
+\usepackage{booktabs,multirow,tabularx}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
@@ -18,8 +19,10 @@
 \usepackage{graphicx}
 \usepackage{float} % [H]: dat hinh/bang dung cho
 % cas-sc dinh nghia lai figure va bo qua [H]; tra lai figure cua goi float
-\restylefloat{figure}
+\floatstyle{plaintop} % table captions above the table
 \restylefloat{table}
+\floatstyle{plain}
+\restylefloat{figure}
 \usepackage{url}
 
 % Dat ten rieng de tranh trung voi moi truong co san cua cas-sc
@@ -233,7 +236,7 @@ minimum power peak. Table~\ref{tab:notation} summarizes the notation used throug
 \label{tab:notation}
 \centering
 \small
-\begin{tabular}{@{}l p{0.57\linewidth} l@{}}
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
 \toprule
 Symbol & Meaning & Section\\
 \midrule
@@ -261,7 +264,7 @@ $Q_{i,j}$ & Tasks $i$ and $j$ are assigned to the same station & \ref{sec:order}
 $U_k$, $b_j$ & Unary peak literal for $\Wpeak\ge k$ and bit $j$ of the binary peak & \ref{sec:opt}\\
 $\comp{core}$, $\comp{pre}$, $\comp{pow}(K)$ & Components of the CNF formula~\eqref{eq:full} & \ref{sec:sat}\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \paragraph{Example.}
@@ -496,6 +499,7 @@ Section~\ref{sec:exp-enc}.
 \caption{Asymptotic number of clauses per component ($t_{\max}=\max_i t_i$).}
 \label{tab:size}
 \centering
+\small
 \begin{tabular}{lll}
 \toprule
 Component & Direct encoding (\S\ref{sec:direct}) & Order encoding (\S\ref{sec:order})\\
@@ -515,7 +519,8 @@ encoding ($k$ literals). All 11 encodings are evaluated in
 Section~\ref{sec:exp-enc}; the PySAT ones are called through \texttt{CardEnc}.}
 \label{tab:amo}
 \centering
-\begin{tabular}{llll}
+\small
+\begin{tabular}{llrl}
 \toprule
 Encoding & Source & Clauses & Implementation\\
 \midrule
@@ -525,7 +530,7 @@ Binary (bitwise)   & \cite{frisch2001solving}        & $O(k\log k)$      & PySAT
 Ladder             & \cite{gent2004new}              & $O(k)$            & PySAT \texttt{ladder}\\
 Totalizer          & \cite{bailleux2003efficient}    & $O(k\log k)$      & PySAT \texttt{totalizer}\\
 Sorting / cardinality networks & \cite{een2006translating} & $O(k\log^2 k)$ & PySAT \texttt{sortnetwrk}, \texttt{cardnetwrk}\\
-Modulo totalizers  & \cite{ogawa2013modulo}                             & ---               & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
+Modulo totalizers  & \cite{ogawa2013modulo}                             & --                & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
 Commander          & \cite{klieber2007efficient}     & $O(k)$            & own implementation\\
 Product            & \cite{chen2010new}              & $2k+O(\sqrt{k})$  & own implementation\\
 \bottomrule
@@ -709,7 +714,7 @@ L = large, H = long horizon (2013).}
 \label{tab:configs}
 \centering
 \small
-\begin{tabular}{@{}lllll@{}}
+\begin{tabularx}{\linewidth}{@{}llL>{\raggedright\arraybackslash}p{0.28\linewidth}l@{}}
 \toprule
 Name & Enc. & Optimization & Solver & Set\\
 \midrule
@@ -721,7 +726,7 @@ Name & Enc. & Optimization & Solver & Set\\
 \texttt{MS-bin}     & D & MaxSAT, binary peak \cite{zheng2024maxsat} & RC2 / MaxHS / EvalMaxSAT & S / M / S, M\\
 \texttt{MS-bin-O}   & O & MaxSAT, binary peak            & MaxHS / EvalMaxSAT & M, L, H / S, M, L, H\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 %% ============================================================================
@@ -769,7 +774,7 @@ and EvalMaxSAT run in WSL2 on the same laptop.
 \label{tab:env}
 \centering
 \small
-\begin{tabular}{@{}l p{0.72\linewidth}@{}}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
 \toprule
 CPU & Intel Core i7-13650HX (14 cores)\\
 RAM & 24\,GB\\
@@ -785,7 +790,7 @@ Threads and parallel runs & One thread per solver, with eight parallel runs
 Time limit & $300$\,s per run, including model generation\\
 Memory limit & $3$\,GB by default, $4$\,GB on the medium set, and $5$\,GB on the large set\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 The bounds in Section~\ref{sec:bounds} are deterministic for these benchmarks
@@ -831,7 +836,7 @@ The 99 instances of the 1993 data set with $n\cdot c>20000$ (with $c$ up to
 $17067$) and the 2013 instances with $n\ge 50$ are beyond the reach of
 time-indexed models within our time limit.
 
-\begin{table}[H]
+\begin{table}[!t]
 \caption{Instance families from the 1993 benchmark in the small, medium and large sets.}
 \label{tab:bench}
 \centering
@@ -848,6 +853,7 @@ Jackson & 6 & 11 & 3--8 & 7--21\\
 Mansoor & 2 & 11 & 3--4 & 48--62\\
 Mitchell & 5 & 21 & 3--8 & 14--35\\
 Roszieg & 5 & 25 & 6--10 & 14--25\\
+\midrule
 Total & 30 & & & \\
 \midrule
 \multicolumn{5}{l}{\textit{Medium set}}\\
@@ -860,6 +866,7 @@ Kilbrid & 8 & 45 & 5--10 & 56--111\\
 Warnecke & 8 & 58 & 19--31 & 54--86\\
 Wee-mag & 10 & 75 & 30--63 & 28--56\\
 Lutz2 & 6 & 89 & 24--44 & 12--21\\
+\midrule
 Total & 50 & & & \\
 \midrule
 \multicolumn{5}{l}{\textit{Large set}}\\
@@ -870,6 +877,7 @@ Tonge70 & 4 & 70 & 14--23 & 160--270\\
 Lutz3 & 4 & 89 & 12--23 & 75--150\\
 Mukherje & 2 & 94 & 21--25 & 176--211\\
 Barthol2 & 5 & 148 & 32--51 & 84--133\\
+\midrule
 Total & 20 & & & \\
 \bottomrule
 \end{tabular}
@@ -955,7 +963,7 @@ encoding alone number $11$--$21$ million on the three instances measured to
 illustrate the scale. The complete order-encoded binary model has
 $0.85$--$1.4$ million clauses across all 42 instances.
 
-\begin{table}[H]
+\begin{table}[!t]
 \caption{Mean number of variables and clauses (thousands) of the direct and
 order encodings on the medium set, including the power constraint, as built by
 SAT-inc (unary peak) and by MS-bin (binary peak).}
@@ -984,8 +992,11 @@ optima) with three times more clauses, the sequential counter yields formulas
 twelve times larger, and the adder is the most compact but propagates poorly
 (31 optima).
 
+\begingroup
+\setlength{\intextsep}{7pt}
 \input{tables/tab_ablation_amo}
 \input{tables/tab_ablation_pb}
+\endgroup
 
 \subsection{Comparison of optimization schemes (RQ3)}\label{sec:exp-opt}
 \paragraph{Small set.} Table~\ref{tab:schemes} and
@@ -1012,9 +1023,9 @@ gap $(\text{peak}-\text{bound})/\text{peak}$ of the \#FEAS runs.}
 \input{tables/tab_schemes}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/cactus_sat.pdf}
+\includegraphics[width=0.72\linewidth]{figures/cactus_sat.pdf}
 \caption{Small set: cumulative number of instances solved to optimality by the
 SAT/MaxSAT methods.}
 \label{fig:cactus-sat}
@@ -1089,9 +1100,9 @@ time (s) per family.}
 \input{tables/tab_solvers}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/scatter_baselines.pdf}
+\includegraphics[width=0.72\linewidth]{figures/scatter_baselines.pdf}
 \caption{Small set: running time of SAT-inc against each baseline (log scale,
 unsolved runs at the time limit).}
 \label{fig:scatter}
@@ -1174,7 +1185,7 @@ the solved instances.}
 \caption{Large set per instance. $\LB^*$ is the best lower bound proved by
 any method. Equation~\eqref{eq:lb} defines the energetic lower bound $\LB$.
 The table also gives the heuristic upper bound and the peak returned by each
-method. Bold marks the best known peak, $^*$ marks proved optimality, and $-$
+method. Bold marks the best known peak, $^*$ marks proved optimality, and --
 indicates no solution. MaxHS and EvalMS denote MS-bin-O with these solvers.}
 \label{tab:large-inst}
 \centering
@@ -1290,28 +1301,32 @@ MaxSAT with solution-improving search, and experiments on the remaining
 instances of the benchmarks with longer time limits.
 
 \section*{Data availability}
-\sloppy
-The source code, the generated instances (with their seeds), the raw results
+\begingroup
+\raggedright
+\noindent The source code, the generated instances (with their seeds), the raw results
 used in this report and the scripts that produce the tables and figures are available at
 \url{https://github.com/khangnb0111/Power-Peak-Minimization-for-SALBP}.
-The figures were produced with cnsplots \cite{cnsplots}.
+The figures were produced with cnsplots \cite{cnsplots}.\par
+\endgroup
 
 \section*{CRediT authorship contribution statement}
-\textbf{Vinh Tri Pham:} Conceptualization, Methodology, Software (instance
+\noindent\textbf{Vinh Tri Pham:} Conceptualization, Methodology, Software (instance
 generation, SAT and MaxSAT models, order encoding, benchmark runner, MaxHS
 integration), Investigation, Data curation, Writing -- original draft.
-\textbf{Truong Khang Nguyen:} Methodology (bounds and heuristic), Software
+
+\smallskip
+\noindent\textbf{Truong Khang Nguyen:} Methodology (bounds and heuristic), Software
 (code restructuring, EvalMaxSAT integration, warm starts, ablation study),
 Formal analysis, Visualization, Writing -- review \& editing.
 
 \section*{Declaration of competing interest}
-The authors declare that they have no known competing financial interests or
+\noindent The authors declare that they have no known competing financial interests or
 personal relationships that could have appeared to influence the work reported
 in this paper.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the
 manuscript preparation process}
-During the preparation of this work, the authors used Claude (Anthropic) to
+\noindent During the preparation of this work, the authors used Claude (Anthropic) to
 assist with programming, the analysis of experimental results and the
 language editing of the manuscript. After using this tool, the authors
 reviewed and edited the content as needed and take full responsibility for the
@@ -1455,6 +1470,9 @@ $W$ equal to the minimum peak.
 
 %% ============================================================================
 \bibliographystyle{cas-model2-names}
+\begingroup
+\renewcommand{\bibfont}{\fontsize{8pt}{8.75pt}\selectfont}
 \bibliography{refs}
+\endgroup
 
 \end{document}

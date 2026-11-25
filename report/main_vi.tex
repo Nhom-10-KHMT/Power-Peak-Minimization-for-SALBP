@@ -13,15 +13,18 @@
   BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,multirow}
+\usepackage{booktabs,multirow,tabularx}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{float}
-\restylefloat{figure}
+\floatstyle{plaintop} % caption của bảng nằm trên bảng
 \restylefloat{table}
+\floatstyle{plain}
+\restylefloat{figure}
 \usepackage{url}
 
 \floatname{algorithm}{Thuật toán}
@@ -234,25 +237,25 @@ suất nhỏ nhất. Bảng~\ref{tab:notation} tóm tắt các ký hiệu dùng 
 \label{tab:notation}
 \centering
 \small
-\begin{tabular}{lll}
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
 \toprule
 Ký hiệu & Ý nghĩa & Mục\\
 \midrule
-\multicolumn{3}{l}{\textit{Dữ liệu của instance}}\\
+\multicolumn{3}{@{}l}{\textit{Dữ liệu của instance}}\\
 $\Tasks$, $n$; $\Stations$, $m$ & tập công việc và số công việc; tập trạm và số trạm & \ref{sec:problem}\\
 $c$, $\Times$, $\Times_i$ & chu kỳ; các đơn vị thời gian $\{0,\dots,c-1\}$; các thời điểm bắt đầu khả dĩ của $i$ & \ref{sec:problem}\\
 $t_i$, $w_i$ & thời gian xử lý và công suất của công việc $i$ & \ref{sec:problem}\\
 $\Prec$, $i\prec j$ & quan hệ thứ tự trước--sau & \ref{sec:problem}\\
 $\mathrm{Pred}^*(i)$, $\mathrm{Succ}^*(i)$ & các công việc trước/sau $i$ theo bao đóng bắc cầu & \ref{sec:bounds}\\
 \midrule
-\multicolumn{3}{l}{\textit{Lời giải và các cận}}\\
+\multicolumn{3}{@{}l}{\textit{Lời giải và các cận}}\\
 $s_i$, $\mathrm{station}(i)$ & thời điểm bắt đầu và trạm của công việc $i$ & \ref{sec:problem}\\
 $\Wpeak$, $K$ & đỉnh công suất; ngưỡng đỉnh của bài toán quyết định & \ref{sec:problem}, \ref{sec:sat}\\
 $\LB$; $\LB^{*}$ & cận dưới energetic~\eqref{eq:lb}; cận dưới tốt nhất đã chứng minh (Bảng~\ref{tab:large-inst}) & \ref{sec:bounds}\\
 $\UB_{\mathrm{old}}$, $\UB_{\mathrm{new}}$, $\UB$ & cận trên của \cite{zheng2024maxsat}, cận trên heuristic, cận trên dùng trong mã hóa & \ref{sec:bounds}\\
 $E_i$, $L_i$ & trạm sớm nhất và muộn nhất của công việc $i$ & \ref{sec:bounds}\\
 \midrule
-\multicolumn{3}{l}{\textit{Biến của mô hình}}\\
+\multicolumn{3}{@{}l}{\textit{Biến của mô hình}}\\
 $X_{i,s}$ & công việc $i$ được gán vào trạm $s$ (ILP và SAT) & \ref{sec:ilp}, \ref{sec:direct}\\
 $B_{i,t}$ & công việc $i$ bắt đầu tại thời điểm $t$ (ILP và SAT) & \ref{sec:ilp}, \ref{sec:direct}\\
 $W$ & biến nguyên chặn trên đỉnh (ILP, CP) & \ref{sec:ilp}\\
@@ -262,7 +265,7 @@ $Q_{i,j}$ & $i$ và $j$ cùng một trạm & \ref{sec:order}\\
 $U_k$; $b_j$ & đỉnh dạng unary: $\Wpeak\ge k$; bit thứ $j$ của đỉnh dạng nhị phân & \ref{sec:opt}\\
 $\comp{core}$, $\comp{pre}$, $\comp{pow}(K)$ & các thành phần của công thức CNF~\eqref{eq:full} & \ref{sec:sat}\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \paragraph{Ví dụ.}
@@ -525,6 +528,7 @@ Bảng~\ref{tab:size} so sánh kích thước tiệm cận của chúng. Kích t
 \caption{Số mệnh đề tiệm cận theo từng thành phần ($t_{\max}=\max_i t_i$).}
 \label{tab:size}
 \centering
+\small
 \begin{tabular}{lll}
 \toprule
 Thành phần & Mã hóa trực tiếp (\S\ref{sec:direct}) & Order encoding (\S\ref{sec:order})\\
@@ -544,7 +548,8 @@ Thứ tự (theo thời gian)  & $O(|\Prec|\,m\,c^2)$        & $O(|\Prec|\,c)$\\
 PySAT được gọi qua \texttt{CardEnc}.}
 \label{tab:amo}
 \centering
-\begin{tabular}{llll}
+\small
+\begin{tabular}{llrl}
 \toprule
 Mã hóa & Nguồn & Số mệnh đề & Cài đặt\\
 \midrule
@@ -554,7 +559,7 @@ Binary (bitwise)   & \cite{frisch2001solving}        & $O(k\log k)$      & PySAT
 Ladder             & \cite{gent2004new}              & $O(k)$            & PySAT \texttt{ladder}\\
 Totalizer          & \cite{bailleux2003efficient}    & $O(k\log k)$      & PySAT \texttt{totalizer}\\
 Mạng sắp xếp / cardinality & \cite{een2006translating} & $O(k\log^2 k)$ & PySAT \texttt{sortnetwrk}, \texttt{cardnetwrk}\\
-Modulo totalizer   & \cite{ogawa2013modulo}         & ---               & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
+Modulo totalizer   & \cite{ogawa2013modulo}         & --                & PySAT \texttt{mtotalizer}, \texttt{kmtotalizer}\\
 Commander          & \cite{klieber2007efficient}     & $O(k)$            & tự cài đặt\\
 Product            & \cite{chen2010new}              & $2k+O(\sqrt{k})$  & tự cài đặt\\
 \bottomrule
@@ -761,7 +766,7 @@ L = lớn, C = chu kỳ dài (2013).}
 \label{tab:configs}
 \centering
 \small
-\begin{tabular}{lllll}
+\begin{tabularx}{\linewidth}{@{}llL>{\raggedright\arraybackslash}p{0.28\linewidth}l@{}}
 \toprule
 Tên & Mã hóa & Tối ưu & Bộ giải & Tập\\
 \midrule
@@ -773,7 +778,7 @@ Tên & Mã hóa & Tối ưu & Bộ giải & Tập\\
 \texttt{MS-bin}     & D & MaxSAT, đỉnh nhị phân \cite{zheng2024maxsat} & RC2 / MaxHS / EvalMaxSAT & N / V / N, V\\
 \texttt{MS-bin-O}   & O & MaxSAT, đỉnh nhị phân             & MaxHS / EvalMaxSAT & V, L, C / N, V, L, C\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 %% ============================================================================
@@ -821,22 +826,22 @@ chính là CaDiCaL \cite{biere2020cadical}; Glucose \cite{audemard2018glucose} c
 \label{tab:env}
 \centering
 \small
-\begin{tabular}{ll}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
 \toprule
 CPU & Intel Core i7-13650HX (14 nhân)\\
 RAM & 24\,GB\\
 Hệ điều hành & Windows~11; WSL2 (Ubuntu 26.04) cho MaxHS và EvalMaxSAT\\
 Ngôn ngữ & Python 3.12, PySAT 1.9\\
 Bộ giải SAT & CaDiCaL 1.9.5; Glucose~4 (chỉ tập nhỏ)\\
-Bộ giải MaxSAT & RC2 (PySAT); MaxHS 4.0 (MaxSAT Evaluation 2021, CPLEX 22.2 làm bộ giải ILP);\\
- & EvalMaxSAT (commit \texttt{94e6774})\\
+Bộ giải MaxSAT & RC2 (PySAT); MaxHS 4.0 (MaxSAT Evaluation 2021, CPLEX 22.2 làm bộ giải ILP);
+EvalMaxSAT (commit \texttt{94e6774})\\
 Bộ giải ILP & Gurobi 13.0.3; CPLEX 22.2\\
 Bộ giải CP & CPLEX CP Optimizer 22.2; OR-Tools CP-SAT 9.15\\
 Số luồng & 1 cho mọi bộ giải; 8 lượt chạy song song (4 với tập lớn)\\
 Giới hạn thời gian & $300$\,s mỗi lượt, tính cả thời gian sinh mô hình\\
 Giới hạn bộ nhớ & $3$\,GB; $4$\,GB với tập vừa; $5$\,GB với tập lớn\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 Các cận ở Mục~\ref{sec:bounds} là tất định trên các tập benchmark này và được liệt
@@ -904,6 +909,7 @@ Jackson & 6 & 11 & 3--8 & 7--21\\
 Mansoor & 2 & 11 & 3--4 & 48--62\\
 Mitchell & 5 & 21 & 3--8 & 14--35\\
 Roszieg & 5 & 25 & 6--10 & 14--25\\
+\midrule
 Tổng & 30 & & & \\
 \midrule
 \multicolumn{5}{l}{\textit{Tập vừa}}\\
@@ -916,6 +922,7 @@ Kilbrid & 8 & 45 & 5--10 & 56--111\\
 Warnecke & 8 & 58 & 19--31 & 54--86\\
 Wee-mag & 10 & 75 & 30--63 & 28--56\\
 Lutz2 & 6 & 89 & 24--44 & 12--21\\
+\midrule
 Tổng & 50 & & & \\
 \midrule
 \multicolumn{5}{l}{\textit{Tập lớn}}\\
@@ -926,6 +933,7 @@ Tonge70 & 4 & 70 & 14--23 & 160--270\\
 Lutz3 & 4 & 89 & 12--23 & 75--150\\
 Mukherje & 2 & 94 & 21--25 & 176--211\\
 Barthol2 & 5 & 148 & 32--51 & 84--133\\
+\midrule
 Tổng & 20 & & & \\
 \bottomrule
 \end{tabular}
@@ -1083,16 +1091,16 @@ so với $4{,}0$\,s). Gần như toàn bộ chênh lệch nằm ở các instanc
 được tối ưu; FEAS: số instance chỉ có lời giải khả thi; NONE: số instance không có
 lời giải nào (hết thời gian hoặc hết bộ nhớ); PAR-2: thời gian trung bình, lượt
 chưa giải tính gấp đôi giới hạn; gap FEAS: khoảng cách trung bình
-$(\text{đỉnh}-\text{cận})/\text{đỉnh}$ của các lượt FEAS ($-$: không có lượt FEAS).}
+$(\text{đỉnh}-\text{cận})/\text{đỉnh}$ của các lượt FEAS (--: không có lượt FEAS).}
 \label{tab:schemes}
 \centering
 \small
 \input{tables_vi/tab_schemes}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/cactus_sat.pdf}
+\includegraphics[width=0.72\linewidth]{figures/cactus_sat.pdf}
 \caption{Tập nhỏ: số instance chứng minh tối ưu tích lũy của các phương pháp
 SAT/MaxSAT.}
 \label{fig:cactus-sat}
@@ -1164,9 +1172,9 @@ với CP-SAT. Gurobi và CPLEX MIP cần $172$\,s và $176$\,s cho 26 instance c
 \input{tables_vi/tab_solvers}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/scatter_baselines.pdf}
+\includegraphics[width=0.72\linewidth]{figures/scatter_baselines.pdf}
 \caption{Tập nhỏ: thời gian chạy của SAT-inc so với từng bộ giải đối chứng (thang
 log, các lượt chưa giải đặt ở giới hạn thời gian).}
 \label{fig:scatter}
@@ -1257,8 +1265,8 @@ giải tối ưu.}
 
 \begin{table}[H]
 \caption{Tập lớn theo từng instance: $\LB^{*}$ là cận dưới tốt nhất do một phương pháp bất kỳ
-chứng minh (khác với cận energetic $\LB$ ở~\eqref{eq:lb}), cận trên heuristic ($-$: không tìm được lời giải) và đỉnh mỗi phương pháp
-trả về (đậm: tốt nhất đã biết, $^*$: đã chứng minh tối ưu, $-$: không có lời giải).
+chứng minh (khác với cận energetic $\LB$ ở~\eqref{eq:lb}), cận trên heuristic (--: không tìm được lời giải) và đỉnh mỗi phương pháp
+trả về (đậm: tốt nhất đã biết, $^*$: đã chứng minh tối ưu, --: không có lời giải).
 MaxHS và EvalMS là MS-bin-O với các bộ giải này.}
 \label{tab:large-inst}
 \centering
@@ -1398,16 +1406,18 @@ Có năm hướng phát triển:
 \end{itemize}
 
 \section*{Tính sẵn có của dữ liệu}
-Mã nguồn, các instance đã sinh (kèm seed), kết quả thô dùng trong báo cáo và các
+\noindent Mã nguồn, các instance đã sinh (kèm seed), kết quả thô dùng trong báo cáo và các
 script tạo bảng, hình có tại
 \url{https://github.com/khangnb0111/Power-Peak-Minimization-for-SALBP}.
 Các hình được vẽ bằng cnsplots \cite{cnsplots}.
 
 \section*{Đóng góp của các tác giả (CRediT)}
-\textbf{Phạm Vinh Trí:} Ý tưởng, Phương pháp, Phần mềm (sinh instance, mô hình SAT
+\noindent\textbf{Phạm Vinh Trí:} Ý tưởng, Phương pháp, Phần mềm (sinh instance, mô hình SAT
 và MaxSAT, order encoding, bộ chạy benchmark, tích hợp MaxHS), Thực nghiệm, Quản lý
 dữ liệu, Viết bản thảo.
-\textbf{Nguyễn Trường Khang:} Phương pháp (các cận và heuristic), Phần mềm (tái cấu
+
+\smallskip
+\noindent\textbf{Nguyễn Trường Khang:} Phương pháp (các cận và heuristic), Phần mềm (tái cấu
 trúc mã nguồn, tích hợp EvalMaxSAT, khởi động ấm, nghiên cứu ablation), Phân tích,
 Trực quan hóa, Rà soát và chỉnh sửa.
 
@@ -1544,6 +1554,9 @@ mệnh đề mềm tính chi phí $W-\LB$ (unary) hoặc $W$ (nhị phân), nên
 
 %% ============================================================================
 \bibliographystyle{cas-model2-names}
+\begingroup
+\renewcommand{\bibfont}{\fontsize{8pt}{8.75pt}\selectfont}
 \bibliography{refs}
+\endgroup
 
 \end{document}
