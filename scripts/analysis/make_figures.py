@@ -210,7 +210,7 @@ def tab_solvers(by_m, best: str, cat, tl: float) -> str:
             out.append(f"\\textbf{{{s}}}" if o == top and top > 0 else s)
         return f"{name} & {len(names)} & " + " & ".join(out) + "\\\\"
 
-    head = " & ".join(tex(label(m)) for m in cols[:-1]) + " & Best SAT/MaxSAT\\\\"
+    head = " & ".join(tex(label(m)) for m in cols) + "\\\\"
     lines = [f"\\begin{{tabular}}{{lr {'c' * (len(cols) - 1)} c}}", "\\toprule",
              "Family & \\#I & " + head, "\\midrule"]
     for f in sorted(fam, key=lambda f: (int(cat[fam[f][0]]["n"]), f)):
