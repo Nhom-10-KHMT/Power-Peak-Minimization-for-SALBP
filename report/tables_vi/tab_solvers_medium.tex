@@ -1,18 +1,20 @@
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrrrrrrr}
 \toprule
-Họ & Số inst. & Gurobi & CPLEX MIP & CPLEX CP & CP-SAT & SAT-inc-O\\
+ & & \multicolumn{2}{c}{Gurobi} & \multicolumn{2}{c}{CPLEX MIP} & \multicolumn{2}{c}{CPLEX CP} & \multicolumn{2}{c}{CP-SAT} & \multicolumn{2}{c}{SAT-inc-O}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Họ & Số inst. & OPT & T.gian (s) & OPT & T.gian (s) & OPT & T.gian (s) & OPT & T.gian (s) & OPT & T.gian (s)\\
 \midrule
-Mansoor & 1 & \textbf{1 (8)} & \textbf{1 (7)} & \textbf{1 (1)} & \textbf{1 (0)} & \textbf{1 (0)}\\
-Heskia & 1 & 0 (0) & 0 (0) & \textbf{1 (126)} & 0 (0) & 0 (0)\\
-Buxey & 4 & 0 (0) & 0 (0) & \textbf{2 (43)} & \textbf{2 (248)} & \textbf{2 (99)}\\
-Sawyer30 & 5 & 0 (0) & 0 (0) & \textbf{1 (6)} & \textbf{1 (1)} & \textbf{1 (9)}\\
-Gunther & 7 & 2 (310) & 1 (130) & \textbf{4 (96)} & 3 (1) & \textbf{4 (51)}\\
-Kilbrid & 8 & 0 (0) & 0 (0) & 0 (0) & 0 (0) & 0 (0)\\
-Warnecke & 8 & 0 (0) & 0 (0) & 0 (0) & 0 (0) & 0 (0)\\
-Wee-mag & 10 & 4 (964) & 0 (0) & \textbf{7 (293)} & 6 (13) & \textbf{7 (16)}\\
-Lutz2 & 6 & 0 (0) & 0 (0) & 0 (0) & 0 (0) & \textbf{1 (70)}\\
+Mansoor & 1 & \textbf{1} & 8{,}0 & \textbf{1} & 6{,}7 & \textbf{1} & 0{,}7 & \textbf{1} & 0{,}1 & \textbf{1} & 0{,}2\\
+Heskia & 1 & 0 & 0{,}0 & 0 & 0{,}0 & \textbf{1} & 126{,}2 & 0 & 0{,}0 & 0 & 0{,}0\\
+Buxey & 4 & 0 & 0{,}0 & 0 & 0{,}0 & \textbf{2} & 43{,}0 & \textbf{2} & 248{,}5 & \textbf{2} & 98{,}5\\
+Sawyer30 & 5 & 0 & 0{,}0 & 0 & 0{,}0 & \textbf{1} & 6{,}2 & \textbf{1} & 0{,}9 & \textbf{1} & 9{,}4\\
+Gunther & 7 & 2 & 310{,}4 & 1 & 130{,}3 & \textbf{4} & 96{,}4 & 3 & 0{,}5 & \textbf{4} & 51{,}3\\
+Kilbrid & 8 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0\\
+Warnecke & 8 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0\\
+Wee-mag & 10 & 4 & 963{,}5 & 0 & 0{,}0 & \textbf{7} & 293{,}5 & 6 & 12{,}9 & \textbf{7} & 16{,}3\\
+Lutz2 & 6 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0 & 0 & 0{,}0 & \textbf{1} & 70{,}1\\
 \midrule
-Tổng & 50 & 7 (1282) & 2 (137) & \textbf{16 (566)} & 13 (263) & \textbf{16 (246)}\\
+Tổng & 50 & 7 & 1282{,}0 & 2 & 137{,}1 & \textbf{16} & 566{,}1 & 13 & 262{,}8 & \textbf{16} & 245{,}9\\
 \bottomrule
 \end{tabular}
 % best SAT/MaxSAT method: sat-inc-order

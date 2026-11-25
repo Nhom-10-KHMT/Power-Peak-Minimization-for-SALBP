@@ -94,7 +94,7 @@ def tab_status(run: str, tl: float = 300.0) -> str:
         to = len(rs) - len(opt) - len(feas) - mem
         nb = sum(1 for r in rs if r["peak"] and int(r["peak"]) == best[r["instance"]])
         lines.append(f"{LABELS[m]} & {len(opt)} & {len(feas)} & {to} & {mem} & {nb} & "
-                     f"{sum(float(r['time']) for r in opt):.0f}\\\\")
+                     f"{sum(float(r['time']) for r in opt):.1f}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}",
               f"% run {run}; {len(best)} instances with a solution of {len({r['instance'] for r in rows})}; "
               "OPT proved after the time limit is counted as FEAS", ""]

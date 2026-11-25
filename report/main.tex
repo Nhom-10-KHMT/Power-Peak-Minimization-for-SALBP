@@ -916,7 +916,7 @@ of $\UB_{\mathrm{new}}$ and kept the other settings fixed. Incremental SAT
 uses the bound without taking the heuristic solution as a starting point.
 With $\UB_{\mathrm{old}}$, SAT-inc-O proves 15 optima instead of 16, leaving
 Buxey-5 unsolved, and PAR-2 rises from $412.9$\,s to $434.3$\,s. On the 15
-instances solved in both runs, the total time falls from $713$\,s to $154$\,s
+instances solved in both runs, the total time falls from $713.2$\,s to $154.1$\,s
 with $\UB_{\mathrm{new}}$. Among the unsolved instances, the tighter bound yields
 a lower peak on 29 instances and a higher peak on none. The timings indicate
 the direction of the effect, since each configuration was run only once. The
@@ -1010,7 +1010,7 @@ difference does not establish a ranking. The MaxSAT models with RC2 come next
 ($6.3$--$6.6$\,s); with EvalMaxSAT the order encoding (MS-bin-O, $7.5$\,s) is
 clearly faster than the direct encoding (MS-bin, $21.8$\,s). The SAT solver
 matters less than the scheme: with Glucose instead of CaDiCaL, SAT-inc still
-proves all 30 optima, but needs $251$\,s in total instead of $119$\,s (PAR-2
+proves all 30 optima, but needs $251.1$\,s in total instead of $119.2$\,s (PAR-2
 $8.4$ vs.\ $4.0$\,s), almost entirely on the Roszieg instances.
 
 \begin{table}[H]
@@ -1045,7 +1045,7 @@ The iterative scheme of \cite{py2024sat} proves 13 optima.
 \emph{(i) Order encoding helps both incremental SAT and MaxSAT.} MS-bin
 proves 14 optima with either MaxSAT solver, and MS-bin-O proves 16. For
 incremental SAT, both encodings solve the same 16 instances, and the cumulative
-time on those instances drops from $603$\,s to $246$\,s. We choose SAT-inc-O as
+time on those instances drops from $603.4$\,s to $245.9$\,s. We choose SAT-inc-O as
 the representative because it has the lowest PAR-2 ($412.9$\,s) among the four
 configurations whose scores differ by less than $2\%$.
 
@@ -1085,18 +1085,19 @@ baselines. SAT-inc, CPLEX CP Optimizer and CP-SAT solve all 30 instances to
 optimality, whereas Gurobi and CPLEX MIP both prove optimality on 26: they fail
 on the same four instances (Mitchell-4 and three Roszieg instances), where they
 only return a feasible solution. The differences appear on the largest families:
-on Roszieg, SAT-inc needs $113$\,s in total, against $75$\,s for CPLEX CP and
-$214$\,s for CP-SAT; over all instances, the cumulative times are $119$\,s
-(SAT-inc), $79$\,s (CPLEX CP), $216$\,s (CP-SAT), and $172$\,s and $176$\,s for
+on Roszieg, SAT-inc needs $112.9$\,s in total, against $74.8$\,s for CPLEX CP and
+$213.5$\,s for CP-SAT; over all instances, the cumulative times are $119.2$\,s
+(SAT-inc), $78.6$\,s (CPLEX CP), $215.9$\,s (CP-SAT), and $172.4$\,s and $176.1$\,s for
 the 26 instances solved by Gurobi and CPLEX MIP. Figure~\ref{fig:scatter}
 compares the running times instance by instance.
 
 \begin{table}[H]
 \caption{Small set: number of instances solved to optimality and cumulative
-time (s) per family.}
+time (s) on those instances, per family.}
 \label{tab:solvers}
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \input{tables/tab_solvers}
 \end{table}
 
@@ -1117,8 +1118,8 @@ constraints~\eqref{ilp:novl} grow with $n^2 m\,c$.
 SAT-inc-O, the representative SAT/MaxSAT configuration, and CPLEX CP Optimizer
 both prove 16 optima. CP-SAT proves 13. SAT-inc-O and CPLEX CP Optimizer have
 similar PAR-2 scores ($412.9$\,s and $419.3$\,s) and solve different sets of
-instances. On the 15 instances both solve, SAT-inc-O takes $176$\,s in total
-and CPLEX CP Optimizer takes $440$\,s. Only SAT-based methods (SAT-inc,
+instances. On the 15 instances both solve, SAT-inc-O takes $175.8$\,s in total
+and CPLEX CP Optimizer takes $439.9$\,s. Only SAT-based methods (SAT-inc,
 SAT-inc-O and MS-bin-O with both MaxSAT solvers) prove an optimum on Lutz2
 ($n=89$), whereas CPLEX CP is the only method that closes the Heskia instance
 ($c=138$). The CP solvers, however, find the best solutions on
@@ -1131,10 +1132,11 @@ stronger at proving optimality, CP at finding good solutions quickly.
 
 \begin{table}[H]
 \caption{Medium set: number of instances solved to optimality and cumulative
-time (s) per family. SAT-inc-O represents the SAT/MaxSAT methods.}
+time (s) on those instances, per family. SAT-inc-O represents the SAT/MaxSAT methods.}
 \label{tab:solvers-medium}
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \input{tables/tab_solvers_medium}
 \end{table}
 

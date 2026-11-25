@@ -1,16 +1,18 @@
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrrrrrrr}
 \toprule
-Họ & Số inst. & Gurobi & CPLEX MIP & CPLEX CP & CP-SAT & SAT-inc\\
+ & & \multicolumn{2}{c}{Gurobi} & \multicolumn{2}{c}{CPLEX MIP} & \multicolumn{2}{c}{CPLEX CP} & \multicolumn{2}{c}{CP-SAT} & \multicolumn{2}{c}{SAT-inc}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Họ & Số inst. & OPT & T.gian (s) & OPT & T.gian (s) & OPT & T.gian (s) & OPT & T.gian (s) & OPT & T.gian (s)\\
 \midrule
-Mertens & 6 & \textbf{6 (2)} & \textbf{6 (0)} & \textbf{6 (0)} & \textbf{6 (0)} & \textbf{6 (0)}\\
-Bowman8 & 1 & \textbf{1 (0)} & \textbf{1 (0)} & \textbf{1 (0)} & \textbf{1 (0)} & \textbf{1 (0)}\\
-Jaeschke & 5 & \textbf{5 (0)} & \textbf{5 (1)} & \textbf{5 (0)} & \textbf{5 (0)} & \textbf{5 (0)}\\
-Jackson & 6 & \textbf{6 (3)} & \textbf{6 (3)} & \textbf{6 (0)} & \textbf{6 (0)} & \textbf{6 (0)}\\
-Mansoor & 2 & \textbf{2 (1)} & \textbf{2 (1)} & \textbf{2 (0)} & \textbf{2 (0)} & \textbf{2 (0)}\\
-Mitchell & 5 & 4 (39) & 4 (56) & \textbf{5 (2)} & \textbf{5 (2)} & \textbf{5 (5)}\\
-Roszieg & 5 & 2 (127) & 2 (116) & \textbf{5 (75)} & \textbf{5 (214)} & \textbf{5 (113)}\\
+Mertens & 6 & \textbf{6} & 2{,}1 & \textbf{6} & 0{,}3 & \textbf{6} & 0{,}5 & \textbf{6} & 0{,}2 & \textbf{6} & 0{,}1\\
+Bowman8 & 1 & \textbf{1} & 0{,}1 & \textbf{1} & 0{,}1 & \textbf{1} & 0{,}0 & \textbf{1} & 0{,}0 & \textbf{1} & 0{,}0\\
+Jaeschke & 5 & \textbf{5} & 0{,}3 & \textbf{5} & 0{,}6 & \textbf{5} & 0{,}2 & \textbf{5} & 0{,}1 & \textbf{5} & 0{,}1\\
+Jackson & 6 & \textbf{6} & 3{,}4 & \textbf{6} & 2{,}8 & \textbf{6} & 0{,}5 & \textbf{6} & 0{,}1 & \textbf{6} & 0{,}2\\
+Mansoor & 2 & \textbf{2} & 0{,}9 & \textbf{2} & 0{,}8 & \textbf{2} & 0{,}1 & \textbf{2} & 0{,}0 & \textbf{2} & 0{,}4\\
+Mitchell & 5 & 4 & 38{,}7 & 4 & 55{,}7 & \textbf{5} & 2{,}4 & \textbf{5} & 1{,}8 & \textbf{5} & 5{,}4\\
+Roszieg & 5 & 2 & 126{,}9 & 2 & 115{,}6 & \textbf{5} & 74{,}8 & \textbf{5} & 213{,}5 & \textbf{5} & 112{,}9\\
 \midrule
-Tổng & 30 & 26 (172) & 26 (176) & \textbf{30 (79)} & \textbf{30 (216)} & \textbf{30 (119)}\\
+Tổng & 30 & 26 & 172{,}4 & 26 & 176{,}1 & \textbf{30} & 78{,}6 & \textbf{30} & 215{,}9 & \textbf{30} & 119{,}2\\
 \bottomrule
 \end{tabular}
 % best SAT/MaxSAT method: sat-inc

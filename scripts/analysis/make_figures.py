@@ -12,8 +12,8 @@ Writes into report/figures/ and report/tables/:
 Unsolved runs (not OPT) are plotted at the time limit; PAR-2 counts them as 2 x time limit.
 
 Example:
-  python scripts/analysis/make_figures.py --run small300 --time-limit 300
-  python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium
+  python scripts/analysis/make_figures.py --run small300_30 --time-limit 300 --best sat-inc
+  python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium --best sat-inc-order
 """
 
 from __future__ import annotations
@@ -206,13 +206,14 @@ def tab_solvers(by_m, best: str, cat, tl: float) -> str:
         top = max(c[0] for c in cells)
         out = []
         for o, t in cells:
-            s = f"{o} ({t:.0f})"
-            out.append(f"\\textbf{{{s}}}" if o == top and top > 0 else s)
+            out.extend([f"\\textbf{{{o}}}" if o == top and top > 0 else str(o), f"{t:.1f}"])
         return f"{name} & {len(names)} & " + " & ".join(out) + "\\\\"
 
-    head = " & ".join(tex(label(m)) for m in cols) + "\\\\"
-    lines = [f"\\begin{{tabular}}{{lr{'r' * len(cols)}}}", "\\toprule",
-             "Family & \\#I & " + head, "\\midrule"]
+    head = " & ".join(f"\\multicolumn{{2}}{{c}}{{{tex(label(m))}}}" for m in cols)
+    rules = "".join(f"\\cmidrule(lr){{{i}-{i + 1}}}" for i in range(3, 3 + 2 * len(cols), 2))
+    subhead = " & ".join(["OPT & Time (s)"] * len(cols))
+    lines = [f"\\begin{{tabular}}{{lr{'rr' * len(cols)}}}", "\\toprule",
+             " & & " + head + "\\\\", rules, "Family & \\#I & " + subhead + "\\\\", "\\midrule"]
     for f in sorted(fam, key=lambda f: (int(cat[fam[f][0]]["n"]), f)):
         lines.append(row(tex(f.capitalize()), fam[f]))
     lines += ["\\midrule", row("Total", insts), "\\bottomrule", "\\end{tabular}",

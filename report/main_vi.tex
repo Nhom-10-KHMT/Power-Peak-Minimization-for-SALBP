@@ -99,7 +99,7 @@ năm 1993 và 2013, với giới hạn 300\,s, và so sánh với Gurobi, CPLEX 
 Optimizer) và CP-SAT. Cận trên heuristic giảm khoảng cách tới tối ưu từ
 $50{,}2\%$ xuống $8{,}4\%$. Order encoding giảm số mệnh đề trung bình $3{,}2$ lần
 và được dùng trong SAT-inc-O, cấu hình được chọn làm đại diện cho SAT/MaxSAT
-trên 50 instance cỡ vừa vì có PAR-2 thấp nhất trong bốn cấu hình chứng minh được
+trên 50 instance cỡ vừa vì có thời gian phạt thấp nhất trong bốn cấu hình chứng minh được
 16 tối ưu (chênh lệch dưới $2\%$). SAT-inc-O chứng minh được 16 tối ưu, bằng
 CPLEX CP Optimizer, so với 7 của Gurobi và 2 của CPLEX MIP.
 Các bộ giải CP tìm được lời giải khả thi tốt nhất, và vượt trội trên các instance
@@ -859,8 +859,7 @@ Mỗi lượt chạy được xếp vào một trong ba trạng thái:
 \item \textsc{Feas}: phương pháp trả về lời giải nhưng chưa chứng minh tối ưu;
 \item \textsc{None}: không có lời giải, do hết thời gian hoặc vượt giới hạn bộ nhớ.
 \end{itemize}
-Điểm PAR-2 là thời gian trung bình, trong đó mỗi lượt chưa giải được tính bằng gấp
-đôi giới hạn thời gian.
+Thời gian phạt (PAR-2) là thời gian trung bình, trong đó mỗi lượt chưa giải được tính bằng gấp đôi giới hạn thời gian.
 
 \paragraph{Bộ dữ liệu.} Theo \cite{gianessi2019salb3pm,zheng2024maxsat}, các
 instance được sinh từ các bộ SALBP-1 như sau:
@@ -977,9 +976,9 @@ $\UB_{\mathrm{old}}$ thay cho $\UB_{\mathrm{new}}$. SAT-inc không nhận lời 
 heuristic làm điểm bắt đầu, nên chỉ cận trên thay đổi. Kết quả như sau:
 \begin{itemize}
 \item Với $\UB_{\mathrm{old}}$, SAT-inc-O chứng minh 15 tối ưu thay vì 16 (mất
-  Buxey-5), và PAR-2 tăng từ $412{,}9$\,s lên $434{,}3$\,s.
-\item Trên 15 instance cả hai cùng giải được, tổng thời gian giảm từ $713$\,s xuống
-  $154$\,s khi dùng $\UB_{\mathrm{new}}$.
+  Buxey-5), và thời gian phạt tăng từ $412{,}9$\,s lên $434{,}3$\,s.
+\item Trên 15 instance cả hai cùng giải được, tổng thời gian giảm từ $713{,}2$\,s xuống
+  $154{,}1$\,s khi dùng $\UB_{\mathrm{new}}$.
 \item Trên các instance chưa giải được, lời giải trả về với $\UB_{\mathrm{new}}$ có
   đỉnh thấp hơn trên 29 instance và không cao hơn trên instance nào.
 \end{itemize}
@@ -1057,7 +1056,7 @@ ladder. Pairwise, totalizer và biến thể $k$-modulo của totalizer mất m�
 thức:
 \begin{itemize}
 \item binary merger \cite{manthey2014more} vừa gọn vừa hiệu quả nhất (35 tối ưu,
-  PAR-2 $89{,}4$\,s);
+  thời gian phạt $89{,}4$\,s);
 \item BDD đứng gần sau (34 tối ưu), với số mệnh đề gấp ba;
 \item sequential counter cho công thức lớn gấp mười hai lần;
 \item adder gọn nhất nhưng lan truyền kém (31 tối ưu).
@@ -1074,7 +1073,7 @@ Mọi phương pháp trừ MS-bin với EvalMaxSAT đều chứng minh tối ưu
 $300$\,s. MS-bin (EvalMaxSAT) để lại một instance với lời giải khả thi cao hơn tối
 ưu $13\%$.
 
-Lược đồ tăng dần (SAT-inc) có điểm PAR-2 thấp nhất ($4{,}0$\,s), sát sau là lược đồ
+Lược đồ tăng dần (SAT-inc) có thời gian phạt thấp nhất ($4{,}0$\,s), sát sau là lược đồ
 lặp của \cite{py2024sat} ($4{,}1$\,s). Với một lần chạy, chênh lệch nhỏ như vậy không
 đủ để xếp hạng hai lược đồ.
 
@@ -1083,13 +1082,13 @@ order encoding (MS-bin-O, $7{,}5$\,s) nhanh hơn rõ rệt so với mã hóa tr�
 (MS-bin, $21{,}8$\,s).
 
 Bộ giải SAT ít quan trọng hơn lược đồ. Với Glucose thay cho CaDiCaL, SAT-inc vẫn
-chứng minh cả 30 tối ưu nhưng cần tổng cộng $251$\,s thay vì $119$\,s (PAR-2 $8{,}4$
+chứng minh cả 30 tối ưu nhưng cần tổng cộng $251{,}1$\,s thay vì $119{,}2$\,s (thời gian phạt $8{,}4$
 so với $4{,}0$\,s). Gần như toàn bộ chênh lệch nằm ở các instance Roszieg.
 
 \begin{table}[H]
 \caption{Các phương pháp SAT/MaxSAT trên tập nhỏ. OPT: số instance chứng minh
 được tối ưu; FEAS: số instance chỉ có lời giải khả thi; NONE: số instance không có
-lời giải nào (hết thời gian hoặc hết bộ nhớ); PAR-2: thời gian trung bình, lượt
+lời giải nào (hết thời gian hoặc hết bộ nhớ); thời gian phạt (s): thời gian trung bình, với lượt
 chưa giải tính gấp đôi giới hạn; gap FEAS: khoảng cách trung bình
 $(\text{đỉnh}-\text{cận})/\text{đỉnh}$ của các lượt FEAS (--: không có lượt FEAS).}
 \label{tab:schemes}
@@ -1112,16 +1111,16 @@ instance được ít nhất một phương pháp SAT/MaxSAT chứng minh tối 
 tính cả CPLEX CP, phương pháp duy nhất giải được Heskia.
 
 Bốn cấu hình chứng minh 16 tối ưu: SAT-inc-O, MS-bin-O với MaxHS và với EvalMaxSAT,
-và SAT-inc. Điểm PAR-2 của bốn cấu hình này chỉ chênh nhau dưới $2\%$
+và SAT-inc. Thời gian phạt của bốn cấu hình này chỉ chênh nhau dưới $2\%$
 ($412{,}9$--$420{,}1$\,s). Vì mỗi cấu hình chỉ được chạy một lần, chênh lệch này nằm
 trong biến động giữa các lần chạy, và chúng tôi không kết luận thứ hạng giữa chúng.
 Lược đồ lặp của \cite{py2024sat} chứng minh 13 tối ưu.
 
 \emph{(i) Order encoding giúp cả SAT tăng dần lẫn MaxSAT.} MS-bin chứng minh 14 tối ưu với cả hai
 bộ giải MaxSAT, còn MS-bin-O được 16. Với SAT-inc, số tối ưu không đổi (cùng 16
-instance), nhưng tổng thời gian trên các instance này giảm từ $603$\,s xuống
-$246$\,s. Chúng tôi chọn SAT-inc-O làm đại diện vì có PAR-2 thấp nhất
-($412{,}9$\,s) trong bốn cấu hình có điểm chênh nhau dưới $2\%$.
+instance), nhưng tổng thời gian trên các instance này giảm từ $603{,}4$\,s xuống
+$245{,}9$\,s. Chúng tôi chọn SAT-inc-O làm đại diện vì có thời gian phạt thấp nhất
+($412{,}9$\,s) trong bốn cấu hình có thời gian phạt chênh nhau dưới $2\%$.
 
 \emph{(ii) Biểu diễn nhị phân của đỉnh vượt trội dạng unary.} MS-unary với
 EvalMaxSAT chỉ chứng minh 12 tối ưu và không trả lời giải nào trên 17 instance. Lý
@@ -1159,16 +1158,17 @@ MIP đều chứng minh tối ưu 26. Hai bộ giải MIP thất bại trên cù
 (Mitchell-4 và ba instance Roszieg), nơi chúng chỉ trả về lời giải khả thi.
 
 Sự khác biệt về thời gian xuất hiện ở các họ lớn nhất. Trên Roszieg, SAT-inc cần
-tổng cộng $113$\,s, so với $75$\,s của CPLEX CP và $214$\,s của CP-SAT. Trên tất cả
-instance, tổng thời gian là $119$\,s với SAT-inc, $79$\,s với CPLEX CP và $216$\,s
-với CP-SAT. Gurobi và CPLEX MIP cần $172$\,s và $176$\,s cho 26 instance chúng giải
+tổng cộng $112{,}9$\,s, so với $74{,}8$\,s của CPLEX CP và $213{,}5$\,s của CP-SAT. Trên tất cả
+instance, tổng thời gian là $119{,}2$\,s với SAT-inc, $78{,}6$\,s với CPLEX CP và $215{,}9$\,s
+với CP-SAT. Gurobi và CPLEX MIP cần $172{,}4$\,s và $176{,}1$\,s cho 26 instance chúng giải
 được. Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance.
 
 \begin{table}[H]
-\caption{Tập nhỏ: số instance giải tối ưu và tổng thời gian (s) theo họ.}
+\caption{Tập nhỏ: số instance giải tối ưu và tổng thời gian (s) trên các instance đó, theo họ.}
 \label{tab:solvers}
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \input{tables_vi/tab_solvers}
 \end{table}
 
@@ -1187,9 +1187,9 @@ trên lần lượt 6 và 11 instance, vì các ràng buộc không chồng lấ
 tăng theo $n^2 m\,c$.
 
 SAT-inc-O, cấu hình đại diện cho SAT/MaxSAT, và CPLEX CP Optimizer cùng chứng minh 16
-tối ưu, còn CP-SAT được 13. SAT-inc-O và CPLEX CP có PAR-2 gần nhau ($412{,}9$\,s so
+tối ưu, còn CP-SAT được 13. SAT-inc-O và CPLEX CP có thời gian phạt gần nhau ($412{,}9$\,s so
 với $419{,}3$\,s), nhưng không giải cùng một tập instance. Trên 15 instance cả hai
-cùng giải được, SAT-inc-O cần tổng cộng $176$\,s, so với $440$\,s của CPLEX CP.
+cùng giải được, SAT-inc-O cần tổng cộng $175{,}8$\,s, so với $439{,}9$\,s của CPLEX CP.
 
 Hai nhóm phương pháp mạnh ở các instance khác nhau. Chỉ các phương pháp dựa trên
 SAT (SAT-inc, SAT-inc-O và MS-bin-O với cả hai bộ giải MaxSAT) chứng minh được tối
@@ -1206,11 +1206,12 @@ Hai họ phương pháp vì vậy bổ sung cho nhau. SAT và MaxSAT mạnh hơn
 ưu, còn CP mạnh hơn ở tìm nhanh lời giải tốt.
 
 \begin{table}[H]
-\caption{Tập vừa: số instance giải tối ưu và tổng thời gian (s) theo họ; cấu hình
-đại diện cho SAT/MaxSAT là SAT-inc-O.}
+\caption{Tập vừa: số instance giải tối ưu và tổng thời gian (s) trên các instance đó, theo họ.
+SAT-inc-O đại diện cho các phương pháp SAT/MaxSAT.}
 \label{tab:solvers-medium}
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \input{tables_vi/tab_solvers_medium}
 \end{table}
 
