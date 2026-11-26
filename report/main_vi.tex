@@ -26,6 +26,12 @@
 \floatstyle{plain}
 \restylefloat{figure}
 \usepackage{url}
+% Footer: short authors only (no "Preprint submitted to Elsevier"); no ORCID line
+\ExplSyntaxOn
+\cs_set:Npn \__first_footerline:
+  { \group_begin: \small \sffamily \__short_authors: \group_end: }
+\RenewDocumentCommand \printorcid { } { }
+\ExplSyntaxOff
 
 \floatname{algorithm}{Thuật toán}
 \renewcommand{\figurename}{Hình}
@@ -96,8 +102,8 @@ và MaxSAT có trọng số giải bằng RC2, MaxHS và EvalMaxSAT.
 
 Các phương pháp được đánh giá trên 142 instance sinh từ các bộ benchmark SALBP-1
 năm 1993 và 2013, với giới hạn 300\,s, và so sánh với Gurobi, CPLEX (MIP và CP
-Optimizer) và CP-SAT. Cận trên heuristic giảm khoảng cách tới tối ưu từ
-$50{,}2\%$ xuống $8{,}4\%$. Order encoding giảm số mệnh đề trung bình $3{,}2$ lần
+Optimizer) và CP-SAT. Trên tập nhỏ, cận trên heuristic giảm khoảng cách
+trung bình tới tối ưu từ $50{,}2\%$ xuống $8{,}4\%$. Order encoding giảm số mệnh đề trung bình $3{,}2$ lần
 và được dùng trong SAT-inc-O, cấu hình được chọn làm đại diện cho SAT/MaxSAT
 trên 50 instance cỡ vừa vì có thời gian phạt thấp nhất trong bốn cấu hình chứng minh được
 16 tối ưu (chênh lệch dưới $2\%$). SAT-inc-O chứng minh được 16 tối ưu, bằng
@@ -110,7 +116,7 @@ theo thời gian trở nên quá lớn.
 \begin{highlights}
 \item Mã hóa SAT dạng mô-đun và biến thể order encoding giảm số mệnh đề 3,2 lần.
 \item Ràng buộc đỉnh công suất mã hóa PB bằng PySAT, tối ưu bằng SAT và ba bộ giải MaxSAT.
-\item Heuristic giảm khoảng cách trung bình từ cận trên tới tối ưu từ 50,2\% xuống 8,4\%.
+\item Heuristic giảm khoảng cách trung bình từ cận trên tới tối ưu từ 50,2\% xuống 8,4\% (tập nhỏ).
 \item Ablation 11 mã hóa AMO (gồm commander và product) và 5 mã hóa PB.
 \item So sánh với Gurobi, CPLEX (MIP và CP Optimizer) và CP-SAT trên 4 tập benchmark.
 \end{highlights}
@@ -167,7 +173,7 @@ Các phương pháp dựa trên SAT này vượt ILP, nhưng còn ba hạn chế
   trạm tăng theo bình phương chu kỳ. Các instance có vài trăm đơn vị thời gian đã
   vượt một triệu mệnh đề \cite{py2024sat}.
 \item \textbf{Các cận của đỉnh còn yếu.} Cận trên của \cite{zheng2024maxsat} là
-  tổng $m$ công suất lớn nhất. Trên bộ dữ liệu của chúng tôi, cận này trung bình
+  tổng $m$ công suất lớn nhất. Trên tập nhỏ của chúng tôi, cận này trung bình
   cao hơn tối ưu $50\%$, và kích thước biểu diễn đỉnh tăng theo nó.
 \item \textbf{Chưa so sánh với CP.} Trong các công trình nêu trên, các phương pháp
   dựa trên SAT chỉ được so sánh với bộ giải ILP. Quy hoạch ràng buộc (CP) có các
@@ -533,7 +539,7 @@ Bảng~\ref{tab:size} so sánh kích thước tiệm cận của chúng. Kích t
 \toprule
 Thành phần & Mã hóa trực tiếp (\S\ref{sec:direct}) & Order encoding (\S\ref{sec:order})\\
 \midrule
-Gán trạm                 & $O(n\,m^2)$ (AMO pairwise) & $O(n\,m)$\\
+Gán trạm                 & $O(n\,m)$ đến $O(n\,m^2)$ (tùy AMO) & $O(n\,m)$\\
 Thứ tự (theo trạm)       & $O(|\Prec|\,m^2)$          & $O(|\Prec|\,m)$\\
 Bắt đầu / đang chạy      & $O(n\,c\,t_{\max})$         & $O(n\,c)$\\
 Không chồng lấn          & $O(n^2 m\,c)$               & $O(n^2(m+c))$\\
@@ -729,8 +735,10 @@ Mệnh đề~\ref{prop:inc} chứng minh thuật toán trả về lời giải t
     \State $\mathcal{S}.\textsc{add}(\neg U_{p})$ \Comment{$\Wpeak\le p-1$}
   \ElsIf{$res=\textsc{Unsat}$}
     \State \Return $(\textsc{Optimal},best)$
+  \ElsIf{$best=\bot$} \Comment{hết thời gian}
+    \State \Return $(\textsc{Timeout},\bot)$
   \Else
-    \State \Return $(best=\bot\ ?\ \textsc{Timeout}:\textsc{Feasible},\ best)$
+    \State \Return $(\textsc{Feasible},best)$
   \EndIf
 \EndLoop
 \end{algorithmic}
@@ -821,6 +829,14 @@ Python với PySAT \cite{ignatiev2018pysat}, dùng PBLib cho mã hóa PB. Bộ g
 chính là CaDiCaL \cite{biere2020cadical}; Glucose \cite{audemard2018glucose} chỉ
 được so sánh trên tập nhỏ. MaxHS và EvalMaxSAT chạy trong WSL2 trên cùng máy.
 
+SAT-iter, MS-bin và MS-unary là các bản cài đặt lại của nhóm cho phương pháp của
+\cite{py2024sat} và \cite{zheng2024maxsat}, trên cùng nền mã với cùng mã hóa, bộ giải
+và tiền xử lý như các phương pháp của chúng tôi. Chẳng hạn, SAT-iter dùng CaDiCaL
+thay cho Glucose qua Sat4j, còn MS-bin và MS-unary dùng các cận $\LB$ và
+$\UB_{\mathrm{new}}$ của chúng tôi (Mục~\ref{sec:bounds}) thay cho
+$\UB_{\mathrm{old}}$. Vì vậy kết quả của chúng không so trực tiếp
+được với số liệu đã công bố trong các bài báo đó.
+
 \begin{table}[H]
 \caption{Môi trường thực nghiệm.}
 \label{tab:env}
@@ -845,9 +861,7 @@ Giới hạn bộ nhớ & $3$\,GB; $4$\,GB với tập vừa; $5$\,GB với tậ
 \end{table}
 
 Các cận ở Mục~\ref{sec:bounds} là tất định trên các tập benchmark này và được liệt
-kê trong danh mục instance. Phiên bản hiện tại ghi các cận khi xuất kết quả. Những
-lượt chạy trước khi bổ sung tính năng này và các lượt bị dừng từ bên ngoài có thể
-thiếu thông tin đó.
+kê trong danh mục instance.
 
 Mọi lời giải trả về đều được kiểm tra bởi một bộ kiểm chứng độc lập. Các giá trị
 tối ưu do các phương pháp khác nhau báo cáo được đối chiếu chéo, và không có mâu
@@ -1106,9 +1120,10 @@ SAT/MaxSAT.}
 \end{figure}
 
 \paragraph{Tập vừa.} Tập vừa phân biệt rõ các phương pháp
-(Bảng~\ref{tab:schemes-medium}, Hình~\ref{fig:cactus-sat-medium}). Chỉ 16 trên 50
-instance được ít nhất một phương pháp SAT/MaxSAT chứng minh tối ưu. Con số là 17 nếu
-tính cả CPLEX CP, phương pháp duy nhất giải được Heskia.
+(Bảng~\ref{tab:schemes-medium}, Hình~\ref{fig:cactus-sat-medium}). Ít nhất một phương
+pháp SAT/MaxSAT chứng minh được tối ưu trên 16 trong 50 instance. Tính trên mọi phương
+pháp thì có 17 instance được giải tối ưu; instance thêm vào là Heskia, chỉ CPLEX CP
+giải được.
 
 Bốn cấu hình chứng minh 16 tối ưu: SAT-inc-O, MS-bin-O với MaxHS và với EvalMaxSAT,
 và SAT-inc. Thời gian phạt của bốn cấu hình này chỉ chênh nhau dưới $2\%$
@@ -1128,9 +1143,15 @@ do có lẽ là $\UB-\LB$ mệnh đề mềm trọng số đơn vị và các r�
 PB~\eqref{eq:upow} dài hơn làm lõi lớn hơn. Điều này khẳng định nhận xét của
 \cite{zheng2024maxsat}.
 
-\emph{(iii) Các lược đồ SAT trả về lời giải khả thi tốt hơn MaxSAT.} Khi hết giờ,
-SAT-inc, SAT-inc-O và SAT-iter cách cận dưới của chúng chỉ $3{,}6$--$4{,}2\%$, so
-với $7{,}8$--$10{,}0\%$ của các mô hình MaxSAT. Các lược đồ SAT giữ lại mọi lời giải
+\emph{(iii) SAT tăng dần trả về lời giải khả thi tốt hơn MaxSAT.} Trên 33
+instance không phương pháp nào giải được, với đỉnh tốt nhất đã biết lấy trên mọi
+phương pháp (kể cả các bộ giải ILP và CP ở Mục~\ref{sec:exp-baselines}), SAT-inc-O
+và SAT-inc đạt đỉnh này trên 11 và 7 instance, so với tối đa 2 của các mô hình
+MaxSAT (và 2 của SAT-iter). Khoảng cách tới cận dưới cũng cho
+thấy điều tương tự: khi hết giờ, SAT-inc, SAT-inc-O và SAT-iter cách cận dưới của
+chúng $3{,}6$--$4{,}2\%$, so với $7{,}8$--$10{,}0\%$ của các mô hình MaxSAT; các
+khoảng cách này đo theo cận riêng của từng phương pháp nên chỉ mang tính tham khảo.
+Các lược đồ SAT giữ lại mọi lời giải
 cải thiện. Ngược lại, các bộ giải MaxSAT (core-guided hay implicit hitting set) chủ
 yếu nâng cận dưới, và để lời giải hiện có phần lớn cho heuristic.
 
@@ -1153,7 +1174,8 @@ SAT/MaxSAT.}
 
 \subsection{So sánh với các bộ giải ILP và CP (RQ4)}\label{sec:exp-baselines}
 \paragraph{Tập nhỏ.} Bảng~\ref{tab:solvers} so sánh SAT-inc với các bộ giải đối
-chứng. SAT-inc, CPLEX CP Optimizer và CP-SAT giải tối ưu cả 30 instance. Gurobi và CPLEX
+chứng. Ở đây SAT-inc đại diện cho các phương pháp SAT/MaxSAT vì có PAR-2 thấp nhất
+trên tập này (Bảng~\ref{tab:schemes}); SAT-inc-O không được chạy trên tập nhỏ. SAT-inc, CPLEX CP Optimizer và CP-SAT giải tối ưu cả 30 instance. Gurobi và CPLEX
 MIP đều chứng minh tối ưu 26. Hai bộ giải MIP thất bại trên cùng bốn instance
 (Mitchell-4 và ba instance Roszieg), nơi chúng chỉ trả về lời giải khả thi.
 
@@ -1196,9 +1218,9 @@ SAT (SAT-inc, SAT-inc-O và MS-bin-O với cả hai bộ giải MaxSAT) chứng 
 ưu trên Lutz2 ($n=89$). Ngược lại, CPLEX CP là phương pháp duy nhất giải được
 instance Heskia ($c=138$).
 
-Trên các instance không ai giải được, các bộ giải CP tìm được lời giải tốt nhất.
-CP-SAT trả về đỉnh tốt nhất đã biết trên 33 instance và CPLEX CP trên 29, so với 28
-của SAT-inc-O và tối đa 18 của các mô hình MaxSAT. Mặt khác, CPLEX CP không trả về
+Trên 33 instance không phương pháp nào giải được, các bộ giải CP tìm được lời giải
+tốt nhất. CP-SAT trả về đỉnh tốt nhất đã biết trên 17 instance trong số đó và CPLEX
+CP trên 13, so với 11 của SAT-inc-O và tối đa 2 của các mô hình MaxSAT. Mặt khác, CPLEX CP không trả về
 lời giải nào trên 7 instance, trong khi SAT-inc-O và MS-bin-O với MaxHS trả về lời
 giải trên cả 50 instance.
 
@@ -1363,6 +1385,12 @@ trọng hơn bộ giải.
 \item Tập vừa và tập lớn là các mẫu phân tầng (50 trên 72 và 20 trên 58 instance).
 \item Mọi bộ giải chạy trên một luồng. Điều này bất lợi cho CP-SAT, vốn mặc định tìm
   kiếm bằng một portfolio song song.
+\item Giới hạn bộ nhớ ($3$--$5$\,GB) ảnh hưởng tới ILP chỉ số thời gian. Trên tập
+  chu kỳ dài, đây là nguyên nhân thất bại chính: Gurobi và CPLEX MIP vượt giới hạn
+  trên 42 và 32 trong 42 instance. Trên tập vừa, giới hạn này chặn Gurobi và CPLEX MIP
+  trên 6 và 11 instance, trên tập lớn chặn Gurobi trên 8 instance, còn phần lớn các
+  trường hợp thất bại khác là do hết thời gian. Với nhiều bộ nhớ hơn, ILP có thể đi xa hơn, dù kích thước các ràng buộc không chồng
+  lấp của nó vẫn tăng theo $n^2 m\,c$.
 \item Các lượt chạy được thực hiện song song trên một laptop có cả nhân hiệu năng
   cao và nhân tiết kiệm điện, nên thời gian chạy có thể chênh nhau một hệ số nhỏ
   giữa các lần chạy. Các lượt bị gián đoạn do máy chuyển sang chế độ ngủ đã bị loại
@@ -1409,7 +1437,7 @@ Có năm hướng phát triển:
 \section*{Tính sẵn có của dữ liệu}
 \noindent Mã nguồn, các instance đã sinh (kèm seed), kết quả thô dùng trong báo cáo và các
 script tạo bảng, hình có tại
-\url{https://github.com/khangnb0111/Power-Peak-Minimization-for-SALBP}.
+\url{https://github.com/Nhom-10-KHMT/Power-Peak-Minimization-for-SALBP.git}.
 Các hình được vẽ bằng cnsplots \cite{cnsplots}.
 
 \section*{Đóng góp của các tác giả (CRediT)}

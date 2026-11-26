@@ -1,21 +1,6 @@
-"""AMO / PB encoding ablation (task 3.2, RQ1-RQ2): CNF size, CNF build time and solve time.
-
-The method is fixed (sat-inc, CaDiCaL, direct encoding); one parameter varies at a time:
-  * AMO study: every AMO encoding in salb3pm.encoding.amo, PB fixed to binmerge
-  * PB study:  every PB encoding below, AMO fixed to seqcounter
-The baseline (seqcounter, binmerge) is shared by both studies.
-
-Each run writes data/results/<run>/<amo>__<pb>/<instance>.json (resumable like run_all.py).
-At the end it writes, in the run directory:
-  ablation.csv        one row per (config, instance)
-  ablation_agg.csv    one row per config: #OPT, mean #vars/#clauses/build time, PAR-2
-  ablation_amo.tex, ablation_pb.tex   LaTeX tables for the report
-
-Example:
-  python scripts/ablation.py --run ablation300 --size small --time-limit 300 --jobs 8
-"""
-
 from __future__ import annotations
+
+import sys
 
 import argparse
 import csv
@@ -36,7 +21,6 @@ PB_STUDY = ["binmerge", "seqcounter", "sortnetwrk", "adder", "bdd"]
 
 
 def configs(amos, pbs):
-    """AMO study then PB study, without repeating the shared baseline."""
     out = [(a, BASE_PB) for a in amos] + [(BASE_AMO, p) for p in pbs]
     return list(dict.fromkeys(out))
 
@@ -65,7 +49,7 @@ def aggregate(rows, cfgs, time_limit: float) -> list:
     by_cfg = defaultdict(list)
     for r in rows:
         by_cfg[r["amo"], r["pb"]].append(r)
-    # instances whose size is known for every config: compare sizes on the same set
+
     sized = defaultdict(set)
     for r in rows:
         if r["n_vars"] is not None:
@@ -179,8 +163,8 @@ def main() -> None:
                     if out.exists():
                         out.unlink()
                     todo.append((amo, pb, p, out))
-    print(f"{len(insts)} instances x {len(cfgs)} configs: {len(todo)} runs to do "
-          f"(time limit {args.time_limit:.0f}s, {args.jobs} parallel jobs)", flush=True)
+    print(f"{len(insts)} instance x {len(cfgs)} cấu hình: còn {len(todo)} lượt chạy "
+          f"(giới hạn thời gian {args.time_limit:.0f}s, {args.jobs} lượt song song)", flush=True)
 
     with ThreadPoolExecutor(max_workers=args.jobs) as ex:
         futures = {ex.submit(run_job, METHOD, p, o, args, {"amo": a, "pb": b}): (a, b, p)
@@ -191,7 +175,7 @@ def main() -> None:
             st = r.get("stats", {})
             err = st.get("error", "")
             print(f"[{done}/{len(todo)}] {p.stem:14s} {tag(a, b):24s} {r['status']:5s} "
-                  f"peak={r['peak']} t={r['time']:.1f}s clauses={st.get('n_clauses')}"
+                  f"đỉnh={r['peak']} t={r['time']:.1f}s số mệnh đề={st.get('n_clauses')}"
                   + (f"  !! {err[:120]}" if err else ""), flush=True)
 
     rows = collect(run_dir, cfgs, insts)
@@ -202,20 +186,22 @@ def main() -> None:
         (run_dir / f"ablation_{study}.tex").write_text(
             latex(agg, study, n_common, len(insts), args.time_limit), encoding="utf-8")
 
-    print(f"\n{'amo':12s} {'pb':11s} {'OPT':>4s} {'ERR':>4s} {'#vars':>10s} {'#clauses':>11s} "
-          f"{'build':>7s} {'PAR-2':>8s}")
+    print(f"\n{'amo':12s} {'pb':11s} {'OPT':>4s} {'LỖI':>4s} {'#biến':>10s} {'#mệnh đề':>11s} "
+          f"{'dựng (s)':>8s} {'PAR-2':>8s}")
     for a in agg:
         print(f"{a['amo']:12s} {a['pb']:11s} {a['opt']:4d} {a['err']:4d} {a['mean_vars'] or 0:10d} "
-              f"{a['mean_clauses'] or 0:11d} {a['mean_build'] or 0:7.2f} {a['par2']:8.1f}")
+              f"{a['mean_clauses'] or 0:11d} {a['mean_build'] or 0:8.2f} {a['par2']:8.1f}")
     conflicts = cross_check(rows)
     if conflicts:
-        print("\n!! OPT CONFLICTS (encoding bug):")
+        print("\n!! MÂU THUẪN GIÁ TRỊ OPT (lỗi mã hóa):")
         for inst, d in conflicts:
             print(f"   {inst}: {d}")
     else:
-        print("\ncross-check: all OPT values agree")
-    print(f"outputs: {run_dir.relative_to(ROOT).as_posix()}/ablation*.csv, ablation_*.tex")
+        print("\nđối chiếu chéo: mọi giá trị OPT đều khớp")
+    print(f"kết quả: {run_dir.relative_to(ROOT).as_posix()}/ablation*.csv, ablation_*.tex")
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

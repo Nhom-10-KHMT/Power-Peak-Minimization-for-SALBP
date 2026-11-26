@@ -1,10 +1,6 @@
-"""Brute-force check of every AMO/EO encoding: projected onto the original literals, the
-clauses must allow exactly the assignments with at most one (resp. exactly one) true lit.
-
-Run with `python -m pytest tests/test_amo.py` or `python tests/test_amo.py`.
-"""
-
 from __future__ import annotations
+
+import sys
 
 import itertools
 
@@ -44,6 +40,8 @@ def test_eo_all_encodings():
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     test_amo_all_encodings()
     test_eo_all_encodings()
-    print(f"OK: {len(AMO_ENCODINGS)} encodings, k = 1..{MAX_K}, AMO and EO")
+    print(f"OK: {len(AMO_ENCODINGS)} mã hóa, k = 1..{MAX_K}, AMO và EO")

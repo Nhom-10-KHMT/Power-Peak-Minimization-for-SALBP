@@ -1,11 +1,3 @@
-"""Benchmark infrastructure shared by scripts/run_all.py and scripts/ablation.py.
-
-Each (method, instance) run is a separate `scripts/solve_one.py` process. `run_job` waits
-for it and kills its process tree on timeout (recorded TO, or FEAS if an incumbent was
-saved) or when the tree's RSS exceeds the memory limit (MEMOUT). `summarize` writes
-summary.csv and cross-checks OPT values between methods.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -60,8 +52,6 @@ def _tree_rss(proc: psutil.Process) -> int:
 
 
 def _watch(proc: subprocess.Popen, timeout: float, mem_bytes: float):
-    """Wait for proc; kill its tree on timeout ("TO") or when its RSS exceeds mem_bytes ("MEMOUT").
-    Returns None if it exited by itself."""
     deadline = time.perf_counter() + timeout
     ps = psutil.Process(proc.pid)
     while True:
@@ -99,15 +89,15 @@ def run_job(method: str, inst_path: Path, out: Path, args, opts: dict = None) ->
         errf.seek(0)
         err = errf.read()
     if killed:
-        # the kill happens up to `grace` seconds late; a killed run counts as the full limit
+
         elapsed = args.time_limit if killed == "TO" else round(time.perf_counter() - t0, 3)
         if out.exists():
             rec = json.loads(out.read_text(encoding="utf-8"))
             if rec.pop("partial", False):
-                # incumbent reported before the kill -> FEAS
+
                 rec["status"], rec["time"] = "FEAS", elapsed
-            # otherwise the run had already written its final record and was killed while
-            # exiting (e.g. slow solver shutdown): keep its own status and time
+
+
             if rec["status"] == "FEAS" and rec.get("solution") is None:
                 rec["status"] = "TO"
             rec["stats"]["killed"] = True
@@ -156,7 +146,7 @@ def summarize(run_dir: Path) -> None:
         if len(set(opts.values())) > 1 or (opts and best_feas is not None and best_feas < min(opts.values())):
             conflicts.append((inst, opts, best_feas))
     methods = sorted({r["method"] for r in rows})
-    print("\n" + f"{'method':22s} {'OPT':>5s} {'FEAS':>5s} {'TO':>5s} {'ERR':>5s}")
+    print("\n" + f"{'phương pháp':22s} {'OPT':>5s} {'FEAS':>5s} {'TO':>5s} {'LỖI':>5s}")
     for m in methods:
         cnt = defaultdict(int)
         for r in rows:
@@ -164,9 +154,9 @@ def summarize(run_dir: Path) -> None:
                 cnt[r["status"]] += 1
         print(f"{m:22s} {cnt['OPT']:5d} {cnt['FEAS']:5d} {cnt['TO']:5d} {cnt['ERROR'] + cnt['INFEAS'] + cnt['MEMOUT']:5d}")
     if conflicts:
-        print("\n!! OPT CONFLICTS (encoding/solver bug):")
+        print("\n!! MÂU THUẪN GIÁ TRỊ OPT (lỗi mã hóa hoặc bộ giải):")
         for inst, opts, best in conflicts:
-            print(f"   {inst}: OPT values {opts}, best feasible {best}")
+            print(f"   {inst}: các giá trị OPT {opts}, lời giải khả thi tốt nhất {best}")
     else:
-        print("\ncross-check: all OPT values agree")
-    print(f"summary: {(run_dir / 'summary.csv').relative_to(ROOT).as_posix()}")
+        print("\nđối chiếu chéo: mọi giá trị OPT đều khớp")
+    print(f"tổng hợp: {(run_dir / 'summary.csv').relative_to(ROOT).as_posix()}")

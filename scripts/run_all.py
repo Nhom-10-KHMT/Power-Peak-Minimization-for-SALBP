@@ -1,17 +1,6 @@
-"""Run every (method, instance) pair in its own process, resumable, then summarize.
-
-Each run writes data/results/<run>/<method>/<instance>.json. Existing files are skipped,
-so an interrupted benchmark continues where it stopped. A run that exceeds
-time-limit + grace is killed (with its child processes) and recorded as TO.
-At the end, summary.csv is written and OPT values are cross-checked between methods.
-
-Examples:
-  python scripts/run_all.py --run smoke --instances examples --time-limit 30
-  python scripts/run_all.py --run small600 --size small --time-limit 600 --jobs 6 \
-      --methods sat-inc maxsat-bin-rc2 maxsat-unary-rc2 gurobi cplex-mip cplex-cp cpsat
-"""
-
 from __future__ import annotations
+
+import sys
 
 import argparse
 import json
@@ -54,8 +43,8 @@ def main() -> None:
                 if out.exists():
                     out.unlink()
                 todo.append((method, p, out))
-    print(f"{len(insts)} instances x {len(args.methods)} methods: {len(todo)} runs to do "
-          f"(time limit {args.time_limit:.0f}s, {args.jobs} parallel jobs)", flush=True)
+    print(f"{len(insts)} instance x {len(args.methods)} phương pháp: còn {len(todo)} lượt chạy "
+          f"(giới hạn thời gian {args.time_limit:.0f}s, {args.jobs} lượt song song)", flush=True)
 
     done = 0
     with ThreadPoolExecutor(max_workers=args.jobs) as ex:
@@ -67,10 +56,12 @@ def main() -> None:
             with _print_lock:
                 err = r.get("stats", {}).get("error", "")
                 print(f"[{done}/{len(todo)}] {p.stem:14s} {m:20s} {r['status']:5s} "
-                      f"peak={r['peak']} t={r['time']:.1f}s" + (f"  !! {err[:120]}" if err else ""),
+                      f"đỉnh={r['peak']} t={r['time']:.1f}s" + (f"  !! {err[:120]}" if err else ""),
                       flush=True)
     summarize(run_dir)
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

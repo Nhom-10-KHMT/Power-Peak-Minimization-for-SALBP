@@ -1,10 +1,3 @@
-"""Incremental SAT search over the order-encoded peak (report Algorithm 1, §4.3).
-
-One solver instance holds Φ_core ∧ (30) ∧ (31). After each SAT answer with peak p the
-unit clause ¬U[p] (W ≤ p-1) is added permanently, so learned clauses are reused.
-UNSAT after an incumbent certifies optimality; p = LB certifies it directly.
-"""
-
 from __future__ import annotations
 
 import time
@@ -24,7 +17,6 @@ def solve_sat_inc(inst: Instance, time_limit: float = 600.0, encoding: str = "di
                   pb: str = "binmerge", sat_solver: str = "cadical195",
                   method_name: str = "sat-inc", on_incumbent=None, ub_mode: str = "best",
                   **_) -> SolveResult:
-    """ub_mode="old" uses only the m-largest bound UB_old (ablation of the heuristic UB)."""
     t0 = time.perf_counter()
     lb = lower_bound(inst)
     ub = upper_bounds(inst)["m_largest"] if ub_mode == "old" else upper_bound(inst)

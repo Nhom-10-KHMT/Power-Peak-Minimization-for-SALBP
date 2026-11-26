@@ -1,17 +1,3 @@
-"""Iterative SAT with conflict cuts — the method of Py et al. (2024), report §4.2.
-
-Solve Φ_core ∧ Φ_pre (no power constraint). For each model, compute its peak p and keep
-the best p*. Every set C of tasks running simultaneously at some period with load ≥ p*
-can never appear together in an improving solution, so add the cuts
-    ⋁_{j∈C} ¬A[j,t']   for all t' ∈ T
-and solve again. UNSAT means the best solution found is optimal.
-
-Options:
-  shrink_cuts: replace C by a minimal subset (heaviest tasks first) whose load still
-               reaches p*; a stronger but equally valid cut. False = original method.
-  use_lb:      stop as soon as p* reaches the lower bound of bounds.py (not in Py et al.).
-"""
-
 from __future__ import annotations
 
 import time
@@ -28,7 +14,6 @@ from ._satutil import is_interruptible, timed_solve
 
 
 def _overload_sets(inst: Instance, sol: Solution, best: int, shrink: bool) -> Set[Tuple[int, ...]]:
-    """Distinct sets of simultaneously active tasks whose load is >= best."""
     sets: Set[Tuple[int, ...]] = set()
     prof = power_profile(inst, sol)
     for t in inst.periods:
@@ -84,7 +69,7 @@ def solve_sat_iter(inst: Instance, time_limit: float = 600.0, encoding: str = "d
                     seen.add(C)
                     for t in inst.periods:
                         cuts.append([-enc.A[j, t] for j in C])
-                if not cuts:                     # cannot happen for a correct encoding
+                if not cuts:
                     raise RuntimeError("model repeats an already cut configuration")
                 res.stats["cut_sets"] = len(seen)
                 res.stats["cut_clauses"] += len(cuts)

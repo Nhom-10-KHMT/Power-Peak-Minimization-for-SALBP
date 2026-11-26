@@ -1,10 +1,3 @@
-"""Precedence-graph utilities and station windows (preprocessing shared by all models).
-
-Station windows (classical SALBP bounds): task j and all its transitive predecessors
-must fit into stations <= station(j), so station(j) >= ceil((t_j + sum_{pred*} t)/c) - 1
-(0-indexed); symmetrically with successors for the latest station.
-"""
-
 from __future__ import annotations
 
 from typing import List, Set, Tuple
@@ -33,7 +26,6 @@ def topological_order(adj: List[List[int]]) -> List[int]:
 
 
 def transitive_closure(adj: List[List[int]]) -> List[Set[int]]:
-    """reach[v] = all nodes reachable from v (excluding v) in a DAG."""
     reach: List[Set[int]] = [set() for _ in adj]
     for v in reversed(topological_order(adj)):
         for u in adj[v]:
@@ -47,7 +39,6 @@ def _ceil_div(a: int, b: int) -> int:
 
 
 def station_windows(inst: Instance) -> List[Tuple[int, int]]:
-    """(earliest, latest) feasible station of each task, 0-indexed, inclusive."""
     succ_all = transitive_closure(inst.successors())
     pred_all = transitive_closure(inst.predecessors())
     windows = []

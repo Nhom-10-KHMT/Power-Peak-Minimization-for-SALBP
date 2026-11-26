@@ -1,16 +1,3 @@
-"""Weighted MaxSAT models of Zheng et al. (2024) (report §4.4).
-
-hard: Φ_core ∧ power constraint with a unary (30)-(31) or binary (32)-(33) peak
-soft: unary (¬U[k], 1)  -> cost = W* - LB
-      binary (¬b_j, 2^j) -> cost = W*
-
-Back-ends:
-  * "rc2": PySAT RC2 in-process (no internal time limit; the benchmark runner kills it)
-  * external WCNF solvers (e.g. MaxHS) through `external.solve_wcnf_external`.
-Neither reports intermediate solutions, so the heuristic solution (heuristic.py), if any,
-is reported first as the incumbent: a run killed at the time limit is then FEAS, not TO.
-"""
-
 from __future__ import annotations
 
 import time

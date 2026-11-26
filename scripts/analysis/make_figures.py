@@ -1,21 +1,3 @@
-"""Figures and LaTeX tables for the report from a benchmark run (task 3.5).
-
-Reads data/results/<run>/summary.csv (written by run_all.py) and data/instances/catalog.csv.
-Writes into report/figures/ and report/tables/:
-  cactus_sat.pdf         #instances solved to optimality vs time, SAT/MaxSAT methods (Fig. cactus-sat)
-  cactus_all.pdf         same, best SAT/MaxSAT method vs the ILP/CP baselines
-  scatter_baselines.pdf  log-log runtime, best SAT/MaxSAT method vs each baseline (Fig. scatter)
-  tab_bench.tex          families of the instances in the run (Table bench)
-  tab_schemes.tex        #OPT/#FEAS/#TO, PAR-2 and mean gap per SAT/MaxSAT method (RQ3)
-  tab_solvers.tex        #OPT and cumulative time per family, baselines vs best SAT/MaxSAT (Table solvers)
-
-Unsolved runs (not OPT) are plotted at the time limit; PAR-2 counts them as 2 x time limit.
-
-Example:
-  python scripts/analysis/make_figures.py --run small300_30 --time-limit 300 --best sat-inc
-  python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium --best sat-inc-order
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -94,8 +76,7 @@ def best_sat(by_m, tl: float) -> str:
     return min(cands, key=lambda m: rank_key(by_m[m].values(), tl))
 
 
-# ---------------------------------------------------------------------------- figures
-def cactus(by_m, methods, tl: float, path: Path, title: str, legend_loc: str = "upper left") -> None:
+def cactus(by_m, methods, tl: float, path: Path, legend_loc: str = "upper left") -> None:
     fig, ax = plt.subplots(figsize=(6.4, 3.4) if legend_loc == "outside" else (4.6, 3.4))
     for m in sorted(methods, key=lambda m: rank_key(by_m[m].values(), tl)):
         times = sorted(r["time"] for r in by_m[m].values() if r["status"] == "OPT")
@@ -105,7 +86,6 @@ def cactus(by_m, methods, tl: float, path: Path, title: str, legend_loc: str = "
     ax.set_xlabel("#instances solved to optimality")
     ax.set_ylabel("time (s)")
     ax.set_ylim(top=tl)
-    ax.set_title(title)
     ax.grid(True, which="major", alpha=0.3)
     if legend_loc == "outside":
         ax.legend(fontsize=7, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False)
@@ -147,7 +127,6 @@ def scatter(by_m, best: str, tl: float, path: Path) -> None:
     plt.close("all")
 
 
-# ---------------------------------------------------------------------------- tables
 def rng(vals) -> str:
     lo, hi = min(vals), max(vals)
     return f"{lo}" if lo == hi else f"{lo}--{hi}"
@@ -241,10 +220,10 @@ def main() -> None:
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     cnsplots.setup_matplotlib()
 
-    cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf", "SAT / MaxSAT methods",
+    cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf",
            legend_loc="outside" if sfx == "_medium" else "upper left")
     cactus(by_m, [best] + [b for b in BASELINES if b in by_m], tl, FIG_DIR / f"cactus_all{sfx}.pdf",
-           "Best SAT/MaxSAT vs ILP/CP", legend_loc="lower right")
+           legend_loc="lower right")
     scatter(by_m, best, tl, FIG_DIR / f"scatter_baselines{sfx}.pdf")
 
     insts = sorted({r["instance"] for r in rows})
@@ -252,10 +231,12 @@ def main() -> None:
     (TAB_DIR / f"tab_schemes{sfx}.tex").write_text(tab_schemes(by_m, tl), encoding="utf-8")
     (TAB_DIR / f"tab_solvers{sfx}.tex").write_text(tab_solvers(by_m, best, cat, tl), encoding="utf-8")
 
-    print(f"best SAT/MaxSAT method: {best}")
+    print(f"phương pháp SAT/MaxSAT tốt nhất: {best}")
     for p in sorted(FIG_DIR.glob("*.pdf")) + sorted(TAB_DIR.glob("tab_*.tex")):
         print(f"  {p.relative_to(ROOT).as_posix()}")
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())

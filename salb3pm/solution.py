@@ -1,8 +1,3 @@
-"""Solution representation and an independent verifier.
-
-Every solver output must pass `verify` before it is counted as solved.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,8 +12,8 @@ class VerificationError(Exception):
 
 @dataclass
 class Solution:
-    station: List[int]   # station[i] in 0..m-1
-    start: List[int]     # start[i] in 0..c-t_i
+    station: List[int]
+    start: List[int]
 
     def to_dict(self) -> dict:
         return {"station": list(self.station), "start": list(self.start)}
@@ -29,7 +24,6 @@ class Solution:
 
 
 def power_profile(inst: Instance, sol: Solution) -> List[int]:
-    """Total power drawn in each period 0..c-1."""
     prof = [0] * inst.c
     for i in inst.tasks:
         for tau in range(sol.start[i], sol.start[i] + inst.t[i]):
@@ -42,7 +36,6 @@ def compute_peak(inst: Instance, sol: Solution) -> int:
 
 
 def verify(inst: Instance, sol: Solution) -> int:
-    """Check feasibility and return the power peak; raise VerificationError otherwise."""
     if len(sol.station) != inst.n or len(sol.start) != inst.n:
         raise VerificationError("solution length does not match n")
     for i in inst.tasks:

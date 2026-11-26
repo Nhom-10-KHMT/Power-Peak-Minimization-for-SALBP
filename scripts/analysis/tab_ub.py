@@ -1,13 +1,3 @@
-"""LaTeX tables comparing the old and new upper bounds on the peak.
-
-Reads data/results/ub_comparison.csv (written by compare_ub.py) and keeps the instances
-of a benchmark run (any <run>/<method>/<instance>.json). Writes tab_ub.tex by family
-and tab_ub_inst.tex by instance. Gaps are computed against the known optimum.
-
-Example:
-  python scripts/analysis/tab_ub.py --run small300_30
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -32,7 +22,7 @@ def instance_line(row: dict) -> str:
     new_cell = rf"\textbf{{{new}}}" if new == optimum else str(new)
     gap_old = "--" if optimum is None else f"{gap(old, optimum):.1f}"
     gap_new = "--" if optimum is None else f"{gap(new, optimum):.1f}"
-    return (f"{row['name']} & {row['lb']} & {old} & {new_cell} & "
+    return (f"{row['name'].capitalize()} & {row['lb']} & {old} & {new_cell} & "
             f"{row['opt'] or '--'} & {gap_old} & {gap_new}\\\\")
 
 
@@ -79,7 +69,7 @@ def main() -> None:
                    "Instance & $\\LB$ & $\\UB_{\\mathrm{old}}$ & $\\UB_{\\mathrm{new}}$ & OPT & "
                    "gap$_{\\mathrm{old}}$ (\\%) & gap$_{\\mathrm{new}}$ (\\%)\\\\", "\\midrule"]
     for k in by_family:
-        # Generated instance names end with their numeric index within the family.
+
         for row in sorted(fam[k], key=lambda r: int(r["name"].rsplit("-", 1)[-1])):
             by_instance.append(instance_line(row))
     by_instance += ["\\bottomrule", "\\end{tabular}", ""]

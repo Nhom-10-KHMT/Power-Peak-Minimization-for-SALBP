@@ -1,9 +1,3 @@
-"""Constraint-programming baselines (report §5): OR-Tools CP-SAT and CPLEX CP Optimizer.
-
-Both use the station windows and W ∈ [LB, UB] like the SAT models, and receive the heuristic
-solution (whose peak may be the UB) as a starting point.
-"""
-
 from __future__ import annotations
 
 import time
@@ -18,8 +12,6 @@ from ..solution import Solution, compute_peak
 
 def solve_cpsat(inst: Instance, time_limit: float = 600.0, threads: int = 1,
                 method_name: str = "cpsat", **_) -> SolveResult:
-    """X[i,s] with AddExactlyOne, start s_i, optional intervals per station with NoOverlap,
-    s_j ≥ s_i + t_i if both on station s, station indices st_i ≤ st_j, Cumulative ≤ W."""
     from ortools.sat.python import cp_model
 
     t0 = time.perf_counter()
@@ -75,9 +67,6 @@ def solve_cpsat(inst: Instance, time_limit: float = 600.0, threads: int = 1,
 
 def solve_cplex_cp(inst: Instance, time_limit: float = 600.0, threads: int = 1,
                    method_name: str = "cplex-cp", **_) -> SolveResult:
-    """Interval a_i with optional alternatives a_{i,s}; noOverlap per station;
-    Σ_s s·presenceOf(a_{i,s}) ≤ Σ_s s·presenceOf(a_{j,s}) and endBeforeStart(a_{i,s}, a_{j,s})
-    for i≺j; Σ_i pulse(a_i, w_i) ≤ W, minimize W."""
     from docplex.cp.model import CpoModel
 
     t0 = time.perf_counter()

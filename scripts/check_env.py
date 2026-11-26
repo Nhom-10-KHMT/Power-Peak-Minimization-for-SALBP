@@ -1,11 +1,6 @@
-"""Check that every solver back-end used in the project is installed and usable.
-
-Run:  python scripts/check_env.py
-Prints package versions, a smoke test per solver and the effective size limits
-of the Gurobi / CPLEX licenses found on this machine.
-"""
-
 from __future__ import annotations
+
+import sys
 
 import importlib.metadata as md
 import itertools
@@ -18,8 +13,8 @@ PACKAGES = ["python-sat", "pypblib", "ortools", "gurobipy", "docplex", "cplex",
 def check(name, fn):
     try:
         print(f"[ OK ] {name}: {fn()}")
-    except Exception as e:  # report and continue
-        print(f"[FAIL] {name}: {str(e).splitlines()[0][:150]}")
+    except Exception as e:
+        print(f"[LỖI] {name}: {str(e).splitlines()[0][:150]}")
 
 
 def pysat_solvers():
@@ -44,7 +39,6 @@ def pysat_rc2():
 
 
 def pysat_pbenc():
-    """Brute-force check of every PBEnc encoding on random small constraints."""
     from pysat.pb import EncType, PBEnc
     from pysat.solvers import Solver
     rng = random.Random(1)
@@ -87,7 +81,7 @@ def cpsat():
 
 
 def _chain_lp_size(n):
-    return n  # n binary vars, n-1 constraints
+    return n
 
 
 def gurobi_limit():
@@ -131,7 +125,7 @@ def cplex_mip_limit():
 def cplex_cp_limit():
     from docplex.cp.model import CpoModel
     res = []
-    # Community edition caps the search space at 2^1000 (~300 vars with domain 0..9).
+
     for n in (200, 400):
         m = CpoModel()
         x = [m.integer_var(0, 9) for _ in range(n)]
@@ -146,19 +140,19 @@ def cplex_cp_limit():
 
 
 def cnsplots_import():
-    import cnsplots  # noqa: F401
-    return "import OK"
+    import cnsplots
+    return "import thành công"
 
 
 def main():
-    print("Packages:")
+    print("Các gói:")
     for p in PACKAGES:
         try:
             print(f"  {p}=={md.version(p)}")
         except md.PackageNotFoundError:
-            print(f"  {p}: MISSING")
+            print(f"  {p}: CHƯA CÀI")
     print()
-    check("PySAT SAT solvers", pysat_solvers)
+    check("Các bộ giải SAT của PySAT", pysat_solvers)
     check("PySAT RC2 (MaxSAT)", pysat_rc2)
     check("PySAT CardEnc", cardenc)
     check("PySAT PBEnc (pypblib)", pysat_pbenc)
@@ -170,4 +164,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

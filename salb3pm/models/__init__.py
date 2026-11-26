@@ -1,5 +1,3 @@
-"""Solver back-ends and the method registry used by the benchmark scripts."""
-
 from __future__ import annotations
 
 from functools import partial

@@ -1,17 +1,6 @@
-"""Extra LaTeX tables for the report, computed from existing benchmark runs (no solving).
-
-  tab_size_medium.tex   direct vs order encoding: mean #vars / #clauses per family, from the
-                        n_vars / n_clauses recorded by the runs of medium300_v2 (RQ1)
-  tab_s2013.tex         #OPT / #FEAS / #TO / #MEMOUT and best peaks on the SALBP 2013 n=20 sample
-                        (s2013-300_v2)
-  tab_large.tex         the same for the 20 large instances (large300)
-  tab_large_inst.tex    large300 per instance: bounds and the peak of every method
-
-Example:
-  python scripts/analysis/extra_tables.py
-"""
-
 from __future__ import annotations
+
+import sys
 
 import csv
 from collections import defaultdict
@@ -40,13 +29,12 @@ def fam(name: str) -> str:
 
 
 def k(x: float) -> str:
-    """Thousands, LaTeX thin space separator."""
     return f"{x / 1000:,.0f}".replace(",", "\\,") + "k"
 
 
 def tab_size_medium() -> str:
     rows = load("medium300_v2")
-    size = defaultdict(lambda: defaultdict(list))        # method -> family -> [(vars, clauses)]
+    size = defaultdict(lambda: defaultdict(list))
     for r in rows:
         if r["n_vars"] and r["n_clauses"]:
             size[r["method"]][fam(r["instance"])].append((int(r["n_vars"]), int(r["n_clauses"])))
@@ -75,8 +63,6 @@ def tab_size_medium() -> str:
 
 
 def tab_status(run: str, tl: float = 300.0) -> str:
-    """One row per method: #OPT, #FEAS, #TO, #MEMOUT, #instances where it has the best known
-    peak (over all methods of the run) and the total time of its OPT runs."""
     rows = load(run)
     by_m = defaultdict(list)
     best = {}
@@ -108,8 +94,6 @@ SHORT = {"cplex-cp": "CPLEX CP", "cpsat": "CP-SAT", "gurobi": "Gurobi", "sat-inc
 
 
 def tab_large_inst(run: str = "large300") -> str:
-    """Per instance: n, m, c, best lower bound proved by any method, heuristic UB (-- if the
-    heuristic found no solution) and the peak of each method (bold = best, * = OPT)."""
     rows = load(run)
     with open(ROOT / "data" / "instances" / "catalog.csv", newline="") as f:
         cat = {r["name"]: r for r in csv.DictReader(f)}
@@ -133,7 +117,7 @@ def tab_large_inst(run: str = "large300") -> str:
                 continue
             s = r["peak"] + ("$^*$" if r["status"] == "OPT" else "")
             cells.append(f"\\textbf{{{s}}}" if int(r["peak"]) == best else s)
-        lines.append(f"{i} & {ci['n']} & {ci['m']} & {ci['c']} & {lb} & {ci['ub_heuristic'] or '--'} & "
+        lines.append(f"{i.capitalize()} & {ci['n']} & {ci['m']} & {ci['c']} & {lb} & {ci['ub_heuristic'] or '--'} & "
                      + " & ".join(cells) + "\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]
     return "\n".join(lines)
@@ -146,8 +130,10 @@ def main() -> None:
                      ("tab_large.tex", lambda: tab_status("large300")),
                      ("tab_large_inst.tex", tab_large_inst)]:
         (TAB_DIR / name).write_text(fn(), encoding="utf-8")
-        print(f"  report/tables/{name}")
+        print(f"  đã ghi report/tables/{name}")
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

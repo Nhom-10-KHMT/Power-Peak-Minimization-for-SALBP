@@ -1,5 +1,3 @@
-"""Check the known optima of the two paper examples on each registered method."""
-
 from __future__ import annotations
 
 from pathlib import Path

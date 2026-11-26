@@ -1,16 +1,6 @@
-"""Random tiny instances checked against exhaustive enumeration.
-
-For each instance the brute force enumerates every (station, start) assignment, so it
-gives the true optimum (or proves infeasibility) independently of all encodings. Checked:
-  * lower_bound <= optimum <= upper_bound, and the heuristic solution is feasible
-  * every exact method returns OPT with the brute-force optimum (direct and order
-    encodings, SAT-iter / SAT-inc / MaxSAT, CP-SAT); this is the empirical counterpart
-    of the correctness propositions of the report (Appendix A)
-
-Run with `python -m pytest tests/test_bruteforce.py` or `python tests/test_bruteforce.py`.
-"""
-
 from __future__ import annotations
+
+import sys
 
 import itertools
 import random
@@ -42,7 +32,6 @@ def random_instance(rng: random.Random, k: int) -> Instance:
 
 
 def brute_force(inst: Instance) -> Optional[int]:
-    """Minimum peak over all feasible assignments, None if there is none."""
     best = None
     choices = [[(s, b) for s in inst.stations for b in inst.start_window(i)] for i in inst.tasks]
     for combo in itertools.product(*choices):
@@ -64,7 +53,7 @@ def instances():
         k += 1
         try:
             station_windows(inst)
-        except ValueError:              # provably infeasible: models refuse it by design
+        except ValueError:
             continue
         opt = brute_force(inst)
         if opt is not None:
@@ -96,5 +85,7 @@ def test_bruteforce_evalmaxsat():
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     test_bruteforce()
-    print(f"OK: {N_INSTANCES} random instances x {len(METHODS)} methods agree with brute force")
+    print(f"OK: {N_INSTANCES} instance ngẫu nhiên x {len(METHODS)} phương pháp khớp với vét cạn")
