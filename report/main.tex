@@ -68,6 +68,9 @@
 
 \title [mode = title]{Exact SAT and MaxSAT Approaches for the Simple Assembly
 Line Balancing Problem with Power Peak Minimization}
+\tnotemark[1]
+\tnotetext[1]{Report of Assignment 2 (Topic 9), course \emph{Modern Issues in
+Computer Science} (INT3011E\_4), first semester 2026--2027, Group 10.}
 
 \author[1]{Pham Vinh Tri}
 \cormark[1]
@@ -89,30 +92,25 @@ The Simple Assembly Line Balancing Problem with Power Peak Minimization
 them within a fixed cycle time so that the maximum instantaneous power
 consumption of the line is minimized. Existing exact approaches solve a
 time-indexed integer program, a sequence of SAT problems with conflict cuts, or a
-weighted MaxSAT model. They use weak bounds on the peak, generate CNF formulas
-with millions of clauses, and have not been compared with constraint
-programming (CP).
+weighted MaxSAT model. They rely on weak bounds on the peak and generate CNF
+formulas with millions of clauses, and, to our knowledge, they have not been
+compared with constraint programming (CP).
 
-This report develops exact SAT- and MaxSAT-based approaches for SALB3PM. The
-feasibility constraints are encoded into CNF module by module, together with an
-order-encoding variant that removes the quadratic dependence on the cycle time of
-the largest clause families. The power constraint is encoded with pseudo-Boolean
-(PB) encodings via PySAT. The peak is bounded by an energetic lower bound and a
-heuristic upper bound. Three optimization schemes are implemented: iterative SAT
-with conflict cuts, incremental SAT over an order-encoded peak, and weighted
-MaxSAT solved with RC2, MaxHS and EvalMaxSAT.
+This report develops exact SAT- and MaxSAT-based approaches for SALB3PM: a
+modular CNF encoding with an order-encoding variant that removes the quadratic
+dependence on the cycle time of the largest clause families, pseudo-Boolean (PB)
+encodings of the power constraint via PySAT, an energetic lower bound and a
+heuristic upper bound, and three optimization schemes (iterative SAT,
+incremental SAT and weighted MaxSAT solved with RC2, MaxHS and EvalMaxSAT).
 
 The methods are evaluated on 142 instances derived from the 1993 and 2013
-SALBP-1 benchmarks under a 300\,s time limit, and compared with Gurobi, CPLEX
-(MIP and CP Optimizer) and CP-SAT. On the small set, the heuristic upper bound reduces
-the mean gap to the optimum from $50.2\%$ to $8.4\%$. Order encoding reduces the mean clause
-count by a factor of $3.2$ and is used in SAT-inc-O, the configuration chosen to
-represent SAT/MaxSAT on the 50 medium instances because it has the lowest PAR-2
-among the four configurations that certify 16 optima (within $2\%$ of one
-another). SAT-inc-O certifies 16 optima, matching CPLEX CP Optimizer, compared
-with 7 for Gurobi and 2 for CPLEX MIP. The CP solvers find the best feasible
-solutions and dominate on instances with a long cycle time ($c=1000$) and on
-large instances ($n$ up to 148), where time-indexed models become too large.
+SALBP-1 benchmarks under a 300\,s time limit. The heuristic upper bound reduces
+the mean gap to the optimum from $50.2\%$ to $8.4\%$, and order encoding reduces
+the clause count by a factor of $3.2$. On the 50 medium instances, incremental
+SAT with order encoding proves 16 optima, as many as CPLEX CP Optimizer and far
+more than Gurobi (7) and CPLEX MIP (2). The CP solvers find the best feasible
+solutions and dominate on large instances and long cycle times, where
+time-indexed models become too large.
 \end{abstract}
 
 \begin{highlights}
@@ -178,7 +176,7 @@ These SAT-based approaches outperform the ILP, but three limitations remain:
   \cite{zheng2024maxsat} is the sum of the $m$ largest powers. On our small set
   it is on average $50\%$ above the optimum, and the size of the peak
   representation grows with it.
-\item \textbf{No comparison with CP.} In the studies above, the SAT-based methods
+\item \textbf{No comparison with CP.} In the studies above (to our knowledge), the SAT-based methods
   are compared only with an ILP solver. Constraint programming (CP) has
   scheduling constraints that fit SALB3PM naturally but has not been considered.
 \end{itemize}
@@ -455,6 +453,37 @@ where:
 \item $\comp{pow}(K)$ is the only component that depends on $K$.
 \end{itemize}
 
+Figure~\ref{fig:pipeline} shows how these components fit into the whole
+solution process, from the instance to the verified solution.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,
+    text width=3.6cm,minimum height=1.25cm,fill=blue!6},
+  base/.style={box,fill=gray!10,dashed},
+  arr/.style={->,>=stealth,thick}]
+  \node[box] (inst) at (0,0)    {\textbf{Instance}\\SALBP-1 data + powers\\(Sec.~\ref{sec:exp-setup})};
+  \node[box] (pre)  at (5,0)    {\textbf{Preprocessing}\\station windows, $\LB$, $\UB$,\\heuristic (Sec.~\ref{sec:bounds})};
+  \node[box] (enc)  at (10,0)   {\textbf{CNF encoding}\\direct / order, AMO,\\PB power (Sec.~\ref{sec:sat})};
+  \node[box] (opt)  at (10,-2.2){\textbf{Optimization}\\iterative SAT, incremental\\SAT, MaxSAT (Sec.~\ref{sec:opt})};
+  \node[box] (slv)  at (5,-2.2) {\textbf{Solvers}\\CaDiCaL, Glucose,\\RC2, MaxHS, EvalMaxSAT};
+  \node[box] (ver)  at (0,-2.2) {\textbf{Verifier}\\checks the schedule,\\recomputes the peak};
+  \node[base] (bl)  at (5,2.2)  {\textbf{Baselines}\\ILP (Gurobi, CPLEX),\\CP (CP Opt., CP-SAT)};
+  \draw[arr] (inst) -- (pre);
+  \draw[arr] (pre) -- (enc);
+  \draw[arr] (enc) -- (opt);
+  \draw[arr] (opt) -- (slv);
+  \draw[arr] (slv) -- (ver);
+  \draw[arr,dashed] (pre) -- node[right,font=\scriptsize]{bounds, start solution} (bl);
+  \draw[arr,dashed] (bl.west) -- (-2.4,2.2) |- (ver.west);
+\end{tikzpicture}
+\caption{Overview of the solution process. All methods share the instance, the
+preprocessing and the verifier; the ILP and CP baselines (Sections~\ref{sec:ilp}
+and~\ref{sec:cp}) replace the CNF encoding and the SAT/MaxSAT solvers.}
+\label{fig:pipeline}
+\end{figure}
+
 For a set of literals $L$, we write $\EO(L)=\ALO(L)\wedge\AMO(L)$. Here
 $\ALO(L)$ is the clause $\bigvee_{l\in L}l$, and $\AMO(L)$ is translated by one
 of the encodings in Table~\ref{tab:amo}.
@@ -529,6 +558,32 @@ constant false.
 \end{align}
 Each equivalence $a\leftrightarrow b\wedge\neg d$ is translated into the three
 clauses $\neg a\vee b$, $\neg a\vee\neg d$ and $a\vee\neg b\vee d$.
+
+Table~\ref{tab:order-ex} illustrates the idea on one task. The literals
+$G_{i,t}$ form a prefix of true values that ends at the start time, and a task
+is active at $t$ exactly when it has started at or before $t$ but not at or
+before $t-t_i$. Comparing two start times therefore takes one clause per
+period instead of one clause per pair of periods.
+
+\begin{table}[H]
+\caption{Order encoding of the start time of a task with $t_i=2$ and $s_i=2$
+in a cycle of $c=5$ periods. $G_{i,t}$ is true for $t\le s_i$; by
+\eqref{ord:act}, $A_{i,t}\leftrightarrow G_{i,t-1}\wedge\neg G_{i,t+1}$. In the
+direct encoding, the same start time is a single true literal $B_{i,2}$ among
+$B_{i,0},\dots,B_{i,3}$.}
+\label{tab:order-ex}
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Period $t$ & 0 & 1 & 2 & 3 & 4\\
+\midrule
+$G_{i,t}$ ($s_i\ge t$)        & 1 & 1 & \textbf{1} & 0 & 0\\
+$A_{i,t}$ (active at $t$)     & 0 & 0 & \textbf{1} & \textbf{1} & 0\\
+$B_{i,t}$ (direct encoding)   & 0 & 0 & \textbf{1} & 0 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 The new constraints replace the components of the direct encoding as follows:
 \begin{itemize}
@@ -867,6 +922,14 @@ use our bounds $\LB$ and $\UB_{\mathrm{new}}$ (Section~\ref{sec:bounds}) instead
 of $\UB_{\mathrm{old}}$. Their results are therefore not directly comparable with
 the figures published in those papers.
 
+To check that the reimplementations and our own models are correct, the unit
+tests of the repository run every method, including the ILP and CP baselines
+and the external MaxSAT solvers, on the worked examples of \cite{py2024sat} and
+\cite{zheng2024maxsat}, where each must prove the published optimum (peaks $10$
+and $9$). The SAT schemes, the MaxSAT models and CP-SAT are also compared with
+exhaustive enumeration on 30 random small instances, and must return the same
+optimum. All 51 tests pass.
+
 \begin{table}[H]
 \caption{Experimental environment.}
 \label{tab:env}
@@ -1049,17 +1112,8 @@ $(\text{peak}-\text{bound})/\text{peak}$.)}
 \input{tables/tab_ub}
 \end{table}
 
-Table~\ref{tab:ub-inst} gives the bounds per instance; bold values of
-$\UB_{\mathrm{new}}$ coincide with the optimum.
-
-\begin{table}[H]
-\caption{Bounds on the power peak per instance (small set); gap
-$=(\UB-\mathrm{OPT})/\mathrm{OPT}$.}
-\label{tab:ub-inst}
-\centering
-\small
-\input{tables/tab_ub_inst}
-\end{table}
+Table~\ref{tab:ub-inst} in Appendix~\ref{app:inst} gives the bounds per
+instance.
 
 \subsection{Encoding size and AMO/PB encodings (RQ1, RQ2)}\label{sec:exp-enc}
 \paragraph{Direct vs.\ order encoding.} Table~\ref{tab:size-medium} reports
@@ -1186,9 +1240,17 @@ their ranking. The iterative scheme of \cite{py2024sat} proves 13 optima.
 \emph{(i) Order encoding helps both incremental SAT and MaxSAT.} MS-bin proves
 14 optima with both MaxSAT solvers, whereas MS-bin-O proves 16. For SAT-inc, the
 number of optima is unchanged (the same 16 instances), but the total time on
-these instances drops from $603.4$\,s to $245.9$\,s. We choose SAT-inc-O as the
-representative because it has the lowest PAR-2 ($412.9$\,s) among the four
-configurations whose PAR-2 scores differ by less than $2\%$.
+these instances drops from $603.4$\,s to $245.9$\,s.
+
+Since the four leading configurations cannot be separated by the number of optima
+or by PAR-2, we choose the representative by the quality of its solutions on the
+instances left unsolved. SAT-inc-O returns a solution on all 50 instances
+(\#none $=0$, like MS-bin-O with MaxHS but unlike SAT-inc and MS-bin-O with
+EvalMaxSAT), it has the smallest mean gap of its \textsc{Feas} runs ($3.6\%$, against $4.2$--$9.6\%$),
+and it reaches the best known peak on 11 unsolved instances, against 7 for
+SAT-inc and at most 2 for the MaxSAT models (point (iii) below). We therefore use
+SAT-inc-O as the representative SAT/MaxSAT configuration in the rest of the
+experiments.
 
 \emph{(ii) The binary representation of the peak outperforms the unary one.}
 MS-unary with EvalMaxSAT proves only 12 optima and returns no solution on 17
@@ -1305,8 +1367,9 @@ SAT-inc-O (representing SAT/MaxSAT) and the ILP/CP solvers.}
 \end{figure}
 
 \subsection{Scalability: large instances and long cycle times (RQ5)}\label{sec:exp-2013}
-\paragraph{Large set.} Tables~\ref{tab:large} and~\ref{tab:large-inst} report
-the results on 20 large instances ($28\le n\le 148$). The methods run are the
+\paragraph{Large set.} Table~\ref{tab:large} reports the results on 20 large
+instances ($28\le n\le 148$); the results per instance are given in
+Table~\ref{tab:large-inst} (Appendix~\ref{app:inst}). The methods run are the
 two CP solvers, Gurobi and the three order-encoded configurations that prove 16
 optima on the medium set. CPLEX MIP and the direct encoding already failed on the
 medium set, so they are not run.
@@ -1345,20 +1408,6 @@ peak; time OPT: total time on the instances solved to optimality.}
 \input{tables/tab_large}
 \end{table}
 
-\begin{table}[H]
-\caption{Large set per instance: $\LB^{*}$ is the best lower bound proved by any
-method (different from the energetic bound $\LB$ in~\eqref{eq:lb}), the heuristic
-upper bound (--: no solution found) and the peak returned by each method (bold:
-best known, $^*$: proved optimal, --: no solution). MaxHS and EvalMS denote
-MS-bin-O with these solvers.}
-\label{tab:large-inst}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-% The generated table uses \LB for the best proved bound in its header.
-\renewcommand{\LB}{\mathit{LB}^{*}}
-\input{tables/tab_large_inst}
-\end{table}
 
 \paragraph{Long cycle time.} Table~\ref{tab:s2013} reports the results on the
 long-horizon set ($n=20$, $c=1000$), with the same code and the same bounds as
@@ -1442,8 +1491,9 @@ rarely find a solution where the heuristic fails, and the MaxSAT solvers often
 return the heuristic solution unchanged.
 
 Finally, two MaxSAT solvers of different families (implicit hitting set and
-core-guided) give very similar results. This suggests that the formulation
-matters more than the solver.
+core-guided) give very similar results on the medium set, while the encoding
+changes the number of optima (14 vs.\ 16). With only two solvers, this suggests,
+but does not establish, that the formulation matters more than the solver.
 
 \paragraph{Limitations.} The results should be read with the following
 limitations in mind:
@@ -1494,6 +1544,12 @@ The main results are as follows:
 \item The time-indexed ILP does not scale beyond small instances, with either
   Gurobi or CPLEX.
 \end{itemize}
+
+These conclusions rest on a single run per configuration with a $300$\,s limit,
+one random draw of the power values and stratified samples of the medium and
+large sets (Section~\ref{sec:discussion}). Small differences in running time
+should therefore not be over-interpreted, whereas the large differences in the
+number of optima and in formula size are robust.
 
 There are five directions for future work:
 \begin{itemize}
@@ -1716,6 +1772,37 @@ the satisfying assignments of the hard clauses are exactly the solutions
 together with any value $W\ge\Wpeak$ of the peak variables, and the soft
 clauses charge $W-\LB$ (unary) or $W$ (binary), so an optimal assignment has
 $W$ equal to the minimum peak.
+
+%% ============================================================================
+\section{Per-instance results}\label{app:inst}
+%% ============================================================================
+This appendix gives the per-instance data behind the summaries of
+Sections~\ref{sec:exp-ub} and~\ref{sec:exp-2013}.
+
+\begin{table}[H]
+\caption{Bounds on the power peak per instance (small set); gap
+$=(\UB-\mathrm{OPT})/\mathrm{OPT}$; bold values of $\UB_{\mathrm{new}}$
+coincide with the optimum.}
+\label{tab:ub-inst}
+\centering
+\small
+\input{tables/tab_ub_inst}
+\end{table}
+
+\begin{table}[H]
+\caption{Large set per instance: $\LB^{*}$ is the best lower bound proved by any
+method (different from the energetic bound $\LB$ in~\eqref{eq:lb}), the heuristic
+upper bound (--: no solution found) and the peak returned by each method (bold:
+best known, $^*$: proved optimal, --: no solution). MaxHS and EvalMS denote
+MS-bin-O with these solvers.}
+\label{tab:large-inst}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+% The generated table uses \LB for the best proved bound in its header.
+\renewcommand{\LB}{\mathit{LB}^{*}}
+\input{tables/tab_large_inst}
+\end{table}
 
 %% ============================================================================
 \section{Work allocation}\label{app:work}
