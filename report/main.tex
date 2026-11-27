@@ -105,7 +105,8 @@ SALBP-1 benchmarks under a 300\,s time limit. The heuristic upper bound reduces
 the mean gap to the optimum from $50.2\%$ to $8.4\%$, and order encoding reduces
 the clause count by a factor of $3.2$. On the 50 medium instances, incremental
 SAT with order encoding proves 16 optima, as many as CPLEX CP Optimizer and far
-more than Gurobi (7) and CPLEX MIP (2). The CP solvers find the best feasible
+more than Gurobi (7) and CPLEX MIP (2); two further random draws of the power
+values give the same picture. The CP solvers find the best feasible
 solutions and dominate on large instances and long cycle times, where
 time-indexed models become too large.
 \end{abstract}
@@ -965,7 +966,8 @@ instances are derived from SALBP-1 data sets as follows:
 \item $m$ is set to the optimal SALBP-1 value $m^*$, or to the best known upper
   bound when $m^*$ is not proven;
 \item the power values are drawn from $U(5,50)$ with a deterministic
-  per-instance seed (seed 2026).
+  per-instance seed (seed 2026; seeds 2027 and 2028 are used for the robustness
+  check of Section~\ref{sec:exp-seeds}).
 \end{itemize}
 Instances of a family are numbered by increasing cycle time, as in
 \cite{zheng2024maxsat}. We use four sets:
@@ -1130,6 +1132,16 @@ on the three instances we measured (only to illustrate the scale, not
 representative of the whole set). In contrast, the complete order-encoded binary
 model has only $0.85$--$1.4$ million clauses on all 42 instances.
 
+\emph{Build time.} Generating the formula is cheap compared with solving it. On
+the medium set, building an order-encoded formula takes $0.6$--$0.7$\,s on
+average (at most $2.1$\,s), that is, $0.3\%$ of the total running time of
+SAT-inc-O and MS-bin-O. With the direct encoding, it takes $2.0$\,s on average
+for SAT-inc and $6.2$--$7.8$\,s for the MaxSAT models (at most $35$\,s), or
+$1$--$3\%$ of the running time. In comparison, building the time-indexed ILP
+takes $27$--$32$\,s on average and up to $259$\,s for Gurobi ($9$--$11\%$ of the
+running time), while the CP models are built in less than $0.4$\,s. The
+reduction in clauses therefore helps mainly the solver, not the encoder.
+
 \begin{table}[H]
 \caption{Mean number of variables and clauses (thousands) of the direct and
 order encodings on the medium set, including the power constraint, as built by
@@ -1181,9 +1193,12 @@ Every method except MS-bin with EvalMaxSAT proves optimality on all 30
 instances within $300$\,s. MS-bin (EvalMaxSAT) leaves one instance with a
 feasible solution $13\%$ above the optimum.
 
-The incremental scheme (SAT-inc) has the lowest PAR-2 ($4.0$\,s), closely
-followed by the iterative scheme of \cite{py2024sat} ($4.1$\,s). With a single
-run, such a small difference is not enough to rank the two schemes.
+The order-encoded incremental scheme (SAT-inc-O) has the lowest PAR-2
+($2.2$\,s). It was run after the other methods, with the same bounds (the
+recorded $\LB$ and $\UB$ match the instance catalog) and the same settings. Next
+come SAT-inc ($4.0$\,s) and the iterative scheme of \cite{py2024sat}
+($4.1$\,s). With a single run, the small difference between the last two is not
+enough to rank them.
 
 The MaxSAT models with RC2 come next ($6.3$--$6.6$\,s). With EvalMaxSAT, the
 order encoding (MS-bin-O, $7.5$\,s) is clearly faster than the direct encoding
@@ -1223,8 +1238,9 @@ which only CPLEX CP solves.
 Four configurations prove 16 optima: SAT-inc-O, MS-bin-O with MaxHS and with
 EvalMaxSAT, and SAT-inc. Their PAR-2 scores differ by less than $2\%$
 ($412.9$--$420.1$\,s). Since each configuration was run only once, this
-difference lies within run-to-run variability, and we draw no conclusion about
-their ranking. The iterative scheme of \cite{py2024sat} proves 13 optima.
+difference lies within run-to-run variability (on the two other power draws of
+Section~\ref{sec:exp-seeds}, the PAR-2 of SAT-inc-O alone varies by about $2\%$), and
+we draw no conclusion about their ranking. The iterative scheme of \cite{py2024sat} proves 13 optima.
 
 \emph{(i) Order encoding helps both incremental SAT and MaxSAT.} MS-bin proves
 14 optima with both MaxSAT solvers, whereas MS-bin-O proves 16. For SAT-inc, the
@@ -1277,18 +1293,19 @@ SAT/MaxSAT methods.}
 \end{figure}
 
 \subsection{Comparison with ILP and CP solvers (RQ4)}\label{sec:exp-baselines}
-\paragraph{Small set.} Table~\ref{tab:solvers} compares SAT-inc with the
-baselines. SAT-inc represents the SAT/MaxSAT methods here because it has the
-lowest PAR-2 on this set (Table~\ref{tab:schemes}); SAT-inc-O was not run on the
-small set. SAT-inc, CPLEX CP Optimizer and CP-SAT solve all 30 instances to
+\paragraph{Small set.} Table~\ref{tab:solvers} compares SAT-inc-O, the
+representative SAT/MaxSAT configuration chosen in Section~\ref{sec:exp-opt}, with
+the baselines. SAT-inc-O, CPLEX CP Optimizer and CP-SAT solve all 30 instances to
 optimality. Gurobi and CPLEX MIP both prove optimality on 26. The two MIP solvers
 fail on the same four instances (Mitchell-4 and three Roszieg instances), where
 they only return a feasible solution.
 
-The differences in time appear on the largest families. On Roszieg, SAT-inc
-needs $112.9$\,s in total, against $74.8$\,s for CPLEX CP and $213.5$\,s for
-CP-SAT. Over all instances, the total time is $119.2$\,s for SAT-inc, $78.6$\,s
-for CPLEX CP and $215.9$\,s for CP-SAT. Gurobi and CPLEX MIP need $172.4$\,s and
+The differences in time appear on the largest families. On Roszieg, SAT-inc-O
+needs $61.3$\,s in total, against $74.8$\,s for CPLEX CP and $213.5$\,s for
+CP-SAT. Over all instances, the total time is $64.8$\,s for SAT-inc-O, $78.6$\,s
+for CPLEX CP and $215.9$\,s for CP-SAT (and $119.2$\,s for SAT-inc). Since
+SAT-inc-O was run separately and only once, the gap to CPLEX CP is within the
+range of run-to-run variation and does not establish a ranking. Gurobi and CPLEX MIP need $172.4$\,s and
 $176.1$\,s for the 26 instances they solve. Figure~\ref{fig:scatter} compares the
 running times instance by instance.
 
@@ -1305,7 +1322,7 @@ time (s) on those instances, per family.}
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/scatter_baselines.pdf}
-\caption{Small set: running time of SAT-inc against each baseline (log scale,
+\caption{Small set: running time of SAT-inc-O against each baseline (log scale,
 unsolved runs placed at the time limit).}
 \label{fig:scatter}
 \end{figure}
@@ -1354,6 +1371,49 @@ methods.}
 SAT-inc-O (representing SAT/MaxSAT) and the ILP/CP solvers.}
 \label{fig:cactus-all-medium}
 \end{figure}
+
+\subsection{Robustness to the power values}\label{sec:exp-seeds}
+The power values are drawn at random, so the results above could depend on one
+particular draw. To check this, we generated the same 50 medium instances with
+two other seeds (2027 and 2028). Only the powers $w_i$ change; the precedence
+graph, the processing times, $m$ and $c$ stay the same. We ran the three
+strongest methods of the previous sections on them with the same settings:
+SAT-inc-O, MS-bin-O with MaxHS and CPLEX CP Optimizer.
+
+Table~\ref{tab:seeds} shows that the picture is stable:
+\begin{itemize}
+\item the number of optima varies by at most one between draws (15--16 for the
+  two SAT-based methods, 16 for CPLEX CP), and the three methods remain tied;
+\item the PAR-2 scores stay within $413$--$424$\,s for all three methods;
+\item CPLEX CP returns no solution on 7 instances in every draw, whereas the two
+  SAT-based methods return a solution on all 50;
+\item among the three methods, CPLEX CP still finds the best known peak most
+  often (36--39 instances), followed by SAT-inc-O (28--33) and MS-bin-O (16).
+\end{itemize}
+For each draw, the optimal values proved by different methods agree.
+
+\begin{table}[H]
+\caption{Medium set (50 instances) with three draws of the power values (seed
+2026 is the draw used in the rest of the report). \#OPT, \#none and PAR-2 as in
+Table~\ref{tab:schemes}; best: number of instances on which the method returns
+the best peak among the three methods.}
+\label{tab:seeds}
+\centering
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{SAT-inc-O} & \multicolumn{3}{c}{MS-bin-O (MaxHS)} & \multicolumn{3}{c}{CPLEX CP}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
+\midrule
+2026 & 16 & 412.9 & 33 & 16 & 420.1 & 16 & 16 & 419.3 & 36\\
+2027 & 15 & 422.2 & 28 & 15 & 424.1 & 16 & 16 & 418.8 & 39\\
+2028 & 16 & 414.7 & 30 & 16 & 419.4 & 16 & 16 & 416.9 & 39\\
+\midrule
+\#none & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Scalability: large instances and long cycle times (RQ5)}\label{sec:exp-2013}
 \paragraph{Large set.} Table~\ref{tab:large} reports the results on 20 large
@@ -1439,6 +1499,33 @@ $c=1000$, $300$\,s, $3$\,GB). Columns as in Table~\ref{tab:large}.}
 \end{table}
 
 \subsection{Discussion}\label{sec:discussion}
+Table~\ref{tab:overview} gathers the number of optima of the main methods on
+the four sets.
+
+\begin{table}[H]
+\caption{Number of instances solved to optimality on the four sets ($300$\,s,
+seed 2026). --: not run on that set. $^a$SAT-iter on the small and medium sets,
+SAT-iter-O on the long-horizon set.}
+\label{tab:overview}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & Small (30) & Medium (50) & Large (20) & Long $c$ (42)\\
+\midrule
+SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
+SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
+SAT-iter$^a$ & \textbf{30} & 13 & -- & 23\\
+MS-bin-O (MaxHS) & -- & \textbf{16} & 0 & 17\\
+MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
+Gurobi & 26 & 7 & 0 & 0\\
+CPLEX MIP & 26 & 2 & -- & 0\\
+CPLEX CP & \textbf{30} & \textbf{16} & \textbf{2} & \textbf{35}\\
+CP-SAT & \textbf{30} & 13 & \textbf{2} & 30\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Encoding.} The size of the CNF formula is the main obstacle for
 SAT-based approaches to SALB3PM. The order encoding removes the dependence on
 $c^2$ and on the number of stations of the largest clause families. This pays
@@ -1505,7 +1592,9 @@ limitations in mind:
   Runs interrupted by a system suspend were discarded and repeated.
 \item The power values are random, so absolute peak values cannot be compared
   directly with published results. Only the relative performance of the methods
-  can be compared.
+  can be compared. Two further draws on the medium set leave this relative
+  performance unchanged (Section~\ref{sec:exp-seeds}), but the other sets were
+  run with one draw only.
 \end{itemize}
 
 %% ============================================================================
@@ -1534,9 +1623,11 @@ The main results are as follows:
   Gurobi or CPLEX.
 \end{itemize}
 
-These conclusions rest on a single run per configuration with a $300$\,s limit,
-one random draw of the power values and stratified samples of the medium and
-large sets (Section~\ref{sec:discussion}). Small differences in running time
+These conclusions rest on a single run per configuration with a $300$\,s limit
+and stratified samples of the medium and large sets
+(Section~\ref{sec:discussion}). On the medium set, two further draws of the
+power values give the same number of optima to within one instance
+(Section~\ref{sec:exp-seeds}). Small differences in running time
 should therefore not be over-interpreted, whereas the large differences in the
 number of optima and in formula size are robust.
 

@@ -106,7 +106,7 @@ năm 1993 và 2013, với giới hạn 300\,s. Cận trên heuristic giảm kho�
 bình tới tối ưu từ $50{,}2\%$ xuống $8{,}4\%$, và order encoding giảm số mệnh đề
 $3{,}2$ lần. Trên 50 instance cỡ vừa, SAT tăng dần với order encoding chứng minh
 được 16 tối ưu, bằng CPLEX CP Optimizer và nhiều hơn hẳn Gurobi (7) và CPLEX MIP
-(2). Các bộ giải CP tìm được lời giải khả thi tốt nhất và vượt trội trên các
+(2); hai lần sinh ngẫu nhiên công suất khác cho cùng một bức tranh. Các bộ giải CP tìm được lời giải khả thi tốt nhất và vượt trội trên các
 instance lớn và chu kỳ dài, nơi các mô hình chỉ số theo thời gian trở nên quá lớn.
 \end{abstract}
 
@@ -937,7 +937,8 @@ instance được sinh từ các bộ SALBP-1 như sau:
 \item $m$ được đặt bằng giá trị tối ưu $m^*$ của SALBP-1, hoặc cận trên tốt nhất khi
   $m^*$ chưa được chứng minh;
 \item công suất được lấy ngẫu nhiên từ $U(5,50)$, với seed xác định cho từng
-  instance (seed 2026).
+  instance (seed 2026; seed 2027 và 2028 được dùng để kiểm tra độ ổn định ở
+  Mục~\ref{sec:exp-seeds}).
 \end{itemize}
 Các instance của một họ được đánh số theo chu kỳ tăng dần, như
 \cite{zheng2024maxsat}. Chúng tôi dùng bốn tập:
@@ -1087,6 +1088,15 @@ instance chúng tôi đo (chỉ để minh họa độ lớn, không đại di�
 đó, toàn bộ mô hình nhị phân dùng order encoding chỉ có $0{,}85$--$1{,}4$ triệu
 mệnh đề trên cả 42 instance.
 
+\emph{Thời gian sinh công thức.} Sinh công thức rẻ hơn nhiều so với giải nó. Trên
+tập vừa, sinh một công thức order encoding mất trung bình $0{,}6$--$0{,}7$\,s (tối đa
+$2{,}1$\,s), tức $0{,}3\%$ tổng thời gian chạy của SAT-inc-O và MS-bin-O. Với mã hóa
+trực tiếp, con số này là $2{,}0$\,s trung bình với SAT-inc và $6{,}2$--$7{,}8$\,s với
+các mô hình MaxSAT (tối đa $35$\,s), tức $1$--$3\%$ thời gian chạy. Để so sánh, dựng
+ILP chỉ số theo thời gian mất trung bình $27$--$32$\,s và tới $259$\,s với Gurobi
+($9$--$11\%$ thời gian chạy), còn các mô hình CP được dựng trong chưa tới $0{,}4$\,s.
+Như vậy việc giảm số mệnh đề chủ yếu giúp bộ giải, không phải bộ sinh mã.
+
 \begin{table}[H]
 \caption{Số biến và số mệnh đề trung bình (nghìn) của mã hóa trực tiếp và order
 encoding trên tập vừa, gồm cả ràng buộc công suất, do SAT-inc (đỉnh unary) và
@@ -1133,9 +1143,11 @@ Mọi phương pháp trừ MS-bin với EvalMaxSAT đều chứng minh tối ưu
 $300$\,s. MS-bin (EvalMaxSAT) để lại một instance với lời giải khả thi cao hơn tối
 ưu $13\%$.
 
-Lược đồ tăng dần (SAT-inc) có thời gian phạt thấp nhất ($4{,}0$\,s), sát sau là lược đồ
-lặp của \cite{py2024sat} ($4{,}1$\,s). Với một lần chạy, chênh lệch nhỏ như vậy không
-đủ để xếp hạng hai lược đồ.
+Lược đồ tăng dần dùng order encoding (SAT-inc-O) có thời gian phạt thấp nhất
+($2{,}2$\,s). Cấu hình này được chạy sau các phương pháp khác, với cùng các cận ($\LB$
+và $\UB$ ghi lại khớp với danh mục instance) và cùng thiết lập. Tiếp theo là SAT-inc
+($4{,}0$\,s) và lược đồ lặp của \cite{py2024sat} ($4{,}1$\,s). Với một lần chạy,
+chênh lệch nhỏ giữa hai lược đồ sau không đủ để xếp hạng chúng.
 
 Các mô hình MaxSAT với RC2 đứng tiếp theo ($6{,}3$--$6{,}6$\,s). Với EvalMaxSAT,
 order encoding (MS-bin-O, $7{,}5$\,s) nhanh hơn rõ rệt so với mã hóa trực tiếp
@@ -1174,7 +1186,9 @@ giải được.
 Bốn cấu hình chứng minh 16 tối ưu: SAT-inc-O, MS-bin-O với MaxHS và với EvalMaxSAT,
 và SAT-inc. Thời gian phạt của bốn cấu hình này chỉ chênh nhau dưới $2\%$
 ($412{,}9$--$420{,}1$\,s). Vì mỗi cấu hình chỉ được chạy một lần, chênh lệch này nằm
-trong biến động giữa các lần chạy, và chúng tôi không kết luận thứ hạng giữa chúng.
+trong biến động giữa các lần chạy (trên hai lần sinh công suất khác ở
+Mục~\ref{sec:exp-seeds}, riêng thời gian phạt của SAT-inc-O đã dao động khoảng
+$2\%$), và chúng tôi không kết luận thứ hạng giữa chúng.
 Lược đồ lặp của \cite{py2024sat} chứng minh 13 tối ưu.
 
 \emph{(i) Order encoding giúp cả SAT tăng dần lẫn MaxSAT.} MS-bin chứng minh 14 tối ưu với cả hai
@@ -1228,16 +1242,17 @@ SAT/MaxSAT.}
 \end{figure}
 
 \subsection{So sánh với các bộ giải ILP và CP (RQ4)}\label{sec:exp-baselines}
-\paragraph{Tập nhỏ.} Bảng~\ref{tab:solvers} so sánh SAT-inc với các bộ giải đối
-chứng. Ở đây SAT-inc đại diện cho các phương pháp SAT/MaxSAT vì có thời gian phạt thấp nhất
-trên tập này (Bảng~\ref{tab:schemes}); SAT-inc-O không được chạy trên tập nhỏ. SAT-inc, CPLEX CP Optimizer và CP-SAT giải tối ưu cả 30 instance. Gurobi và CPLEX
+\paragraph{Tập nhỏ.} Bảng~\ref{tab:solvers} so sánh SAT-inc-O, cấu hình
+SAT/MaxSAT đại diện được chọn ở Mục~\ref{sec:exp-opt}, với các bộ giải đối chứng.
+SAT-inc-O, CPLEX CP Optimizer và CP-SAT giải tối ưu cả 30 instance. Gurobi và CPLEX
 MIP đều chứng minh tối ưu 26. Hai bộ giải MIP thất bại trên cùng bốn instance
 (Mitchell-4 và ba instance Roszieg), nơi chúng chỉ trả về lời giải khả thi.
 
-Sự khác biệt về thời gian xuất hiện ở các họ lớn nhất. Trên Roszieg, SAT-inc cần
-tổng cộng $112{,}9$\,s, so với $74{,}8$\,s của CPLEX CP và $213{,}5$\,s của CP-SAT. Trên tất cả
-instance, tổng thời gian là $119{,}2$\,s với SAT-inc, $78{,}6$\,s với CPLEX CP và $215{,}9$\,s
-với CP-SAT. Gurobi và CPLEX MIP cần $172{,}4$\,s và $176{,}1$\,s cho 26 instance chúng giải
+Sự khác biệt về thời gian xuất hiện ở các họ lớn nhất. Trên Roszieg, SAT-inc-O cần
+tổng cộng $61{,}3$\,s, so với $74{,}8$\,s của CPLEX CP và $213{,}5$\,s của CP-SAT. Trên tất cả
+instance, tổng thời gian là $64{,}8$\,s với SAT-inc-O, $78{,}6$\,s với CPLEX CP và $215{,}9$\,s
+với CP-SAT (và $119{,}2$\,s với SAT-inc). Vì SAT-inc-O được chạy riêng và chỉ một lần,
+chênh lệch so với CPLEX CP nằm trong biến động giữa các lần chạy và không đủ để xếp hạng. Gurobi và CPLEX MIP cần $172{,}4$\,s và $176{,}1$\,s cho 26 instance chúng giải
 được. Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance.
 
 \begin{table}[H]
@@ -1252,7 +1267,7 @@ với CP-SAT. Gurobi và CPLEX MIP cần $172{,}4$\,s và $176{,}1$\,s cho 26 in
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/scatter_baselines.pdf}
-\caption{Tập nhỏ: thời gian chạy của SAT-inc so với từng bộ giải đối chứng (thang
+\caption{Tập nhỏ: thời gian chạy của SAT-inc-O so với từng bộ giải đối chứng (thang
 log, các lượt chưa giải đặt ở giới hạn thời gian).}
 \label{fig:scatter}
 \end{figure}
@@ -1299,6 +1314,48 @@ SAT-inc-O đại diện cho các phương pháp SAT/MaxSAT.}
 (đại diện cho SAT/MaxSAT) và các bộ giải ILP/CP.}
 \label{fig:cactus-all-medium}
 \end{figure}
+
+\subsection{Độ ổn định theo giá trị công suất}\label{sec:exp-seeds}
+Công suất được sinh ngẫu nhiên, nên các kết quả trên có thể phụ thuộc vào một lần
+sinh cụ thể. Để kiểm tra, chúng tôi sinh lại cùng 50 instance cỡ vừa với hai seed
+khác (2027 và 2028). Chỉ công suất $w_i$ thay đổi; đồ thị thứ tự, thời gian xử lý,
+$m$ và $c$ giữ nguyên. Chúng tôi chạy ba phương pháp mạnh nhất ở các mục trước với
+cùng thiết lập: SAT-inc-O, MS-bin-O với MaxHS và CPLEX CP Optimizer.
+
+Bảng~\ref{tab:seeds} cho thấy bức tranh ổn định:
+\begin{itemize}
+\item số tối ưu chênh nhau nhiều nhất một giữa các lần sinh (15--16 với hai phương
+  pháp dựa trên SAT, 16 với CPLEX CP), và ba phương pháp vẫn ngang nhau;
+\item thời gian phạt của cả ba phương pháp nằm trong khoảng $413$--$424$\,s;
+\item CPLEX CP không trả về lời giải trên 7 instance ở mọi lần sinh, còn hai phương
+  pháp dựa trên SAT trả về lời giải trên cả 50;
+\item trong ba phương pháp, CPLEX CP vẫn tìm được đỉnh tốt nhất nhiều lần nhất
+  (36--39 instance), tiếp theo là SAT-inc-O (28--33) và MS-bin-O (16).
+\end{itemize}
+Với mỗi lần sinh, các giá trị tối ưu do các phương pháp khác nhau chứng minh đều khớp.
+
+\begin{table}[H]
+\caption{Tập vừa (50 instance) với ba lần sinh công suất (seed 2026 là lần sinh dùng
+trong phần còn lại của báo cáo). \#OPT, \#none và PAR-2 như ở
+Bảng~\ref{tab:schemes}; best: số instance mà phương pháp trả về đỉnh tốt nhất trong
+ba phương pháp.}
+\label{tab:seeds}
+\centering
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{SAT-inc-O} & \multicolumn{3}{c}{MS-bin-O (MaxHS)} & \multicolumn{3}{c}{CPLEX CP}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
+\midrule
+2026 & 16 & 412.9 & 33 & 16 & 420.1 & 16 & 16 & 419.3 & 36\\
+2027 & 15 & 422.2 & 28 & 15 & 424.1 & 16 & 16 & 418.8 & 39\\
+2028 & 16 & 414.7 & 30 & 16 & 419.4 & 16 & 16 & 416.9 & 39\\
+\midrule
+\#none & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Khả năng mở rộng: instance lớn và chu kỳ dài (RQ5)}\label{sec:exp-2013}
 \paragraph{Tập lớn.} Bảng~\ref{tab:large} cho kết quả trên 20 instance lớn
@@ -1382,6 +1439,31 @@ $3$\,GB). Các cột như Bảng~\ref{tab:large}.}
 \end{table}
 
 \subsection{Thảo luận}\label{sec:discussion}
+Bảng~\ref{tab:overview} tổng hợp số tối ưu của các phương pháp chính trên bốn tập.
+
+\begin{table}[H]
+\caption{Số instance được giải tối ưu trên bốn tập ($300$\,s, seed 2026). --: không
+chạy trên tập đó. $^a$SAT-iter trên tập nhỏ và tập vừa, SAT-iter-O trên tập chu kỳ dài.}
+\label{tab:overview}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Phương pháp & Nhỏ (30) & Vừa (50) & Lớn (20) & Chu kỳ dài (42)\\
+\midrule
+SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
+SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
+SAT-iter$^a$ & \textbf{30} & 13 & -- & 23\\
+MS-bin-O (MaxHS) & -- & \textbf{16} & 0 & 17\\
+MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
+Gurobi & 26 & 7 & 0 & 0\\
+CPLEX MIP & 26 & 2 & -- & 0\\
+CPLEX CP & \textbf{30} & \textbf{16} & \textbf{2} & \textbf{35}\\
+CP-SAT & \textbf{30} & 13 & \textbf{2} & 30\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Mã hóa.} Kích thước công thức CNF là trở ngại chính của các phương pháp
 dựa trên SAT cho SALB3PM. Order encoding loại bỏ sự phụ thuộc vào $c^2$ và vào số
 trạm của các họ mệnh đề lớn nhất. Điều này có lợi cho cả SAT tăng dần lẫn MaxSAT, và
@@ -1443,7 +1525,8 @@ khẳng định, rằng cách mô hình hóa quan trọng hơn bộ giải.
   và chạy lại.
 \item Công suất được sinh ngẫu nhiên, nên giá trị đỉnh tuyệt đối không so trực tiếp
   được với các kết quả đã công bố. Chỉ so được hiệu năng tương đối giữa các phương
-  pháp.
+  pháp. Hai lần sinh công suất khác trên tập vừa không làm thay đổi hiệu năng tương
+  đối này (Mục~\ref{sec:exp-seeds}), nhưng các tập khác chỉ được chạy với một lần sinh.
 \end{itemize}
 
 %% ============================================================================
@@ -1469,9 +1552,10 @@ Các kết quả chính như sau:
   Gurobi hay CPLEX.
 \end{itemize}
 
-Các kết luận này dựa trên một lần chạy cho mỗi cấu hình với giới hạn $300$\,s, một
-lần sinh ngẫu nhiên giá trị công suất và các mẫu phân tầng của tập vừa và tập lớn
-(Mục~\ref{sec:discussion}). Vì vậy không nên diễn giải quá mức các chênh lệch nhỏ về
+Các kết luận này dựa trên một lần chạy cho mỗi cấu hình với giới hạn $300$\,s và
+các mẫu phân tầng của tập vừa và tập lớn (Mục~\ref{sec:discussion}). Trên tập vừa,
+hai lần sinh công suất khác cho số tối ưu chênh nhau không quá một instance
+(Mục~\ref{sec:exp-seeds}). Vì vậy không nên diễn giải quá mức các chênh lệch nhỏ về
 thời gian, còn các chênh lệch lớn về số tối ưu và kích thước công thức là đáng tin
 cậy.
 
