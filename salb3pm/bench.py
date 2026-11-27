@@ -26,9 +26,10 @@ RES_ROOT = ROOT / "data" / "results"
 
 
 def select_instances(args) -> list:
+    inst_dir = Path(getattr(args, "inst_dir", None) or INST_DIR)
     if args.instances == "examples":
-        return sorted((INST_DIR / "examples").glob("*.json"))
-    with open(INST_DIR / "catalog.csv", newline="") as f:
+        return sorted((inst_dir / "examples").glob("*.json"))
+    with open(inst_dir / "catalog.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     if args.names:
         rows = [r for r in rows if r["name"] in set(args.names)]
@@ -39,7 +40,7 @@ def select_instances(args) -> list:
     if args.max_nc:
         rows = [r for r in rows if int(r["nc"]) <= args.max_nc]
     rows.sort(key=lambda r: int(r["nc"]))
-    return [INST_DIR / f"{r['name']}.json" for r in rows]
+    return [inst_dir / f"{r['name']}.json" for r in rows]
 
 
 def _kill_tree(proc: subprocess.Popen) -> None:

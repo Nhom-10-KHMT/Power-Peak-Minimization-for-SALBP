@@ -110,12 +110,21 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--n20-per-class", type=int, default=2)
+    ap.add_argument("--out", type=Path, default=OUT,
+                    help="output directory (default data/instances); use another one for extra seeds")
+    ap.add_argument("--names-file", type=Path,
+                    help="only write the instances listed in this file (one name per line)")
     args = ap.parse_args()
+    out_dir = args.out.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     instances = salbp1993(args.seed) + salbp2013_n20(args.seed, args.n20_per_class)
+    if args.names_file:
+        keep = set(args.names_file.read_text(encoding="utf-8").split())
+        instances = [inst for inst in instances if inst.name in keep]
     catalog = []
     for inst in instances:
-        inst.save(OUT / f"{inst.name}.json")
+        inst.save(out_dir / f"{inst.name}.json")
         lb, ub = lower_bounds(inst), upper_bounds(inst)
         catalog.append({"name": inst.name, "dataset": inst.meta["dataset"],
                         "family": inst.meta["family"], "n": inst.n, "m": inst.m, "c": inst.c,
@@ -128,10 +137,11 @@ def main() -> None:
                         "ub_heuristic": ub["heuristic"] if ub["heuristic"] is not None else "",
                         "ub": ub["best"]})
 
-    for ex in paper_examples():
-        ex.save(OUT / "examples" / f"{ex.name}.json")
+    if out_dir == OUT.resolve():
+        for ex in paper_examples():
+            ex.save(OUT / "examples" / f"{ex.name}.json")
 
-    with open(OUT / "catalog.csv", "w", newline="") as f:
+    with open(out_dir / "catalog.csv", "w", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(catalog[0].keys()))
         wr.writeheader()
         wr.writerows(catalog)
@@ -139,7 +149,7 @@ def main() -> None:
     counts = defaultdict(int)
     for row in catalog:
         counts[(row["dataset"], row["size_class"])] += 1
-    print(f"đã ghi {len(catalog)} instance vào data/instances")
+    print(f"đã ghi {len(catalog)} instance vào {out_dir}")
     for k in sorted(counts):
         print(f"  {k[0]:10s} {k[1]:7s} {counts[k]}")
 

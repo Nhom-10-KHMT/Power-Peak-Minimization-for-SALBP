@@ -33,6 +33,7 @@ def main() -> None:
     ap.add_argument("--run", required=True, help="results sub-directory name")
     ap.add_argument("--methods", nargs="*", default=DEFAULT_METHODS, choices=method_names())
     ap.add_argument("--instances", choices=["catalog", "examples"], default="catalog")
+    ap.add_argument("--inst-dir", help="instance directory with catalog.csv (default data/instances)")
     ap.add_argument("--names", nargs="*")
     ap.add_argument("--size", nargs="*", choices=["small", "medium", "large", "huge"])
     ap.add_argument("--family", nargs="*")
