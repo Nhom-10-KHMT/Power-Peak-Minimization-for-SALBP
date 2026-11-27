@@ -1202,7 +1202,8 @@ enough to rank them.
 
 The MaxSAT models with RC2 come next ($6.3$--$6.6$\,s). With EvalMaxSAT, the
 order encoding (MS-bin-O, $7.5$\,s) is clearly faster than the direct encoding
-(MS-bin, $21.8$\,s).
+(MS-bin, $21.8$\,s). MS-bin-O with MaxHS, run later with the same bounds and
+settings, also proves all 30 optima (PAR-2 $6.8$\,s).
 
 On the small set, the choice of SAT solver mattered less than the scheme. With Glucose instead of CaDiCaL,
 SAT-inc still proves all 30 optima, but needs $251.1$\,s in total instead of
@@ -1516,7 +1517,7 @@ Method & Small (30) & Medium (50) & Large (20) & Long $c$ (42)\\
 SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
 SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
 SAT-iter$^a$ & \textbf{30} & 13 & -- & 23\\
-MS-bin-O (MaxHS) & -- & \textbf{16} & 0 & 17\\
+MS-bin-O (MaxHS) & \textbf{30} & \textbf{16} & 0 & 17\\
 MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
 Gurobi & 26 & 7 & 0 & 0\\
 CPLEX MIP & 26 & 2 & -- & 0\\

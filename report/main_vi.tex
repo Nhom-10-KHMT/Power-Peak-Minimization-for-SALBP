@@ -1151,7 +1151,8 @@ chênh lệch nhỏ giữa hai lược đồ sau không đủ để xếp hạng
 
 Các mô hình MaxSAT với RC2 đứng tiếp theo ($6{,}3$--$6{,}6$\,s). Với EvalMaxSAT,
 order encoding (MS-bin-O, $7{,}5$\,s) nhanh hơn rõ rệt so với mã hóa trực tiếp
-(MS-bin, $21{,}8$\,s).
+(MS-bin, $21{,}8$\,s). MS-bin-O với MaxHS, được chạy sau với cùng các cận và thiết
+lập, cũng chứng minh đủ 30 tối ưu (thời gian phạt $6{,}8$\,s).
 
 Trên tập small, việc chọn bộ giải SAT ảnh hưởng ít hơn lược đồ. Với Glucose thay cho CaDiCaL, SAT-inc vẫn
 chứng minh cả 30 tối ưu nhưng cần tổng cộng $251{,}1$\,s thay vì $119{,}2$\,s (thời gian phạt $8{,}4$
@@ -1454,7 +1455,7 @@ Phương pháp & Nhỏ (30) & Vừa (50) & Lớn (20) & Chu kỳ dài (42)\\
 SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
 SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
 SAT-iter$^a$ & \textbf{30} & 13 & -- & 23\\
-MS-bin-O (MaxHS) & -- & \textbf{16} & 0 & 17\\
+MS-bin-O (MaxHS) & \textbf{30} & \textbf{16} & 0 & 17\\
 MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
 Gurobi & 26 & 7 & 0 & 0\\
 CPLEX MIP & 26 & 2 & -- & 0\\
