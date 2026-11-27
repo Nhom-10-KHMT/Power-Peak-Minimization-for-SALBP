@@ -1,3 +1,9 @@
+"""SALB3PM instance: data model, Scholl .IN2 parser and compact JSON (de)serialization.
+
+Indices are 0-based internally: tasks 0..n-1, stations 0..m-1, periods 0..c-1.
+A precedence (i, j) means i ≺ j.
+"""
+
 from __future__ import annotations
 
 import json
@@ -12,9 +18,9 @@ class Instance:
     n: int
     m: int
     c: int
-    t: List[int]
-    w: List[int]
-    prec: List[Tuple[int, int]]
+    t: List[int]                      # processing times
+    w: List[int]                      # power drawn per period while running
+    prec: List[Tuple[int, int]]       # (i, j): i precedes j
     meta: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -40,6 +46,7 @@ class Instance:
         return range(self.c)
 
     def start_window(self, i: int) -> range:
+        """Feasible start times T^i = {0, ..., c - t_i}."""
         return range(self.c - self.t[i] + 1)
 
     def predecessors(self) -> List[List[int]]:
@@ -60,6 +67,7 @@ class Instance:
         return d
 
     def save(self, path: Path | str) -> None:
+        """One top-level field per line: short files and readable git diffs."""
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         fields = [f'  "{k}": {json.dumps(v, separators=(",", ":"))}' for k, v in self.to_dict().items()]
         with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -77,6 +85,11 @@ def load_instance(path: Path | str) -> Instance:
 
 
 def parse_alb(path: Path | str) -> Tuple[int, List[int], List[Tuple[int, int]]]:
+    """Parse an .alb file of the SALBP 2013 benchmark (Otto, Otto & Scholl 2013).
+
+    Sections: <number of tasks>, <cycle time>, <order strength>, <task times> ("id time"),
+    <precedence relations> ("i,j", 1-indexed), <end>. Returns (c, times, precedences).
+    """
     sections: dict = {}
     current = None
     with open(path, encoding="latin-1") as f:
@@ -103,6 +116,11 @@ def parse_alb(path: Path | str) -> Tuple[int, List[int], List[Tuple[int, int]]]:
 
 
 def parse_in2(path: Path | str) -> Tuple[List[int], List[Tuple[int, int]]]:
+    """Parse a Scholl SALBP .IN2 file.
+
+    Format: n, then n task times (one per line), then precedence pairs "i,j"
+    (1-indexed) terminated by "-1,-1". Returns 0-indexed (times, precedences).
+    """
     with open(path, encoding="latin-1") as f:
         lines = [ln.strip() for ln in f if ln.strip()]
     n = int(lines[0])

@@ -1,3 +1,10 @@
+"""Check that every solver back-end used in the project is installed and usable.
+
+Run:  python scripts/check_env.py
+Prints package versions, a smoke test per solver and the effective size limits
+of the Gurobi / CPLEX licenses found on this machine.
+"""
+
 from __future__ import annotations
 
 import sys
@@ -39,6 +46,7 @@ def pysat_rc2():
 
 
 def pysat_pbenc():
+    """Brute-force check of every PBEnc encoding on random small constraints."""
     from pysat.pb import EncType, PBEnc
     from pysat.solvers import Solver
     rng = random.Random(1)
@@ -81,7 +89,7 @@ def cpsat():
 
 
 def _chain_lp_size(n):
-    return n
+    return n  # n binary vars, n-1 constraints
 
 
 def gurobi_limit():
@@ -125,7 +133,7 @@ def cplex_mip_limit():
 def cplex_cp_limit():
     from docplex.cp.model import CpoModel
     res = []
-
+    # Community edition caps the search space at 2^1000 (~300 vars with domain 0..9).
     for n in (200, 400):
         m = CpoModel()
         x = [m.integer_var(0, 9) for _ in range(n)]
@@ -140,7 +148,7 @@ def cplex_cp_limit():
 
 
 def cnsplots_import():
-    import cnsplots
+    import cnsplots  # noqa: F401
     return "import thành công"
 
 

@@ -1,3 +1,16 @@
+"""Extra LaTeX tables for the report, computed from existing benchmark runs (no solving).
+
+  tab_size_medium.tex   direct vs order encoding: mean #vars / #clauses per family, from the
+                        n_vars / n_clauses recorded by the runs of medium300_v2 (RQ1)
+  tab_s2013.tex         #OPT / #FEAS / #TO / #MEMOUT and best peaks on the SALBP 2013 n=20 sample
+                        (s2013-300_v2)
+  tab_large.tex         the same for the 20 large instances (large300)
+  tab_large_inst.tex    large300 per instance: bounds and the peak of every method
+
+Example:
+  python scripts/analysis/extra_tables.py
+"""
+
 from __future__ import annotations
 
 import sys
@@ -29,12 +42,13 @@ def fam(name: str) -> str:
 
 
 def k(x: float) -> str:
+    """Thousands, LaTeX thin space separator."""
     return f"{x / 1000:,.0f}".replace(",", "\\,") + "k"
 
 
 def tab_size_medium() -> str:
     rows = load("medium300_v2")
-    size = defaultdict(lambda: defaultdict(list))
+    size = defaultdict(lambda: defaultdict(list))        # method -> family -> [(vars, clauses)]
     for r in rows:
         if r["n_vars"] and r["n_clauses"]:
             size[r["method"]][fam(r["instance"])].append((int(r["n_vars"]), int(r["n_clauses"])))
@@ -63,6 +77,8 @@ def tab_size_medium() -> str:
 
 
 def tab_status(run: str, tl: float = 300.0) -> str:
+    """One row per method: #OPT, #FEAS, #TO, #MEMOUT, #instances where it has the best known
+    peak (over all methods of the run) and the total time of its OPT runs."""
     rows = load(run)
     by_m = defaultdict(list)
     best = {}
@@ -94,6 +110,8 @@ SHORT = {"cplex-cp": "CPLEX CP", "cpsat": "CP-SAT", "gurobi": "Gurobi", "sat-inc
 
 
 def tab_large_inst(run: str = "large300") -> str:
+    """Per instance: n, m, c, best lower bound proved by any method, heuristic UB (-- if the
+    heuristic found no solution) and the peak of each method (bold = best, * = OPT)."""
     rows = load(run)
     with open(ROOT / "data" / "instances" / "catalog.csv", newline="") as f:
         cat = {r["name"]: r for r in csv.DictReader(f)}

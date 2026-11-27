@@ -1,3 +1,14 @@
+"""Repair benchmark records written by run_all.py before the kill-handling fix in salb3pm/bench.py.
+
+When a run had already written its final record but was killed while exiting, the runner
+marked it FEAS even when it had no solution. This script turns every FEAS record without a
+solution into TO and rewrites summary.csv. With --drop-errors it also deletes the ERROR
+records (e.g. Gurobi licence errors when the Internet was down) so that the next run_all.py
+call with the same arguments re-runs them.
+
+Usage:  python scripts/fix_results.py medium300_v2 large300 [--drop-errors]
+"""
+
 from __future__ import annotations
 
 import sys

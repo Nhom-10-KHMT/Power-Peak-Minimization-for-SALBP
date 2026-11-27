@@ -1,3 +1,12 @@
+"""Solve one instance with one method, verify the solution and write a JSON result.
+
+Usage:
+  python scripts/solve_one.py --method sat-inc --instance data/instances/BUXEY-1.json \
+      --time-limit 600 [--threads 1] [--out result.json] [--opt amo=pairwise pb=adder]
+
+Run by run_all.py in a separate process, so a crash or hard kill only loses one run.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -34,7 +43,9 @@ def main() -> None:
 
     inst = load_instance(args.instance)
 
-
+    # Record the bounds the models will use (both are deterministic). They are computed
+    # before the timer starts and the heuristic cache is then cleared, so that every method
+    # still pays for its own bound computation inside its measured time, as before.
     lbs, ubs = lower_bounds(inst), upper_bounds(inst)
     bound_stats = {"lb_used": lbs["best"], "lb_energetic": lbs["energetic"],
                    "ub_used": ubs["best"], "ub_mlargest": ubs["m_largest"],
@@ -42,6 +53,7 @@ def main() -> None:
     clear_heuristic_cache()
 
     def on_incumbent(partial: SolveResult) -> None:
+        """Persist every improving solution so a hard kill at the time limit keeps it."""
         if args.out is None:
             return
         verify(inst, partial.solution)

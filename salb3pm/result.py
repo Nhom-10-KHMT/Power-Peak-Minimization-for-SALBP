@@ -1,3 +1,5 @@
+"""Uniform result record returned by every solver."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -6,8 +8,8 @@ from typing import Optional
 from .solution import Solution
 
 OPTIMAL = "OPT"
-FEASIBLE = "FEAS"
-TIMEOUT = "TO"
+FEASIBLE = "FEAS"      # time limit reached with an incumbent
+TIMEOUT = "TO"         # time limit reached without any feasible solution
 INFEASIBLE = "INFEAS"
 ERROR = "ERROR"
 
@@ -19,9 +21,9 @@ class SolveResult:
     status: str = TIMEOUT
     peak: Optional[int] = None
     lower_bound: Optional[int] = None
-    time: float = 0.0
+    time: float = 0.0                 # total wall-clock time including model building
     solution: Optional[Solution] = None
-    stats: dict = field(default_factory=dict)
+    stats: dict = field(default_factory=dict)   # n_vars, n_clauses, build_time, ...
 
     def to_dict(self) -> dict:
         return {

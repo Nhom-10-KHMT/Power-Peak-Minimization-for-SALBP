@@ -1,3 +1,19 @@
+"""Randomized constructive heuristic: a feasible solution used as an upper bound on the peak.
+
+1. Station packing (SALBP-1 style, station-oriented): open stations 0..m-1 in turn and
+   fill each with available tasks (all predecessors already placed) that still fit into
+   the cycle time, picking by positional weight t_i + Σ_{succ*} t perturbed by noise.
+   Fails if tasks remain after station m-1.
+2. Scheduling: tasks of a station run in packing order (precedence-compatible). Each
+   task gets the start in [end of previous task, latest start leaving room for the rest]
+   that minimizes the peak of the power profile built so far. A few passes re-place one
+   station at a time against the profile of all other stations.
+
+Deterministic for a given seed: the number of restarts depends only on the instance
+(default_tries); an optional `time_budget` cap exists but is off by default, because a
+clock-based stop would make the upper bound depend on the machine load.
+"""
+
 from __future__ import annotations
 
 import random
@@ -38,6 +54,7 @@ def _pack(inst: Instance, prio: List[float], rng: random.Random, noise: float) -
 
 
 def _place_station(inst: Instance, tasks: List[int], prof: List[int], start: List[int]) -> None:
+    """Choose start times for one station's sequence against profile `prof` (updated in place)."""
     rest = sum(inst.t[i] for i in tasks)
     t0 = 0
     for i in tasks:
@@ -74,15 +91,21 @@ def _schedule(inst: Instance, stations: List[List[int]], passes: int = 3) -> Sol
     return Solution(station=station, start=start)
 
 
-WORK_PER_RUN = 2 * 10**7
+WORK_PER_RUN = 2 * 10**7   # n*c budget of all restarts together: 100 restarts up to n*c = 2e5
 
 
 def default_tries(inst: Instance) -> int:
+    """Number of restarts, a function of the instance only (never of the clock), so that the
+    heuristic upper bound is reproducible: 100 for every instance with n*c <= 2e5 (all
+    instances used in the experiments), fewer for the huge ones (at least 5)."""
     return max(5, min(100, WORK_PER_RUN // (inst.n * inst.c)))
 
 
 def heuristic_solution(inst: Instance, seed: int = 0, tries: Optional[int] = None,
                        time_budget: Optional[float] = None) -> Optional[Solution]:
+    """Best solution over `tries` restarts (default: default_tries). `time_budget` (seconds)
+    is an optional extra cap; it makes the result depend on the machine, so it is off by
+    default."""
     if tries is None:
         tries = default_tries(inst)
     succ_all = transitive_closure(inst.successors())
@@ -106,6 +129,7 @@ _CACHE: dict = {}
 
 
 def cached_heuristic_solution(inst: Instance) -> Optional[Solution]:
+    """heuristic_solution with default parameters, computed once per instance and process."""
     key = (inst.name, inst.m, inst.c, tuple(inst.t), tuple(inst.w), tuple(inst.prec))
     if key not in _CACHE:
         _CACHE[key] = heuristic_solution(inst)

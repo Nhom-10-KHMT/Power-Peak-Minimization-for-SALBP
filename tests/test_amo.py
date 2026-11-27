@@ -1,3 +1,9 @@
+"""Brute-force check of every AMO/EO encoding: projected onto the original literals, the
+clauses must allow exactly the assignments with at most one (resp. exactly one) true lit.
+
+Run with `python -m pytest tests/test_amo.py` or `python tests/test_amo.py`.
+"""
+
 from __future__ import annotations
 
 import sys

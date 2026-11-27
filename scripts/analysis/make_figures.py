@@ -1,3 +1,21 @@
+"""Figures and LaTeX tables for the report from a benchmark run (task 3.5).
+
+Reads data/results/<run>/summary.csv (written by run_all.py) and data/instances/catalog.csv.
+Writes into report/figures/ and report/tables/:
+  cactus_sat.pdf         #instances solved to optimality vs time, SAT/MaxSAT methods (Fig. cactus-sat)
+  cactus_all.pdf         same, best SAT/MaxSAT method vs the ILP/CP baselines
+  scatter_baselines.pdf  log-log runtime, best SAT/MaxSAT method vs each baseline (Fig. scatter)
+  tab_bench.tex          families of the instances in the run (Table bench)
+  tab_schemes.tex        #OPT/#FEAS/#TO, PAR-2 and mean gap per SAT/MaxSAT method (RQ3)
+  tab_solvers.tex        #OPT and cumulative time per family, baselines vs best SAT/MaxSAT (Table solvers)
+
+Unsolved runs (not OPT) are plotted at the time limit; PAR-2 counts them as 2 x time limit.
+
+Example:
+  python scripts/analysis/make_figures.py --run small300_30 --time-limit 300 --best sat-inc
+  python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium --best sat-inc-order
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -127,6 +145,7 @@ def scatter(by_m, best: str, tl: float, path: Path) -> None:
     plt.close("all")
 
 
+# ---------------------------------------------------------------------------- tables
 def rng(vals) -> str:
     lo, hi = min(vals), max(vals)
     return f"{lo}" if lo == hi else f"{lo}--{hi}"

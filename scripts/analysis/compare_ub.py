@@ -1,3 +1,18 @@
+"""Compare the old upper bound (sum of the m largest w) with the current one
+(min of that and the heuristic peak), overall, per size class and per family.
+
+Bounds are recomputed with the current code (salb3pm.bounds), so the comparison follows
+any change to heuristic.py. Known optima are taken from every OPT result found in
+data/results/*/summary.csv.
+
+Writes data/results/ub_comparison.csv (one row per instance) and prints Markdown tables.
+
+Examples:
+  python scripts/compare_ub.py                      # all 269 instances
+  python scripts/compare_ub.py --size small medium  # a subset
+  python scripts/compare_ub.py --md SoSanhUB_auto.md
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -107,7 +122,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=RES_ROOT / "ub_comparison.csv")
     ap.add_argument("--md", type=Path, help="also write the Markdown tables to this file")
     args = ap.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")         # Vietnamese text on a cp1252 console
 
     with open(INST_DIR / "catalog.csv", newline="") as f:
         rows = list(csv.DictReader(f))

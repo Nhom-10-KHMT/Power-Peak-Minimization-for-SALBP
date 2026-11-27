@@ -1,3 +1,16 @@
+"""Run every (method, instance) pair in its own process, resumable, then summarize.
+
+Each run writes data/results/<run>/<method>/<instance>.json. Existing files are skipped,
+so an interrupted benchmark continues where it stopped. A run that exceeds
+time-limit + grace is killed (with its child processes) and recorded as TO.
+At the end, summary.csv is written and OPT values are cross-checked between methods.
+
+Examples:
+  python scripts/run_all.py --run smoke --instances examples --time-limit 30
+  python scripts/run_all.py --run small600 --size small --time-limit 600 --jobs 6 \
+      --methods sat-inc maxsat-bin-rc2 maxsat-unary-rc2 gurobi cplex-mip cplex-cp cpsat
+"""
+
 from __future__ import annotations
 
 import sys

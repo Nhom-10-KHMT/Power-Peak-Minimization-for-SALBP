@@ -1,3 +1,11 @@
+"""Benchmark infrastructure shared by scripts/run_all.py and scripts/ablation.py.
+
+Each (method, instance) run is a separate `scripts/solve_one.py` process. `run_job` waits
+for it and kills its process tree on timeout (recorded TO, or FEAS if an incumbent was
+saved) or when the tree's RSS exceeds the memory limit (MEMOUT). `summarize` writes
+summary.csv and cross-checks OPT values between methods.
+"""
+
 from __future__ import annotations
 
 import csv
@@ -52,6 +60,8 @@ def _tree_rss(proc: psutil.Process) -> int:
 
 
 def _watch(proc: subprocess.Popen, timeout: float, mem_bytes: float):
+    """Wait for proc; kill its tree on timeout ("TO") or when its RSS exceeds mem_bytes ("MEMOUT").
+    Returns None if it exited by itself."""
     deadline = time.perf_counter() + timeout
     ps = psutil.Process(proc.pid)
     while True:
@@ -89,15 +99,15 @@ def run_job(method: str, inst_path: Path, out: Path, args, opts: dict = None) ->
         errf.seek(0)
         err = errf.read()
     if killed:
-
+        # the kill happens up to `grace` seconds late; a killed run counts as the full limit
         elapsed = args.time_limit if killed == "TO" else round(time.perf_counter() - t0, 3)
         if out.exists():
             rec = json.loads(out.read_text(encoding="utf-8"))
             if rec.pop("partial", False):
-
+                # incumbent reported before the kill -> FEAS
                 rec["status"], rec["time"] = "FEAS", elapsed
-
-
+            # otherwise the run had already written its final record and was killed while
+            # exiting (e.g. slow solver shutdown): keep its own status and time
             if rec["status"] == "FEAS" and rec.get("solution") is None:
                 rec["status"] = "TO"
             rec["stats"]["killed"] = True

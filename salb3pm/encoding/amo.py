@@ -1,3 +1,10 @@
+"""Exactly-one constraints EO(L) = ALO(L) ∧ AMO(L) with a selectable AMO encoding.
+
+PySAT CardEnc encodings: pairwise, seqcounter, bitwise (binary), ladder, totalizer,
+sortnetwrk, cardnetwrk, mtotalizer, kmtotalizer. Commander and product are not part of
+PySAT and will be implemented here (see `_commander`, `_product`).
+"""
+
 from __future__ import annotations
 
 import math
@@ -34,7 +41,7 @@ def at_most_one(lits: List[int], pool: IDPool, encoding: str) -> List[List[int]]
 
 def exactly_one(lits: List[int], pool: IDPool, encoding: str) -> List[List[int]]:
     if not lits:
-        return [[]]
+        return [[]]                       # empty clause: unsatisfiable
     return [list(lits)] + at_most_one(lits, pool, encoding)
 
 
@@ -43,6 +50,8 @@ def _pairwise(lits: List[int]) -> List[List[int]]:
 
 
 def _commander(lits: List[int], pool: IDPool, group: int = 3) -> List[List[int]]:
+    """Klieber & Kwon (2007): split L into groups G_1..G_g of size `group`, one commander c_j
+    per group. AMO(G_j) pairwise, c_j <-> OR(G_j), then AMO(c_1..c_g) recursively."""
     if len(lits) <= group + 1:
         return _pairwise(lits)
     clauses: List[List[int]] = []
@@ -52,12 +61,15 @@ def _commander(lits: List[int], pool: IDPool, group: int = 3) -> List[List[int]]
         c = pool.id()
         commanders.append(c)
         clauses += _pairwise(g)
-        clauses.append([-c] + g)
-        clauses += [[-x, c] for x in g]
+        clauses.append([-c] + g)                    # c -> OR(G)
+        clauses += [[-x, c] for x in g]             # x -> c
     return clauses + _commander(commanders, pool, group)
 
 
 def _product(lits: List[int], pool: IDPool) -> List[List[int]]:
+    """Chen (2010): place L on a p x q grid (p = ceil(sqrt n), q = ceil(n/p)) with row
+    variables u_r and column variables v_s; x_(r,s) -> u_r and x_(r,s) -> v_s, then
+    AMO(u) and AMO(v) recursively. Two lits share a row and a column only if equal."""
     n = len(lits)
     if n <= 4:
         return _pairwise(lits)

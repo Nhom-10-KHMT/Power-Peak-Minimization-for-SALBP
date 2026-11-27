@@ -1,3 +1,20 @@
+"""AMO / PB encoding ablation (task 3.2, RQ1-RQ2): CNF size, CNF build time and solve time.
+
+The method is fixed (sat-inc, CaDiCaL, direct encoding); one parameter varies at a time:
+  * AMO study: every AMO encoding in salb3pm.encoding.amo, PB fixed to binmerge
+  * PB study:  every PB encoding below, AMO fixed to seqcounter
+The baseline (seqcounter, binmerge) is shared by both studies.
+
+Each run writes data/results/<run>/<amo>__<pb>/<instance>.json (resumable like run_all.py).
+At the end it writes, in the run directory:
+  ablation.csv        one row per (config, instance)
+  ablation_agg.csv    one row per config: #OPT, mean #vars/#clauses/build time, PAR-2
+  ablation_amo.tex, ablation_pb.tex   LaTeX tables for the report
+
+Example:
+  python scripts/ablation.py --run ablation300 --size small --time-limit 300 --jobs 8
+"""
+
 from __future__ import annotations
 
 import sys
@@ -21,6 +38,7 @@ PB_STUDY = ["binmerge", "seqcounter", "sortnetwrk", "adder", "bdd"]
 
 
 def configs(amos, pbs):
+    """AMO study then PB study, without repeating the shared baseline."""
     out = [(a, BASE_PB) for a in amos] + [(BASE_AMO, p) for p in pbs]
     return list(dict.fromkeys(out))
 
@@ -49,7 +67,7 @@ def aggregate(rows, cfgs, time_limit: float) -> list:
     by_cfg = defaultdict(list)
     for r in rows:
         by_cfg[r["amo"], r["pb"]].append(r)
-
+    # instances whose size is known for every config: compare sizes on the same set
     sized = defaultdict(set)
     for r in rows:
         if r["n_vars"] is not None:
