@@ -15,6 +15,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,multirow,tabularx}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{xltabular} % bang ngat qua nhieu trang (phu luc)
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
@@ -1440,15 +1441,66 @@ script tạo bảng, hình có tại
 \url{https://github.com/Nhom-10-KHMT/Power-Peak-Minimization-for-SALBP.git}.
 Các hình được vẽ bằng cnsplots \cite{cnsplots}.
 
-\section*{Đóng góp của các tác giả (CRediT)}
-\noindent\textbf{Phạm Vinh Trí:} Ý tưởng, Phương pháp, Phần mềm (sinh instance, mô hình SAT
-và MaxSAT, order encoding, bộ chạy benchmark, tích hợp MaxHS), Thực nghiệm, Quản lý
-dữ liệu, Viết bản thảo.
+\section*{Khai báo các thành phần tham khảo từ nguồn khác}
+\noindent Mục này liệt kê mọi thư viện, bộ giải, bộ dữ liệu và mô hình bên ngoài được
+dùng trong dự án. Toàn bộ mã nguồn của gói \texttt{salb3pm} và các script do nhóm tự
+viết. Các thành phần bên ngoài chỉ được gọi qua giao diện công khai (API Python hoặc
+dòng lệnh) và không bị sửa đổi, trừ bản sửa lỗi biên dịch PBLib nêu trong
+Bảng~\ref{tab:thirdparty}. Các mô hình lấy từ tài liệu (mô hình ILP của
+\cite{gianessi2019salb3pm}, phương pháp SAT lặp của \cite{py2024sat} và các mô hình
+MaxSAT của \cite{zheng2024maxsat}) được nhóm cài đặt lại theo mô tả trong bài báo;
+nhóm không dùng mã nguồn của các tác giả đó.
 
-\smallskip
-\noindent\textbf{Nguyễn Trường Khang:} Phương pháp (các cận và heuristic), Phần mềm (tái cấu
-trúc mã nguồn, tích hợp EvalMaxSAT, khởi động ấm, nghiên cứu ablation), Phân tích,
-Trực quan hóa, Rà soát và chỉnh sửa.
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}LL@{}}
+\caption{Các thành phần bên ngoài được dùng trong dự án.}\label{tab:thirdparty}\\
+\toprule
+Thành phần & Phiên bản & Dùng cho & Cách sử dụng\\
+\midrule
+\endfirsthead
+\toprule
+Thành phần & Phiên bản & Dùng cho & Cách sử dụng\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+PySAT \cite{ignatiev2018pysat} & 1.9.dev16 & \texttt{CardEnc} (9 trong 11 mã hóa
+  AMO), \texttt{PBEnc} (ràng buộc công suất), bộ giải SAT CaDiCaL 1.9.5
+  \cite{biere2020cadical} và Glucose~4 \cite{audemard2018glucose}, bộ giải MaxSAT
+  RC2 \cite{ignatiev2019rc2} & API Python, không sửa đổi\\
+PBLib (pypblib) \cite{manthey2014more} & 0.0.4 & phần lõi của \texttt{PBEnc} &
+  Gói gốc không biên dịch được bằng MSVC trên Windows. Nhóm build lại một wheel
+  (\texttt{vendor/}) sau khi sửa bốn chỗ không tương thích trình biên dịch (biến
+  tên \texttt{stderr}, kiểu \texttt{uint}, hàm \texttt{\_\_builtin\_clzll} và tệp
+  không dùng \texttt{pbo2maxsat.cpp}). Các mã hóa giữ nguyên.\\
+MaxHS \cite{davies2011solving} & 4.0 (MSE 2021) & bộ giải MaxSAT & chạy file
+  thực thi trong WSL2 trên tệp WCNF do mã của nhóm sinh ra; dùng CPLEX 22.2 làm bộ
+  giải ILP\\
+EvalMaxSAT \cite{avellaneda2023evalmaxsat} & commit \texttt{94e6774} & bộ giải
+  MaxSAT & build từ mã nguồn; chạy trong WSL2 trên tệp WCNF\\
+Gurobi \cite{gurobi} & 13.0.3 & baseline MIP & API Python (\texttt{gurobipy}),
+  giấy phép học thuật\\
+CPLEX, CP Optimizer \cite{cplex,laborie2018ibm} & 22.2 & baseline MIP và CP &
+  API Python (\texttt{docplex}, \texttt{cplex}), giấy phép học thuật\\
+OR-Tools CP-SAT \cite{ortools} & 9.15 & baseline CP & API Python\\
+cnsplots \cite{cnsplots}, matplotlib, pandas & 0.8.0, 3.11, 2.3 & hình và bảng
+  của Mục~\ref{sec:exp} & gọi từ các script phân tích của nhóm\\
+NumPy, psutil & 2.4, 7.2 & mảng; giới hạn bộ nhớ của bộ chạy benchmark & API
+  Python\\
+Bộ dữ liệu SALBP \cite{scholl1993data,otto2013salbpgen} & 1993, 2013 & đồ thị
+  thứ tự, thời gian xử lý, chu kỳ, $m^*$ & đọc từ tệp gốc; công suất do script của
+  nhóm sinh ra (Mục~\ref{sec:exp-setup})\\
+\end{xltabular}
+\endgroup
+
+\noindent Các thành phần do nhóm tự viết gồm: bộ sinh instance và bộ kiểm chứng lời
+giải; mã hóa trực tiếp và order encoding (Mục~\ref{sec:direct} và~\ref{sec:order});
+mã hóa AMO commander và product; biểu diễn unary và binary của đỉnh công suất và liên
+kết với ràng buộc PB; các cận dưới, cận trên và heuristic xây dựng
+(Mục~\ref{sec:bounds}); ba lược đồ tối ưu (Mục~\ref{sec:opt}); các mô hình ILP và CP
+(Mục~\ref{sec:ilp} và~\ref{sec:cp}); giao tiếp WCNF với MaxHS và EvalMaxSAT; bộ chạy
+benchmark; các unit test; và các script phân tích. Bảng phân công công việc giữa hai
+thành viên nằm ở Phụ lục~\ref{app:work}.
 
 %% ============================================================================
 \appendix
@@ -1580,6 +1632,92 @@ Tính đúng của các mô hình MaxSAT được suy ra tương tự: theo Bổ
 chính là các lời giải cùng với mọi giá trị $W\ge\Wpeak$ của các biến đỉnh, và các
 mệnh đề mềm tính chi phí $W-\LB$ (unary) hoặc $W$ (nhị phân), nên một phép gán tối
 ưu có $W$ bằng đỉnh nhỏ nhất.
+
+%% ============================================================================
+\section{Bảng phân công công việc}\label{app:work}
+%% ============================================================================
+Bảng~\ref{tab:work} liệt kê công việc của từng thành viên. Khối lượng công việc được
+chia đều, mỗi thành viên đóng góp 50\% dự án. Hai thành viên cùng thảo luận các lựa
+chọn thiết kế, kiểm tra chéo kết quả của nhau và cùng duyệt bản báo cáo cuối.
+
+\begingroup\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}L>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+\caption{Bảng phân công công việc chi tiết.}\label{tab:work}\\
+\toprule
+Hạng mục & Công việc & Người thực hiện\\
+\midrule
+\endfirsthead
+\toprule
+Hạng mục & Công việc & Người thực hiện\\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\footnotesize còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Tài liệu & Tìm hiểu SALB3PM, mô hình ILP \cite{gianessi2019salb3pm} và phương pháp
+  SAT lặp \cite{py2024sat}; tóm tắt bài toán và ví dụ minh họa & Phạm Vinh Trí\\
+ & Tìm hiểu các mô hình MaxSAT \cite{zheng2024maxsat}, các mã hóa AMO, PB và các
+  bộ giải MaxSAT & Nguyễn Trường Khang\\
+\midrule
+Môi trường & Cài đặt Python 3.12, PySAT, Gurobi, CPLEX, OR-Tools và WSL2; build
+  wheel PBLib; script \texttt{check\_env.py} & Phạm Vinh Trí\\
+\midrule
+Dữ liệu & Bộ sinh instance \texttt{gen\_instances.py} (công suất, seed, $m^*$);
+  chọn các tập small, medium, large và chu kỳ dài & Phạm Vinh Trí\\
+ & Bộ kiểm chứng lời giải và định dạng kết quả chung (\texttt{solution.py},
+  \texttt{result.py}) & Phạm Vinh Trí\\
+\midrule
+Mô hình SAT & Mã hóa trực tiếp (Mục~\ref{sec:direct}) và SAT tăng dần
+  (Thuật toán~\ref{alg:inc}, \texttt{sat\_inc.py}) & Phạm Vinh Trí\\
+ & Order encoding (Mục~\ref{sec:order}); mã hóa AMO commander và product; ràng
+  buộc công suất PB với đỉnh unary và nhị phân (Mục~\ref{sec:power}) & Nguyễn
+  Trường Khang\\
+ & SAT lặp với mệnh đề cắt \cite{py2024sat} (\texttt{sat\_iter.py}) & Nguyễn
+  Trường Khang\\
+\midrule
+Các cận & Cận dưới (năng lượng, phần bắt buộc, cửa sổ năng lượng), cận trên và
+  heuristic xây dựng (Mục~\ref{sec:bounds}, \texttt{bounds.py},
+  \texttt{heuristic.py}) & Nguyễn Trường Khang\\
+\midrule
+MaxSAT & Mô hình MaxSAT unary và nhị phân với RC2 (\texttt{maxsat.py}); giao tiếp
+  WCNF với MaxHS và EvalMaxSAT trong WSL2 (\texttt{external.py}) & Nguyễn Trường
+  Khang\\
+\midrule
+Baseline & Mô hình ILP với Gurobi và CPLEX (\texttt{ilp.py}); mô hình CP với CPLEX
+  CP Optimizer và OR-Tools CP-SAT (\texttt{cp.py}) & Phạm Vinh Trí\\
+ & Khởi động ấm các bộ giải ILP và CP từ lời giải heuristic & Nguyễn Trường
+  Khang\\
+\midrule
+Phần mềm & Bộ chạy benchmark với giới hạn thời gian và bộ nhớ, chạy song song tiếp
+  tục được, kiểm tra chéo giá trị tối ưu (\texttt{bench.py}, \texttt{run\_all.py},
+  \texttt{solve\_one.py}) & Phạm Vinh Trí\\
+ & Tái cấu trúc mã nguồn thành gói \texttt{salb3pm}; unit test đối chiếu với vét cạn
+  (\texttt{tests/}) & Nguyễn Trường Khang\\
+\midrule
+Thực nghiệm & Chạy trên các tập small và medium, gồm cả các baseline ILP và CP
+  (RQ3, RQ4) & Phạm Vinh Trí\\
+ & Ablation các mã hóa AMO và PB (\texttt{ablation.py}; RQ1, RQ2); so sánh các
+  cận; chạy trên các tập large và chu kỳ dài (RQ5) & Nguyễn Trường Khang\\
+\midrule
+Phân tích & Hình và bảng \LaTeX{} (\texttt{make\_figures.py},
+  \texttt{extra\_tables.py}) & Nguyễn Trường Khang\\
+\midrule
+Báo cáo & Tóm tắt; Giới thiệu; Mục~\ref{sec:problem} và~\ref{sec:ilp}; tổng quan
+  và mã hóa trực tiếp (Mục~\ref{sec:sat}); SAT tăng dần; mô hình CP
+  (Mục~\ref{sec:cp}); thiết lập thực nghiệm; Mục~\ref{sec:exp-opt}
+  và~\ref{sec:exp-baselines}; Kết luận; khai báo thành phần bên ngoài & Phạm Vinh
+  Trí\\
+ & Các nghiên cứu liên quan (Mục~\ref{sec:related}); order encoding, ràng buộc công
+  suất và các cận (Mục~\ref{sec:order}--\ref{sec:bounds}); các lược đồ SAT lặp và
+  MaxSAT; Mục~\ref{sec:exp-ub}, \ref{sec:exp-enc} và~\ref{sec:exp-2013}; Thảo luận;
+  chứng minh tính đúng (Phụ lục~\ref{app:proofs}) & Nguyễn Trường Khang\\
+ & Bản tiếng Việt của báo cáo; rà soát cuối & cả hai thành viên\\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Tỉ lệ đóng góp}} & Trí 50\,\%, Khang 50\,\%\\
+\end{xltabular}
+\endgroup
 
 %% ============================================================================
 \bibliographystyle{cas-model2-names}
