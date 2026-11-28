@@ -43,6 +43,11 @@
 \newtheorem{prop}{Mệnh đề}
 \newtheorem{lem}{Bổ đề}
 \newenvironment{prf}{\par\noindent\textit{Chứng minh.}\ }{\hfill$\square$\par\medskip}
+% Thin rule with spacing between the rows of a long text table
+\newcommand{\rowsep}{\specialrule{0.2pt}{3pt}{3pt}}
+% Proof steps: a bold label on a new line, and a compact list of claims
+\newcommand{\pstep}[1]{\par\smallskip\noindent\textbf{#1}\ }
+\newenvironment{pitems}{\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\topsep}{3pt}}{\end{itemize}}
 
 \newcommand{\Tasks}{N}
 \newcommand{\Stations}{S}
@@ -1604,25 +1609,34 @@ PySAT \cite{ignatiev2018pysat} & 1.9.dev16 & \texttt{CardEnc} (9 trong 11 mã h�
   AMO), \texttt{PBEnc} (ràng buộc công suất), bộ giải SAT CaDiCaL 1.9.5
   \cite{biere2020cadical} và Glucose~4 \cite{audemard2018glucose}, bộ giải MaxSAT
   RC2 \cite{ignatiev2019rc2} & API Python, không sửa đổi\\
+\rowsep
 PBLib (pypblib) \cite{manthey2014more} & 0.0.4 & phần lõi của \texttt{PBEnc} &
   Gói gốc không biên dịch được bằng MSVC trên Windows. Nhóm build lại một wheel
   (\texttt{vendor/}) sau khi sửa bốn chỗ không tương thích trình biên dịch (biến
   tên \texttt{stderr}, kiểu \texttt{uint}, hàm \texttt{\_\_builtin\_clzll} và tệp
   không dùng \texttt{pbo2maxsat.cpp}). Các mã hóa giữ nguyên.\\
+\rowsep
 MaxHS \cite{davies2011solving} & 4.0 (MSE 2021) & bộ giải MaxSAT & chạy file
   thực thi trong WSL2 trên tệp WCNF do mã của nhóm sinh ra; dùng CPLEX 22.2 làm bộ
   giải ILP\\
+\rowsep
 EvalMaxSAT \cite{avellaneda2023evalmaxsat} & commit \texttt{94e6774} & bộ giải
   MaxSAT & build từ mã nguồn; chạy trong WSL2 trên tệp WCNF\\
+\rowsep
 Gurobi \cite{gurobi} & 13.0.3 & baseline MIP & API Python (\texttt{gurobipy}),
   giấy phép học thuật\\
+\rowsep
 CPLEX, CP Optimizer \cite{cplex,laborie2018ibm} & 22.2 & baseline MIP và CP &
   API Python (\texttt{docplex}, \texttt{cplex}), giấy phép học thuật\\
+\rowsep
 OR-Tools CP-SAT \cite{ortools} & 9.15 & baseline CP & API Python\\
+\rowsep
 cnsplots \cite{cnsplots}, matplotlib, pandas & 0.8.0, 3.11, 2.3 & hình và bảng
   của Mục~\ref{sec:exp} & gọi từ các script phân tích của nhóm\\
+\rowsep
 NumPy, psutil & 2.4, 7.2 & mảng; giới hạn bộ nhớ của bộ chạy benchmark & API
   Python\\
+\rowsep
 Bộ dữ liệu SALBP \cite{scholl1993data,otto2013salbpgen} & 1993, 2013 & đồ thị
   thứ tự, thời gian xử lý, chu kỳ, $m^*$ & đọc từ tệp gốc; công suất do script của
   nhóm sinh ra (Mục~\ref{sec:exp-setup})\\
@@ -1651,13 +1665,17 @@ Mọi lời giải thỏa $E_i\le\mathrm{station}(i)\le L_i$ với mọi $i$, tr
 $E_i,L_i$ như~\eqref{eq:windows}. Do đó $\comp{pre}$ không loại bỏ lời giải nào.
 \end{lem}
 \begin{prf}
-Đặt $s=\mathrm{station}(i)$. Mọi $h\in\mathrm{Pred}^*(i)$ nằm ở trạm $\le s$ (quy
-nạp dọc một đường $h\prec\dots\prec i$). Trong mỗi trạm các công việc không chồng
-lấn và nằm trong $[0,c)$, nên các trạm $1,\dots,s$ chứa tổng thời gian xử lý tối đa
-$s\,c$. Vì chúng chứa $i$ và $\mathrm{Pred}^*(i)$, ta có
-$s\,c\ge t_i+\sum_{h\in\mathrm{Pred}^*(i)}t_h$, tức $s\ge E_i$. Tương tự, $i$ và
-$\mathrm{Succ}^*(i)$ nằm ở các trạm $s,\dots,m$, nên
-$(m-s+1)\,c\ge t_i+\sum_{h\in\mathrm{Succ}^*(i)}t_h$, tức $s\le L_i$.
+Đặt $s=\mathrm{station}(i)$.
+\begin{pitems}
+\item \emph{Cận dưới.} Mọi $h\in\mathrm{Pred}^*(i)$ nằm ở trạm $\le s$ (quy nạp
+  dọc một đường $h\prec\dots\prec i$). Trong mỗi trạm các công việc không chồng
+  lấn và nằm trong $[0,c)$, nên các trạm $1,\dots,s$ chứa tổng thời gian xử lý
+  tối đa $s\,c$. Vì chúng chứa $i$ và $\mathrm{Pred}^*(i)$, ta có
+  $s\,c\ge t_i+\sum_{h\in\mathrm{Pred}^*(i)}t_h$, tức $s\ge E_i$.
+\item \emph{Cận trên.} Tương tự, $i$ và $\mathrm{Succ}^*(i)$ nằm ở các trạm
+  $s,\dots,m$, nên $(m-s+1)\,c\ge t_i+\sum_{h\in\mathrm{Succ}^*(i)}t_h$, tức
+  $s\le L_i$.
+\end{pitems}
 \end{prf}
 
 \begin{prop}\label{prop:direct}
@@ -1667,20 +1685,27 @@ $s_i=t\Leftrightarrow B_{i,t}$ là một lời giải và
 $A_{i,t}\Leftrightarrow s_i\le t<s_i+t_i$.
 \end{prop}
 \begin{prf}
-($\Rightarrow$) Theo~\eqref{sat:asg} và~\eqref{sat:start}, mỗi công việc có đúng một
-trạm và một thời điểm bắt đầu $s_i\in\Times_i$, nên $i$ nằm trong $[0,c)$.
-Theo~\eqref{sat:act1}, $A_{i,t}$ đúng với $t\in[s_i,s_i+t_i)$; theo~\eqref{sat:act2}
-và tính duy nhất của thời điểm bắt đầu, $A_{i,t}$ đúng kéo theo $s_i\le t<s_i+t_i$.
-Nếu $(i,j)\in\Prec$, \eqref{sat:precst} cho
-$\mathrm{station}(i)\le\mathrm{station}(j)$. Nếu hai công việc cùng trạm, chúng
-không bao giờ cùng chạy tại một thời điểm theo~\eqref{sat:novl}, nên không chồng
-lấn. Cuối cùng, xét $(i,j)\in\Prec$ cùng trạm: \eqref{sat:prect} cho $s_i\le s_j$;
-nếu $s_i=s_j$ thì cả hai cùng chạy tại $s_i$, còn nếu $s_i<s_j<s_i+t_i$ thì cả hai
-cùng chạy tại $s_j$, mâu thuẫn với~\eqref{sat:novl}; vậy $s_j\ge s_i+t_i$, tức $i$
-kết thúc trước khi $j$ bắt đầu.
-($\Leftarrow$) Cho một lời giải, đặt $X$, $B$ và $A$ như trong phát biểu và các
-biến phụ của mã hóa AMO tương ứng; mọi mệnh đề đều thỏa theo tính chất tương ứng của
-lời giải, và $\comp{pre}$ thỏa theo Bổ đề~\ref{lem:windows}.
+\pstep{($\Rightarrow$)} Xét một phép gán thỏa.
+\begin{pitems}
+\item \emph{Trạm và thời điểm bắt đầu.} Theo~\eqref{sat:asg}
+  và~\eqref{sat:start}, mỗi công việc có đúng một trạm và một thời điểm bắt đầu
+  $s_i\in\Times_i$, nên $i$ nằm trong $[0,c)$.
+\item \emph{Biến chạy.} Theo~\eqref{sat:act1}, $A_{i,t}$ đúng với
+  $t\in[s_i,s_i+t_i)$; theo~\eqref{sat:act2} và tính duy nhất của thời điểm bắt
+  đầu, $A_{i,t}$ đúng kéo theo $s_i\le t<s_i+t_i$.
+\item \emph{Thứ tự trạm.} Nếu $(i,j)\in\Prec$, \eqref{sat:precst} cho
+  $\mathrm{station}(i)\le\mathrm{station}(j)$.
+\item \emph{Không chồng lấn.} Nếu hai công việc cùng trạm, chúng không bao giờ
+  cùng chạy tại một thời điểm theo~\eqref{sat:novl}, nên không chồng lấn.
+\item \emph{Thứ tự thời gian.} Xét $(i,j)\in\Prec$ cùng trạm.
+  \eqref{sat:prect} cho $s_i\le s_j$; nếu $s_i=s_j$ thì cả hai cùng chạy tại
+  $s_i$, còn nếu $s_i<s_j<s_i+t_i$ thì cả hai cùng chạy tại $s_j$, mâu thuẫn
+  với~\eqref{sat:novl}. Vậy $s_j\ge s_i+t_i$, tức $i$ kết thúc trước khi $j$ bắt
+  đầu.
+\end{pitems}
+\pstep{($\Leftarrow$)} Cho một lời giải, đặt $X$, $B$ và $A$ như trong phát biểu
+và các biến phụ của mã hóa AMO tương ứng; mọi mệnh đề đều thỏa theo tính chất
+tương ứng của lời giải, và $\comp{pre}$ thỏa theo Bổ đề~\ref{lem:windows}.
 \end{prf}
 
 \begin{prop}\label{prop:order}
@@ -1690,43 +1715,61 @@ $\mathrm{station}(i)=\max\{s: Y_{i,s}\}$ và $s_i=\max\{t: G_{i,t}\}$, và trong
 hai, $A_{i,t}$ đúng khi và chỉ khi $i$ đang chạy tại $t$.
 \end{prop}
 \begin{prf}
-($\Rightarrow$) Theo~\eqref{ord:ymono}, dãy $Y_{i,1},\dots,Y_{i,m+1}$ gồm các giá
-trị đúng rồi sai, với $Y_{i,1}$ đúng và $Y_{i,m+1}$ sai, nên nó đổi giá trị tại một
-$s$ duy nhất, và theo~\eqref{ord:ylink} $X_{i,s}$ là biến $X$ duy nhất đúng của $i$.
-Tương tự, \eqref{ord:gmono} xác định một thời điểm bắt đầu duy nhất $s_i\in\Times_i$,
-và \eqref{ord:act} cho $A_{i,t}\Leftrightarrow(s_i\ge t-t_i+1)\wedge
-\neg(s_i\ge t+1)\Leftrightarrow s_i\le t<s_i+t_i$. Với $(i,j)\in\Prec$,
-\eqref{ord:precst} với $s=\mathrm{station}(i)$ cho $Y_{j,s}$, tức
-$\mathrm{station}(j)\ge\mathrm{station}(i)$. Nếu $i$ và $j$ cùng trạm $s$,
-\eqref{ord:q} buộc $Q_{i,j}$ đúng. Nếu chúng không có quan hệ $\Prec$,
-\eqref{ord:novl} cấm cùng chạy tại một thời điểm. Nếu $(i,j)\in\Prec$,
-\eqref{ord:prect} với $t=s_i$ (khi đó $G_{i,s_i}$ đúng) buộc $G_{j,s_i+t_i}$, tức
-$s_j\ge s_i+t_i$, nên $i$ kết thúc trước khi $j$ bắt đầu và chúng không chồng lấn.
+\pstep{($\Rightarrow$)} Xét một phép gán thỏa của order encoding.
+\begin{pitems}
+\item \emph{Trạm.} Theo~\eqref{ord:ymono}, dãy $Y_{i,1},\dots,Y_{i,m+1}$ gồm các
+  giá trị đúng rồi sai, với $Y_{i,1}$ đúng và $Y_{i,m+1}$ sai, nên nó đổi giá trị
+  tại một $s$ duy nhất, và theo~\eqref{ord:ylink} $X_{i,s}$ là biến $X$ duy nhất
+  đúng của $i$.
+\item \emph{Thời điểm bắt đầu và biến chạy.} Tương tự, \eqref{ord:gmono} xác
+  định một thời điểm bắt đầu duy nhất $s_i\in\Times_i$, và \eqref{ord:act} cho
+  $A_{i,t}\Leftrightarrow(s_i\ge t-t_i+1)\wedge\neg(s_i\ge t+1)
+  \Leftrightarrow s_i\le t<s_i+t_i$.
+\item \emph{Thứ tự trạm.} Với $(i,j)\in\Prec$, \eqref{ord:precst} với
+  $s=\mathrm{station}(i)$ cho $Y_{j,s}$, tức
+  $\mathrm{station}(j)\ge\mathrm{station}(i)$.
+\item \emph{Cùng trạm.} Nếu $i$ và $j$ cùng trạm $s$, \eqref{ord:q} buộc
+  $Q_{i,j}$ đúng. Nếu chúng không có quan hệ $\Prec$, \eqref{ord:novl} cấm cùng
+  chạy tại một thời điểm. Nếu $(i,j)\in\Prec$, \eqref{ord:prect} với $t=s_i$
+  (khi đó $G_{i,s_i}$ đúng) buộc $G_{j,s_i+t_i}$, tức $s_j\ge s_i+t_i$, nên $i$
+  kết thúc trước khi $j$ bắt đầu và chúng không chồng lấn.
+\end{pitems}
 Vậy phép gán giải mã là một lời giải.
-($\Leftarrow$) Cho một lời giải, đặt $Y_{i,s}\Leftrightarrow
+
+\pstep{($\Leftarrow$)} Cho một lời giải, đặt $Y_{i,s}\Leftrightarrow
 \mathrm{station}(i)\ge s$, $G_{i,t}\Leftrightarrow s_i\ge t$, $X$ và $A$ theo
 \eqref{ord:ylink} và \eqref{ord:act}, và $Q_{i,j}$ đúng khi và chỉ khi $i$ và $j$
-cùng trạm. Các mệnh đề \eqref{ord:ymono}--\eqref{ord:q} thỏa theo cách xây dựng và
-theo thứ tự trạm; \eqref{ord:novl} thỏa vì các công việc cùng trạm không chồng lấn;
-với \eqref{ord:prect}, nếu $Q_{i,j}$ và $s_i\ge t$ thì $s_j\ge s_i+t_i\ge t+t_i$.
-Theo Mệnh đề~\ref{prop:direct}, cả hai mã hóa do đó biểu diễn đúng các lời giải của
-instance.
+cùng trạm.
+\begin{pitems}
+\item Các mệnh đề \eqref{ord:ymono}--\eqref{ord:q} thỏa theo cách xây dựng và
+  theo thứ tự trạm.
+\item \eqref{ord:novl} thỏa vì các công việc cùng trạm không chồng lấn.
+\item Với \eqref{ord:prect}, nếu $Q_{i,j}$ và $s_i\ge t$ thì
+  $s_j\ge s_i+t_i\ge t+t_i$.
+\end{pitems}
+Theo Mệnh đề~\ref{prop:direct}, cả hai mã hóa do đó biểu diễn đúng các lời giải
+của instance.
 \end{prf}
 
 \begin{prop}\label{prop:lb}
 $\LB$ trong \eqref{eq:lb} là một cận dưới hợp lệ của đỉnh công suất tối ưu.
 \end{prop}
 \begin{prf}
-Mọi công việc chạy tại ít nhất một thời điểm, nên $\Wpeak\ge\max_i w_i$. Cố định
-một lời giải, một cửa sổ $[a,b)$ và gọi $p_t$ là công suất tại $t$. Công việc $i$
-chạy trong $|[s_i,s_i+t_i)\cap[a,b)|\ge\mathrm{ov}_i(a,b)$ đơn vị của cửa sổ, nên
-$(b-a)\,\Wpeak\ge\sum_{t=a}^{b-1}p_t\ge\sum_i w_i\,\mathrm{ov}_i(a,b)$, và vì
-$\Wpeak$ là số nguyên nên nó không nhỏ hơn phần nguyên trên của tỉ số. Phần giao
-$g(s)=|[s,s+t_i)\cap[a,b)|$ không giảm rồi không tăng theo $s$ (tăng khi công việc
-đi vào cửa sổ và giảm khi đi ra), nên giá trị nhỏ nhất trên đoạn
-$\Times_i=\{0,\dots,c-t_i\}$ đạt tại một đầu mút, điều này biện minh cho cách tính
-$\mathrm{ov}_i(a,b)$. Với $[a,b)=[0,c)$ ta được cận năng lượng
-$\lceil\sum_i w_it_i/c\rceil$.
+\begin{pitems}
+\item \emph{Công suất lớn nhất.} Mọi công việc chạy tại ít nhất một thời điểm,
+  nên $\Wpeak\ge\max_i w_i$.
+\item \emph{Cận theo cửa sổ.} Cố định một lời giải, một cửa sổ $[a,b)$ và gọi
+  $p_t$ là công suất tại $t$. Công việc $i$ chạy trong
+  $|[s_i,s_i+t_i)\cap[a,b)|\ge\mathrm{ov}_i(a,b)$ đơn vị của cửa sổ, nên
+  \[(b-a)\,\Wpeak\ge\sum_{t=a}^{b-1}p_t\ge\sum_i w_i\,\mathrm{ov}_i(a,b),\]
+  và vì $\Wpeak$ là số nguyên nên nó không nhỏ hơn phần nguyên trên của tỉ số.
+\item \emph{Cách tính $\mathrm{ov}_i$.} Phần giao $g(s)=|[s,s+t_i)\cap[a,b)|$
+  không giảm rồi không tăng theo $s$ (tăng khi công việc đi vào cửa sổ và giảm
+  khi đi ra), nên giá trị nhỏ nhất trên đoạn $\Times_i=\{0,\dots,c-t_i\}$ đạt
+  tại một đầu mút, điều này biện minh cho cách tính $\mathrm{ov}_i(a,b)$.
+\item \emph{Cận năng lượng.} Với $[a,b)=[0,c)$ ta được
+  $\lceil\sum_i w_it_i/c\rceil$.
+\end{pitems}
 \end{prf}
 
 \begin{lem}\label{lem:unary}
@@ -1736,13 +1779,15 @@ Khi đó $F\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}$\wedge\neg U_{K+1}$ th
 được khi và chỉ khi tồn tại lời giải có đỉnh không quá $K$.
 \end{lem}
 \begin{prf}
-($\Leftarrow$) Với một lời giải có đỉnh $p\le K$, đặt $U_k$ đúng khi và chỉ khi
-$k\le p$; \eqref{eq:umono} thỏa, $\neg U_{K+1}$ thỏa, và $\sum_k\neg U_k=\UB-p$ nên
-\eqref{eq:upow} trở thành $\sum_iw_iA_{i,t}\le p$, đúng với mọi $t$.
-($\Rightarrow$) Theo \eqref{eq:umono}, các $U_k$ đúng tạo thành một tiền tố
-$\LB+1,\dots,\LB+r$ với $\LB+r\le K$ do $\neg U_{K+1}$; khi đó \eqref{eq:upow} cho
-$\sum_iw_iA_{i,t}\le\LB+r\le K$ với mọi $t$, và lời giải giải mã được có đỉnh không
-quá $K$.
+\pstep{($\Leftarrow$)} Với một lời giải có đỉnh $p\le K$, đặt $U_k$ đúng khi và
+chỉ khi $k\le p$. Khi đó \eqref{eq:umono} thỏa, $\neg U_{K+1}$ thỏa, và
+$\sum_k\neg U_k=\UB-p$ nên \eqref{eq:upow} trở thành $\sum_iw_iA_{i,t}\le p$,
+đúng với mọi $t$.
+
+\pstep{($\Rightarrow$)} Theo \eqref{eq:umono}, các $U_k$ đúng tạo thành một tiền
+tố $\LB+1,\dots,\LB+r$ với $\LB+r\le K$ do $\neg U_{K+1}$. Khi đó
+\eqref{eq:upow} cho $\sum_iw_iA_{i,t}\le\LB+r\le K$ với mọi $t$, và lời giải giải
+mã được có đỉnh không quá $K$.
 \end{prf}
 
 \begin{prop}\label{prop:inc}
@@ -1750,17 +1795,22 @@ Nếu Thuật toán~\ref{alg:inc} trả về \textsc{Optimal} thì lời giải 
 công suất nhỏ nhất.
 \end{prop}
 \begin{prf}
-Vì $\UB$ là đỉnh của một lời giải hoặc tổng $m$ công suất lớn nhất, công thức ban
-đầu thỏa được khi instance khả thi (theo Bổ đề~\ref{lem:unary} với $K=\UB$, ràng
-buộc khi đó không có tác dụng). Sau các vòng lặp với các đỉnh $p_1>p_2>\dots>p_r$,
-bộ giải chứa các mệnh đề đơn $\neg U_{p_1},\dots,\neg U_{p_r}$, mà theo
-\eqref{eq:umono} tương đương với $\neg U_{p_r}$; theo Bổ đề~\ref{lem:unary}, công
-thức thỏa được khi và chỉ khi tồn tại lời giải có đỉnh không quá $p_r-1$ (các mệnh
-đề học được là hệ quả của các mệnh đề và không thay đổi điều này). Các đỉnh giảm
-ngặt và bị chặn dưới bởi $\LB$, nên vòng lặp dừng. Nếu thuật toán dừng vì $p=\LB$,
-lời giải là tối ưu theo Mệnh đề~\ref{prop:lb}. Nếu dừng vì bộ giải báo
-\textsc{Unsat} sau lời giải cuối có đỉnh $p_r$, không có lời giải nào có đỉnh nhỏ
-hơn $p_r$, nên lời giải cuối là tối ưu.
+\begin{pitems}
+\item \emph{Khởi đầu.} Vì $\UB$ là đỉnh của một lời giải hoặc tổng $m$ công suất
+  lớn nhất, công thức ban đầu thỏa được khi instance khả thi (theo
+  Bổ đề~\ref{lem:unary} với $K=\UB$, ràng buộc khi đó không có tác dụng).
+\item \emph{Bất biến.} Sau các vòng lặp với các đỉnh $p_1>p_2>\dots>p_r$, bộ giải
+  chứa các mệnh đề đơn $\neg U_{p_1},\dots,\neg U_{p_r}$, mà theo
+  \eqref{eq:umono} tương đương với $\neg U_{p_r}$. Theo Bổ đề~\ref{lem:unary},
+  công thức thỏa được khi và chỉ khi tồn tại lời giải có đỉnh không quá $p_r-1$
+  (các mệnh đề học được là hệ quả của các mệnh đề và không thay đổi điều này).
+\item \emph{Dừng.} Các đỉnh giảm ngặt và bị chặn dưới bởi $\LB$, nên vòng lặp
+  dừng.
+\item \emph{Tối ưu.} Nếu thuật toán dừng vì $p=\LB$, lời giải là tối ưu theo
+  Mệnh đề~\ref{prop:lb}. Nếu dừng vì bộ giải báo \textsc{Unsat} sau lời giải cuối
+  có đỉnh $p_r$, không có lời giải nào có đỉnh nhỏ hơn $p_r$, nên lời giải cuối
+  là tối ưu.
+\end{pitems}
 \end{prf}
 
 Tính đúng của các mô hình MaxSAT được suy ra tương tự: theo Bổ đề~\ref{lem:unary} và
@@ -1884,7 +1934,7 @@ Báo cáo & Tóm tắt; Giới thiệu; Mục~\ref{sec:problem} và~\ref{sec:ilp
 \endgroup
 
 %% ============================================================================
-\bibliographystyle{cas-model2-names}
+\bibliographystyle{elsarticle-num}
 \begingroup
 \renewcommand{\bibfont}{\fontsize{8pt}{8.75pt}\selectfont}
 \bibliography{refs}
