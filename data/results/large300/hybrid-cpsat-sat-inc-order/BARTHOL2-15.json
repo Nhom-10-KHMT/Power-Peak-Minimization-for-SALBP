@@ -1,0 +1,1 @@
+{"method": "hybrid-cpsat-sat-inc-order", "instance": "BARTHOL2-15", "status": "TO", "peak": null, "lower_bound": null, "time": 300.0, "solution": null, "stats": {"killed": true, "time_limit": 300.0}}
