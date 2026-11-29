@@ -5,7 +5,7 @@ of a benchmark run (any <run>/<method>/<instance>.json). Writes tab_ub.tex by fa
 and tab_ub_inst.tex by instance. Gaps are computed against the known optimum.
 
 Example:
-  python scripts/analysis/tab_ub.py --run small300_30
+  python scripts/analysis/tab_ub.py --run small300_v3
 """
 
 from __future__ import annotations

@@ -109,7 +109,9 @@ the mean gap to the optimum from $50.2\%$ to $8.4\%$, and order encoding reduces
 the clause count by a factor of $3.2$. On the 50 medium instances, incremental
 SAT with order encoding proves 16 optima, as many as CPLEX CP Optimizer and far
 more than Gurobi (7) and CPLEX MIP (2); two further random draws of the power
-values give the same picture. The CP solvers find the best feasible
+values give the same picture. A hybrid that runs CP-SAT for the first $20\%$ of
+the time and then incremental SAT keeps these 16 optima and returns the best
+known peak on 33 of the 50 instances, more than any other method. The CP solvers find the best feasible
 solutions and dominate on large instances and long cycle times, where
 time-indexed models become too large.
 \end{abstract}
@@ -196,6 +198,8 @@ The main contributions of this report are as follows:
   derived from the SALBP-1 benchmarks of 1993 \cite{scholl1993data} and 2013
   \cite{otto2013salbpgen}, including medium-size instances, large instances and
   instances with a long cycle time.
+\item A hybrid method that passes the solution and the bound of CP-SAT to
+  incremental SAT (Section~\ref{sec:cp}).
 \end{itemize}
 
 The remainder of the report is organized as follows. Section~\ref{sec:background}
@@ -858,10 +862,11 @@ Name & Enc. & Optimization & Solver & Set\\
 \texttt{SAT-iter}   & D & iterative cuts \cite{py2024sat} & CaDiCaL 1.9.5 & S, M\\
 \texttt{SAT-inc}    & D & Algorithm~\ref{alg:inc}        & CaDiCaL 1.9.5 / Glucose~4 & S, M / S\\
 \texttt{SAT-inc-O}  & O & Algorithm~\ref{alg:inc}        & CaDiCaL 1.9.5 & S, M, L, H\\
-\texttt{SAT-iter-O} & O & iterative cuts (shrink)        & CaDiCaL 1.9.5 & H\\
+\texttt{SAT-iter-O} & O & iterative cuts (shrink)        & CaDiCaL 1.9.5 & M, L, H\\
 \texttt{MS-unary}   & D & MaxSAT, unary peak             & RC2 / EvalMaxSAT & S / S, M\\
 \texttt{MS-bin}     & D & MaxSAT, binary peak \cite{zheng2024maxsat} & RC2 / MaxHS / EvalMaxSAT & S / M / S, M\\
 \texttt{MS-bin-O}   & O & MaxSAT, binary peak            & MaxHS / EvalMaxSAT & S, M, L, H\\
+\texttt{Hybrid}     & O & CP-SAT, then Algorithm~\ref{alg:inc} (Section~\ref{sec:cp}) & CP-SAT 9.15 + CaDiCaL 1.9.5 & S, M, L\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -895,6 +900,23 @@ for every period.
 \paragraph{MIP.} The model of Section~\ref{sec:ilp} is solved with Gurobi
 \cite{gurobi} and CPLEX \cite{cplex}. All four baselines use the station
 windows, $W\in[\LB,\UB]$ and the heuristic solution as a starting point.
+
+\paragraph{Hybrid: CP-SAT, then incremental SAT.} CP-SAT finds good solutions
+quickly, and incremental SAT is better at proving optimality
+(Section~\ref{sec:exp-baselines}). The hybrid method combines them within the same
+time limit $T$. It first runs CP-SAT for $0.2\,T$. If CP-SAT proves optimality, it
+stops. Otherwise it runs Algorithm~\ref{alg:inc} with the order encoding for the
+remaining time, with three changes:
+\begin{itemize}
+\item $\LB$ is raised to the objective bound proved by CP-SAT, which is a valid
+  lower bound on the optimum;
+\item if CP-SAT found a solution of peak $p$, then $\UB=\min(\UB,p)$, this solution
+  is kept as the incumbent, and the first SAT call already asks for $\Wpeak\le p-1$.
+  This is sound because $p$ is the peak of a feasible solution: if the call is
+  \textsc{Unsat}, $p$ is optimal;
+\item the initial phases of the SAT solver are set to the values that encode the
+  CP-SAT solution. Phases only change the search order, not the formula.
+\end{itemize}
 
 %% ============================================================================
 \section{Computational experiments}\label{sec:exp}
@@ -1196,25 +1218,22 @@ constraints of the formula:
 \paragraph{Small set.} Table~\ref{tab:schemes} and Figure~\ref{fig:cactus-sat}
 summarize the SAT/MaxSAT methods on the small set.
 
-Every method except MS-bin with EvalMaxSAT proves optimality on all 30
-instances within $300$\,s. MS-bin (EvalMaxSAT) leaves one instance with a
-feasible solution $13\%$ above the optimum.
+All methods of the small set were run together, with one version of the code.
+Every SAT/MaxSAT method proves optimality on all 30 instances within $300$\,s.
 
 The order-encoded incremental scheme (SAT-inc-O) has the lowest PAR-2
-($2.2$\,s). It was run after the other methods, with the same bounds (the
-recorded $\LB$ and $\UB$ match the instance catalog) and the same settings. Next
-come SAT-inc ($4.0$\,s) and the iterative scheme of \cite{py2024sat}
-($4.1$\,s). With a single run, the small difference between the last two is not
-enough to rank them.
+($4.3$\,s). Next come the iterative scheme of \cite{py2024sat} ($5.8$\,s), SAT-inc
+($6.0$\,s) and MS-bin-O with MaxHS ($6.5$\,s) and EvalMaxSAT ($7.6$\,s). With a
+single run, the differences within this group are too small to rank them.
 
-The MaxSAT models with RC2 come next ($6.3$--$6.6$\,s). With EvalMaxSAT, the
-order encoding (MS-bin-O, $7.5$\,s) is clearly faster than the direct encoding
-(MS-bin, $21.8$\,s). MS-bin-O with MaxHS, run later with the same bounds and
-settings, also proves all 30 optima (PAR-2 $6.8$\,s).
+The MaxSAT models with the direct encoding come next ($10.0$--$11.8$\,s), so on
+this set the order encoding speeds up MS-bin with EvalMaxSAT from $11.8$\,s to
+$7.6$\,s. The hybrid method (PAR-2 $6.1$\,s) proves 29 of the 30 optima in its
+CP-SAT phase.
 
 On the small set, the choice of SAT solver mattered less than the scheme. With Glucose instead of CaDiCaL,
-SAT-inc still proves all 30 optima, but needs $251.1$\,s in total instead of
-$119.2$\,s (PAR-2 $8.4$ vs.\ $4.0$\,s). Almost all of the difference lies in the
+SAT-inc still proves all 30 optima, but needs $373.2$\,s in total instead of
+$181.1$\,s (PAR-2 $12.4$ vs.\ $6.0$\,s). Almost all of the difference lies in the
 Roszieg instances.
 
 \begin{table}[H]
@@ -1222,7 +1241,8 @@ Roszieg instances.
 optimal; \#FEAS: number of instances with a feasible solution only; \#TO: number
 of instances without any solution (time or memory limit); PAR-2 (s): mean time,
 with unsolved runs counted as twice the limit; gap FEAS: mean gap
-$(\text{peak}-\text{bound})/\text{peak}$ of the FEAS runs (--: no FEAS run).}
+$(\text{peak}-\text{bound})/\text{peak}$ of the FEAS runs (--: no FEAS run). The hybrid method is listed below
+the rule.}
 \label{tab:schemes}
 \centering
 \small
@@ -1248,7 +1268,11 @@ EvalMaxSAT, and SAT-inc. Their PAR-2 scores differ by less than $2\%$
 ($412.9$--$420.1$\,s). Since each configuration was run only once, this
 difference lies within run-to-run variability (on the two other power draws of
 Section~\ref{sec:exp-seeds}, the PAR-2 of SAT-inc-O alone varies by about $2\%$), and
-we draw no conclusion about their ranking. The iterative scheme of \cite{py2024sat} proves 13 optima.
+we draw no conclusion about their ranking. The iterative scheme of
+\cite{py2024sat} proves 13 optima, with the direct encoding (SAT-iter) as with the
+order encoding and shrunk cuts (SAT-iter-O). The hybrid method proves the same 16
+optima as SAT-inc-O (PAR-2 $420.1$\,s) and is discussed in
+Section~\ref{sec:exp-baselines}.
 
 \emph{(i) Order encoding helps both incremental SAT and MaxSAT.} MS-bin proves
 14 optima with both MaxSAT solvers, whereas MS-bin-O proves 16. For SAT-inc, the
@@ -1260,7 +1284,7 @@ or by PAR-2, we choose the representative by the quality of its solutions on the
 instances left unsolved. SAT-inc-O returns a solution on all 50 instances
 (\#TO $=0$, like MS-bin-O with MaxHS but unlike SAT-inc and MS-bin-O with
 EvalMaxSAT), it has the smallest mean gap of its \textsc{Feas} runs ($3.6\%$, against $4.2$--$9.6\%$),
-and it reaches the best known peak on 11 unsolved instances, against 7 for
+and it reaches the best known peak on 10 unsolved instances, against 7 for
 SAT-inc and at most 2 for the MaxSAT models (point (iii) below). We therefore use
 SAT-inc-O as the representative SAT/MaxSAT configuration in the rest of the
 experiments.
@@ -1274,8 +1298,9 @@ the observation of \cite{zheng2024maxsat}.
 \emph{(iii) Incremental SAT returns better feasible solutions than MaxSAT.}
 On the 33 instances that no method solves, with the best known peak taken over
 all methods (including the ILP and CP solvers of
-Section~\ref{sec:exp-baselines}), SAT-inc-O and SAT-inc reach it on 11 and 7
-instances, against at most 2 for the MaxSAT models (and 2 for SAT-iter). The gaps to the lower bound point the same way: on timeout,
+Section~\ref{sec:exp-baselines}), SAT-inc-O and SAT-inc reach it on 10 and 7
+instances, against at most 2 for the MaxSAT models (and 2 for SAT-iter and
+SAT-iter-O). The gaps to the lower bound point the same way: on timeout,
 SAT-inc, SAT-inc-O and SAT-iter are $3.6$--$4.2\%$ away from their lower bound,
 compared with $7.8$--$10.0\%$ for the MaxSAT models; these gaps are measured
 against each method's own bound and are therefore only indicative. The SAT schemes
@@ -1285,7 +1310,7 @@ largely to the heuristic.
 
 \begin{table}[H]
 \caption{SAT/MaxSAT methods on the medium set (50 instances, $300$\,s). Columns
-as in Table~\ref{tab:schemes}.}
+as in Table~\ref{tab:schemes}; the hybrid method is listed below the rule.}
 \label{tab:schemes-medium}
 \centering
 \small
@@ -1309,19 +1334,17 @@ fail on the same four instances (Mitchell-4 and three Roszieg instances), where
 they only return a feasible solution.
 
 The differences in time appear on the largest families. On Roszieg, SAT-inc-O
-needs $61.3$\,s in total, against $74.8$\,s for CPLEX CP and $213.5$\,s for
-CP-SAT. Over all instances, the total time is $64.8$\,s for SAT-inc-O, $78.6$\,s
-for CPLEX CP and $215.9$\,s for CP-SAT (and $119.2$\,s for SAT-inc). Since
-SAT-inc-O was run separately and only once, the gap to CPLEX CP is within the
-range of run-to-run variation and does not establish a ranking. Gurobi and CPLEX MIP need $172.4$\,s and
-$176.1$\,s for the 26 instances they solve.
+needs $119.2$\,s in total, against $76.4$\,s for CPLEX CP and $183.0$\,s for
+CP-SAT. Over all instances, the total time is $84.3$\,s for CPLEX CP, $127.7$\,s
+for SAT-inc-O and $187.0$\,s for CP-SAT (and $181.1$\,s for SAT-inc). Most of it
+comes from two instances, Roszieg-5 and Roszieg-3. With a single run, the gap
+between CPLEX CP and SAT-inc-O does not establish a ranking. Gurobi and CPLEX MIP
+need $296.6$\,s and $195.3$\,s for the 26 instances they solve.
 
 Figure~\ref{fig:scatter} compares the running times instance by instance, and it
 qualifies the totals. SAT-inc-O is faster than Gurobi and CPLEX MIP on all 30
-instances and faster than CPLEX CP on 23. Against CP-SAT, however, it is faster
-on only 13 instances: CP-SAT solves most of the easy instances in a few
-hundredths of a second, and its larger total comes from the Roszieg instances
-alone.
+instances, faster than CPLEX CP on 21 and faster than CP-SAT on 16. CPLEX CP owes
+its smaller total to the two hardest Roszieg instances.
 
 \begin{table}[H]
 \caption{Small set: number of instances solved to optimality and cumulative
@@ -1358,14 +1381,22 @@ methods (SAT-inc, SAT-inc-O and MS-bin-O with both MaxSAT solvers) prove an
 optimum on Lutz2 ($n=89$). Conversely, CPLEX CP is the only method that solves
 the Heskia instance ($c=138$).
 
-On the 33 instances that no method solves, the CP solvers find the best
-solutions. CP-SAT returns the best known peak on 17 of them and CPLEX CP on 13,
-against 11 for SAT-inc-O and at most 2 for the MaxSAT models. On the other hand, CPLEX
-CP returns no solution on 7 instances, whereas SAT-inc-O and MS-bin-O with MaxHS
-return a solution on all 50 instances.
+On the 33 instances that no method solves, the CP solvers find better solutions
+than the SAT-based methods. CP-SAT returns the best known peak on 14 of them and
+CPLEX CP on 12, against 10 for SAT-inc-O and at most 2 for the MaxSAT models. On the
+other hand, CPLEX CP returns no solution on 7 instances, whereas SAT-inc-O and
+MS-bin-O with MaxHS return a solution on all 50 instances.
 
 The two families of methods are thus complementary. SAT and MaxSAT are stronger
 at proving optimality, and CP is stronger at finding good solutions quickly.
+
+The hybrid method uses this complementarity. It proves the same 16 optima as
+SAT-inc-O (12 of them already in the CP-SAT phase), returns a solution on all 50
+instances, and reaches the best known peak on 16 of the 33 unsolved instances,
+more than any single method. Its SAT phase improves the CP-SAT solution on 19
+instances. The price is time on the solved instances: $605.8$\,s in total on the
+16 optima, against $245.9$\,s for SAT-inc-O, because the CP-SAT phase uses up to
+$60$\,s before SAT starts.
 
 \begin{table}[H]
 \caption{Medium set: number of instances solved to optimality and cumulative
@@ -1382,7 +1413,7 @@ methods.}
 \centering
 \includegraphics[width=0.8\linewidth]{figures/cactus_all_medium.pdf}
 \caption{Medium set: cumulative number of instances solved to optimality by
-SAT-inc-O (representing SAT/MaxSAT) and the ILP/CP solvers.}
+SAT-inc-O (representing SAT/MaxSAT), the ILP/CP solvers and the hybrid method.}
 \label{fig:cactus-all-medium}
 \end{figure}
 
@@ -1433,15 +1464,15 @@ Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
 \paragraph{Large set.} Table~\ref{tab:large} reports the results on 20 large
 instances ($28\le n\le 148$); the results per instance are given in
 Table~\ref{tab:large-inst} (Appendix~\ref{app:inst}). The methods run are the
-two CP solvers, Gurobi and the three order-encoded configurations that prove 16
-optima on the medium set. CPLEX MIP proves only 2 optima on the medium set and
+two CP solvers, Gurobi, the three order-encoded configurations that prove 16
+optima on the medium set, SAT-iter-O and the hybrid method. CPLEX MIP proves only 2 optima on the medium set and
 exceeds the memory limit on 11 of its instances, so it is not run. SAT-inc with
 the direct encoding also proves 16 medium optima, but its formulas are $3.2$
 times larger on average (Table~\ref{tab:size-medium}) and grow with $m\,c^2$, so
 on this set we keep only its order-encoded counterpart SAT-inc-O.
 
 Optimality is out of reach. Only the two Heskia instances are solved: by both CP
-solvers and, for Heskia-2, by MS-bin-O with EvalMaxSAT.
+solvers and, for Heskia-2, by MS-bin-O with EvalMaxSAT and by the hybrid method.
 
 The CP solvers find far better solutions. CP-SAT returns the best known peak on
 12 instances and CPLEX CP on 8. The best known peaks are on average only $2.1\%$
@@ -1453,14 +1484,23 @@ The SAT-based methods depend heavily on the heuristic of
 Section~\ref{sec:bounds}, which finds a solution on only 11 instances:
 \begin{itemize}
 \item When the heuristic fails (Warnecke, Lutz3-1, Lutz3-8 and Barthol2), the
-  SAT-based methods mostly fail too. SAT-inc-O and MaxHS find a solution on 2 and
-  4 of these 9 instances. No method finds a solution on the four Barthol2
-  instances with $32$ to $51$ stations.
+  SAT-based methods mostly fail too. SAT-inc-O finds a solution on 2 of these 9
+  instances, SAT-iter-O and MaxHS on 4. No method finds a solution on the four
+  Barthol2 instances with $32$ to $51$ stations.
 \item When the heuristic succeeds, SAT-inc-O finds a lower peak than the
-  heuristic on all 11 instances. In contrast, EvalMaxSAT and MaxHS return the
-  heuristic solution unchanged on 8 and 6 instances respectively. This confirms
-  that the MaxSAT solvers concentrate their effort on the lower bound.
+  heuristic on all 11 instances, and SAT-iter-O on 9. In contrast, EvalMaxSAT and
+  MaxHS return the heuristic solution unchanged on 8 and 6 instances
+  respectively. This confirms that the MaxSAT solvers concentrate their effort on
+  the lower bound.
 \end{itemize}
+
+The hybrid method does not help on this set. Its CP-SAT phase of $60$\,s is too
+short: it finds no solution on Warnecke-13 and Warnecke-16, where CP-SAT finds one
+within $300$\,s, so the hybrid returns a solution on 14 instances against 16 for
+CP-SAT. Its SAT phase improves the CP-SAT peak on five instances (by one unit
+on Lutz3-1, Lutz3-5, Lutz3-12 and Tonge70-7, from 588 to 579 on Tonge70-1) but
+proves no optimum, and the hybrid
+reaches the best known peak on 6 instances, against 12 for CP-SAT.
 
 \begin{table}[H]
 \caption{Large set (20 instances, $300$\,s, $5$\,GB). \#OPT: number of instances
@@ -1523,7 +1563,7 @@ the four sets.
 \caption{Number of instances solved to optimality on the four sets ($300$\,s,
 seed 2026). --: not run on that set. SAT-iter uses the direct encoding and the
 original cuts of \cite{py2024sat}; SAT-iter-O uses the order encoding and shrunk
-cuts.}
+cuts. Hybrid: CP-SAT, then SAT-inc-O (Section~\ref{sec:cp}).}
 \label{tab:overview}
 \centering
 \small
@@ -1534,13 +1574,15 @@ Method & Small (30) & Medium (50) & Large (20) & Long $c$ (42)\\
 SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
 SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
 SAT-iter & \textbf{30} & 13 & -- & --\\
-SAT-iter-O & -- & -- & -- & 23\\
+SAT-iter-O & -- & 13 & 0 & 23\\
 MS-bin-O (MaxHS) & \textbf{30} & \textbf{16} & 0 & 17\\
 MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
 Gurobi & 26 & 7 & 0 & 0\\
 CPLEX MIP & 26 & 2 & -- & 0\\
 CPLEX CP & \textbf{30} & \textbf{16} & \textbf{2} & \textbf{35}\\
 CP-SAT & \textbf{30} & 13 & \textbf{2} & 30\\
+\midrule
+Hybrid & \textbf{30} & \textbf{16} & 1 & --\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1579,7 +1621,9 @@ because of its size. This agrees with \cite{py2024sat,zheng2024maxsat}.
 
 CP solvers were not considered in those studies, but they are strong
 competitors. They find the best solutions on hard instances, and dominate on
-large instances and when the cycle time is long.
+large instances and when the cycle time is long. Passing the CP-SAT solution and
+bound to incremental SAT combines both strengths on the medium set, but needs a
+longer CP phase on large instances.
 
 The SAT-based methods also depend on the heuristic. On the large set, they
 rarely find a solution where the heuristic fails, and the MaxSAT solvers often
@@ -1597,10 +1641,10 @@ limitations in mind:
   ($3600$\,s).
 \item The medium and large sets are stratified samples (50 of 72 and 20 of 58
   instances).
-\item Not every configuration was run on every set. In particular, SAT-iter-O,
-  the best SAT-based method on the long-horizon set, was not run on the medium
-  and large sets. On the medium set the iterative scheme was run only in its
-  original form (SAT-iter), and on the large set not at all.
+\item Not every configuration was run on every set. The direct-encoded
+  configurations were not run on the large and long-horizon sets, and the
+  hybrid method was not run on the long-horizon set. The hybrid uses a fixed
+  split of the time ($20\%$ for CP-SAT), which was not tuned.
 \item All solvers run on one thread. This handicaps CP-SAT, whose default search
   is a parallel portfolio.
 \item The memory limit ($3$--$5$\,GB) affects the time-indexed ILP. On the
@@ -1642,6 +1686,9 @@ The main results are as follows:
   dominate on large instances ($n$ up to 148), where the best known peaks are on
   average only $2.1\%$ above the best lower bound $\LB^*$, and when the cycle
   time is long.
+\item Running CP-SAT first and passing its solution and bound to incremental SAT
+  keeps the 16 medium optima and gives the best known peak on 33 of the 50
+  medium instances, more than any other method.
 \item The time-indexed ILP does not scale beyond small instances, with either
   Gurobi or CPLEX.
 \end{itemize}
@@ -1656,7 +1703,8 @@ number of optima and in formula size are robust.
 
 There are five directions for future work:
 \begin{itemize}
-\item combining CP to find good solutions with SAT or MaxSAT to prove optimality;
+\item a better hybrid of CP and SAT: an adaptive split of the time, a longer CP
+  phase on large instances, and bounds passed in both directions;
 \item a more compact encoding of time to handle long cycle times, for instance
   with event points instead of all periods;
 \item symmetry breaking between interchangeable tasks;
@@ -1959,7 +2007,7 @@ coincide with the optimum.}
 method (different from the energetic bound $\LB$ in~\eqref{eq:lb}), the heuristic
 upper bound (--: no solution found) and the peak returned by each method (bold:
 best known, $^*$: proved optimal, --: no solution). MaxHS and EvalMS denote
-MS-bin-O with these solvers.}
+MS-bin-O with these solvers; Hybrid is the method of Section~\ref{sec:cp}.}
 \label{tab:large-inst}
 \centering
 \footnotesize

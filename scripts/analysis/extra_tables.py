@@ -27,8 +27,9 @@ TAB_DIR = ROOT / "report" / "tables"
 PAIRS = [("sat-inc", "sat-inc-order", "SAT-inc"), ("maxsat-bin-maxhs", "maxsat-bin-order-maxhs", "MS-bin")]
 LABELS = {"sat-inc-order": "SAT-inc-O", "sat-iter-order": "SAT-iter-O",
           "maxsat-bin-order-maxhs": "MS-bin-O (MaxHS)", "maxsat-bin-order-evalmaxsat": "MS-bin-O (EvalMaxSAT)",
-          "gurobi": "Gurobi", "cplex-mip": "CPLEX MIP", "cplex-cp": "CPLEX CP", "cpsat": "CP-SAT"}
-ORDER = ["cplex-cp", "cpsat", "sat-iter-order", "sat-inc-order", "maxsat-bin-order-maxhs",
+          "gurobi": "Gurobi", "cplex-mip": "CPLEX MIP", "cplex-cp": "CPLEX CP", "cpsat": "CP-SAT",
+          "hybrid-cpsat-sat-inc-order": "Hybrid"}
+ORDER = ["cplex-cp", "cpsat", "hybrid-cpsat-sat-inc-order", "sat-iter-order", "sat-inc-order", "maxsat-bin-order-maxhs",
          "maxsat-bin-order-evalmaxsat", "cplex-mip", "gurobi"]
 
 
@@ -103,9 +104,10 @@ def tab_status(run: str, tl: float = 300.0) -> str:
     return "\n".join(lines)
 
 
-LARGE_COLS = ["cplex-cp", "cpsat", "gurobi", "sat-inc-order", "maxsat-bin-order-maxhs",
+LARGE_COLS = ["cplex-cp", "cpsat", "hybrid-cpsat-sat-inc-order", "gurobi", "sat-iter-order", "sat-inc-order", "maxsat-bin-order-maxhs",
               "maxsat-bin-order-evalmaxsat"]
-SHORT = {"cplex-cp": "CPLEX CP", "cpsat": "CP-SAT", "gurobi": "Gurobi", "sat-inc-order": "SAT-inc-O",
+SHORT = {"cplex-cp": "CPLEX CP", "cpsat": "CP-SAT", "hybrid-cpsat-sat-inc-order": "Hybrid",
+         "gurobi": "Gurobi", "sat-iter-order": "SAT-iter-O", "sat-inc-order": "SAT-inc-O",
          "maxsat-bin-order-maxhs": "MaxHS", "maxsat-bin-order-evalmaxsat": "EvalMS"}
 
 

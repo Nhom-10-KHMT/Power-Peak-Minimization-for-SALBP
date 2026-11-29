@@ -12,7 +12,7 @@ Writes into report/figures/ and report/tables/:
 Unsolved runs (not OPT) are plotted at the time limit; PAR-2 counts them as 2 x time limit.
 
 Example:
-  python scripts/analysis/make_figures.py --run small300_30 --time-limit 300 --best sat-inc
+  python scripts/analysis/make_figures.py --run small300_v3 --time-limit 300 --best sat-inc-order
   python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --suffix _medium --best sat-inc-order
 """
 
@@ -38,6 +38,7 @@ FIG_DIR = ROOT / "report" / "figures"
 TAB_DIR = ROOT / "report" / "tables"
 
 BASELINES = ["gurobi", "cplex-mip", "cplex-cp", "cpsat"]
+HYBRIDS = ["hybrid-cpsat-sat-inc-order"]      # CP-SAT then SAT: neither a pure SAT method nor a baseline
 LABELS = {
     "sat-iter": "SAT-iter", "sat-iter-shrink": "SAT-iter (shrink)", "sat-iter-order": "SAT-iter-O",
     "sat-inc": "SAT-inc", "sat-inc-glucose": "SAT-inc (Glucose)", "sat-inc-order": "SAT-inc-O",
@@ -47,6 +48,7 @@ LABELS = {
     "maxsat-unary-evalmaxsat": "MS-unary (EvalMaxSAT)", "maxsat-bin-evalmaxsat": "MS-bin (EvalMaxSAT)",
     "maxsat-bin-order-evalmaxsat": "MS-bin-O (EvalMaxSAT)",
     "gurobi": "Gurobi", "cplex-mip": "CPLEX MIP", "cplex-cp": "CPLEX CP", "cpsat": "CP-SAT",
+    "hybrid-cpsat-sat-inc-order": "Hybrid",
 }
 
 
@@ -70,6 +72,7 @@ STYLE = {
     "maxsat-unary-evalmaxsat": (_C[7], "P", ":"),
     "gurobi": (_C[8], "s", "-"), "cplex-mip": (_C[9], "D", "-"),
     "cplex-cp": (_C[1], "^", "-"), "cpsat": (_C[2], "v", "-"),
+    "hybrid-cpsat-sat-inc-order": ("black", "*", "-"),
 }
 
 
@@ -198,11 +201,21 @@ def tab_schemes(by_m, tl: float) -> str:
         stats.append((m, sum(r["status"] == "OPT" for r in rs), sum(r["status"] == "FEAS" for r in rs),
                       sum(r["status"] not in ("OPT", "FEAS") for r in rs), par2(rs, tl),
                       100 * mean(gaps) if gaps else None))
+    n_sat = len(stats)
+    for m in [h for h in HYBRIDS if h in by_m]:                  # listed below a rule, not ranked
+        rs = list(by_m[m].values())
+        gaps = [(r["peak"] - r["lower_bound"]) / r["peak"] for r in rs
+                if r["status"] == "FEAS" and r["peak"] and r["lower_bound"] is not None]
+        stats.append((m, sum(r["status"] == "OPT" for r in rs), sum(r["status"] == "FEAS" for r in rs),
+                      sum(r["status"] not in ("OPT", "FEAS") for r in rs), par2(rs, tl),
+                      100 * mean(gaps) if gaps else None))
     best_opt = max(s[1] for s in stats)
     best_par = min(s[4] for s in stats)
     lines = ["\\begin{tabular}{lrrrrr}", "\\toprule",
              "Method & \\#OPT & \\#FEAS & \\#TO & PAR-2 (s) & gap FEAS (\\%)\\\\", "\\midrule"]
-    for m, o, fe, no, p, g in stats:
+    for j, (m, o, fe, no, p, g) in enumerate(stats):
+        if j == n_sat:
+            lines.append("\midrule")
         o_s = f"\\textbf{{{o}}}" if o == best_opt else str(o)
         p_s = f"\\textbf{{{p:.1f}}}" if p == best_par else f"{p:.1f}"
         lines.append(f"{tex(label(m))} & {o_s} & {fe} & {no} & {p_s} & "
@@ -265,7 +278,7 @@ def main() -> None:
 
     cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf",
            legend_loc="outside")
-    cactus(by_m, [best] + [b for b in BASELINES if b in by_m], tl, FIG_DIR / f"cactus_all{sfx}.pdf",
+    cactus(by_m, [best] + [b for b in BASELINES + HYBRIDS if b in by_m], tl, FIG_DIR / f"cactus_all{sfx}.pdf",
            legend_loc="lower right")
     scatter(by_m, best, tl, FIG_DIR / f"scatter_baselines{sfx}.pdf")
 
