@@ -2089,28 +2089,34 @@ Baseline & Mô hình ILP với Gurobi và CPLEX (\texttt{ilp.py}); mô hình CP 
  & Khởi động ấm các bộ giải ILP và CP từ lời giải heuristic & Nguyễn Trường
   Khang\\
 \midrule
+Phương pháp lai & CP-SAT rồi SAT tăng dần với cận, lời giải và phase từ CP-SAT
+  (Mục~\ref{sec:cp}, \texttt{hybrid.py}) & Phạm Vinh Trí\\
+\midrule
 Phần mềm & Bộ chạy benchmark với giới hạn thời gian và bộ nhớ, chạy song song tiếp
   tục được, kiểm tra chéo giá trị tối ưu (\texttt{bench.py}, \texttt{run\_all.py},
   \texttt{solve\_one.py}) & Phạm Vinh Trí\\
  & Tái cấu trúc mã nguồn thành gói \texttt{salb3pm}; unit test đối chiếu với vét cạn
-  (\texttt{tests/}) & Nguyễn Trường Khang\\
+  (\texttt{tests/}); tích hợp liên tục cho bộ test (GitHub Actions) & Nguyễn
+  Trường Khang\\
 \midrule
 Thực nghiệm & Chạy trên các tập small và medium, gồm cả các baseline ILP và CP
-  (RQ3, RQ4) & Phạm Vinh Trí\\
+  (RQ3, RQ4); chạy phương pháp lai; CP-SAT với 8 luồng & Phạm Vinh Trí\\
  & Ablation các mã hóa AMO và PB (\texttt{ablation.py}; RQ1, RQ2); so sánh các
   cận; chạy trên các tập large và chu kỳ dài (RQ5) & Nguyễn Trường Khang\\
 \midrule
 Phân tích & Hình và bảng \LaTeX{} (\texttt{make\_figures.py},
-  \texttt{extra\_tables.py}) & Nguyễn Trường Khang\\
+  \texttt{extra\_tables.py}); kiểm định ghép cặp (\texttt{stat\_tests.py}) &
+  Nguyễn Trường Khang\\
 \midrule
 Báo cáo & Tóm tắt; Giới thiệu; Mục~\ref{sec:problem} và~\ref{sec:ilp}; tổng quan
   và mã hóa trực tiếp (Mục~\ref{sec:sat}); SAT tăng dần; mô hình CP
-  (Mục~\ref{sec:cp}); thiết lập thực nghiệm; Mục~\ref{sec:exp-opt}
+  và phương pháp lai (Mục~\ref{sec:cp}); thiết lập thực nghiệm; Mục~\ref{sec:exp-opt}
   và~\ref{sec:exp-baselines}; Kết luận; khai báo thành phần bên ngoài & Phạm Vinh
   Trí\\
  & Các nghiên cứu liên quan (Mục~\ref{sec:related}); order encoding, ràng buộc công
   suất và các cận (Mục~\ref{sec:order}--\ref{sec:bounds}); các lược đồ SAT lặp và
-  MaxSAT; Mục~\ref{sec:exp-ub}, \ref{sec:exp-enc} và~\ref{sec:exp-2013}; Thảo luận;
+  MaxSAT; Mục~\ref{sec:exp-ub}, \ref{sec:exp-enc}, \ref{sec:exp-stats}
+  và~\ref{sec:exp-2013}; Thảo luận;
   chứng minh tính đúng (Phụ lục~\ref{app:proofs}) & Nguyễn Trường Khang\\
  & Bản tiếng Việt của báo cáo; rà soát cuối & cả hai thành viên\\
 \midrule

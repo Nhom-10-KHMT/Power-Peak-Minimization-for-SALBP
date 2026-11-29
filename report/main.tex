@@ -2179,31 +2179,37 @@ Baselines & ILP model with Gurobi and CPLEX (\texttt{ilp.py}); CP models with
  & Warm starts of the ILP and CP solvers from the heuristic solution & Nguyen
   Truong Khang\\
 \midrule
+Hybrid & CP-SAT followed by incremental SAT with the CP-SAT bound, solution and
+  phases (Section~\ref{sec:cp}, \texttt{hybrid.py}) & Pham Vinh Tri\\
+\midrule
 Software & Benchmark runner with time and memory limits, resumable parallel
   runs and cross-checking of the optima (\texttt{bench.py},
   \texttt{run\_all.py}, \texttt{solve\_one.py}) & Pham Vinh Tri\\
  & Restructuring of the code into the \texttt{salb3pm} package; unit tests
-  against brute force (\texttt{tests/}) & Nguyen Truong Khang\\
+  against brute force (\texttt{tests/}); continuous integration of the tests
+  (GitHub Actions) & Nguyen Truong Khang\\
 \midrule
 Experiments & Runs on the small and medium sets, including the ILP and CP
-  baselines (RQ3, RQ4) & Pham Vinh Tri\\
+  baselines (RQ3, RQ4); runs of the hybrid method; CP-SAT with 8 threads & Pham
+  Vinh Tri\\
  & Ablation of the AMO and PB encodings (\texttt{ablation.py}; RQ1, RQ2);
   comparison of the bounds; runs on the large and long-horizon sets (RQ5) &
   Nguyen Truong Khang\\
 \midrule
 Analysis & Figures and \LaTeX{} tables (\texttt{make\_figures.py},
-  \texttt{extra\_tables.py}) & Nguyen Truong Khang\\
+  \texttt{extra\_tables.py}); paired significance tests (\texttt{stat\_tests.py})
+  & Nguyen Truong Khang\\
 \midrule
 Report & Abstract; Introduction; Sections~\ref{sec:problem}
   and~\ref{sec:ilp}; overview and direct encoding
   (Section~\ref{sec:sat}); incremental SAT; CP models
-  (Section~\ref{sec:cp}); experimental setup;
+  and hybrid method (Section~\ref{sec:cp}); experimental setup;
   Sections~\ref{sec:exp-opt} and~\ref{sec:exp-baselines}; Conclusion;
   declaration of third-party components & Pham Vinh Tri\\
  & Related work (Section~\ref{sec:related}); order encoding, power constraint
   and bounds (Sections~\ref{sec:order}--\ref{sec:bounds}); iterative SAT and
-  MaxSAT schemes; Sections~\ref{sec:exp-ub}, \ref{sec:exp-enc}
-  and~\ref{sec:exp-2013}; Discussion; correctness proofs
+  MaxSAT schemes; Sections~\ref{sec:exp-ub}, \ref{sec:exp-enc},
+  \ref{sec:exp-stats} and~\ref{sec:exp-2013}; Discussion; correctness proofs
   (Appendix~\ref{app:proofs}) & Nguyen Truong Khang\\
  & Vietnamese version of the report; final proofreading & both members\\
 \midrule
