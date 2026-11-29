@@ -85,7 +85,7 @@ def peak_test(ref: dict, other: dict):
 
 def fmt_p(p: float) -> str:
     if p < 0.001:
-        return "$<$0.001"
+        return "\\textbf{$<$0.001}"
     s = f"{p:.3f}"
     return f"\\textbf{{{s}}}" if p < 0.05 else s
 

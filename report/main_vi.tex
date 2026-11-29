@@ -112,7 +112,7 @@ $3{,}2$ lần. Trên 50 instance cỡ vừa, SAT tăng dần với order encodin
 (2); hai lần sinh ngẫu nhiên công suất khác cho cùng một bức tranh. Một phương
 pháp lai chạy CP-SAT trong $20\%$ thời gian đầu rồi chuyển sang SAT tăng dần giữ
 nguyên 16 tối ưu này và trả về đỉnh tốt nhất đã biết trên 33 trong 50 instance,
-nhiều hơn mọi phương pháp khác. Các bộ giải CP tìm được lời giải khả thi tốt nhất và vượt trội trên các
+so với 30 của CP-SAT, một chênh lệch không có ý nghĩa thống kê. Các bộ giải CP tìm được lời giải khả thi tốt nhất và vượt trội trên các
 instance lớn và chu kỳ dài, nơi các mô hình chỉ số theo thời gian trở nên quá lớn.
 \end{abstract}
 
@@ -203,7 +203,7 @@ Các đóng góp chính của bài báo:
 Phần còn lại của bài được tổ chức như sau. Mục~\ref{sec:background} định nghĩa
 SALB3PM, trình bày mô hình ILP và các nghiên cứu liên quan. Mục~\ref{sec:sat}
 trình bày các mã hóa SAT và các cận, Mục~\ref{sec:opt} trình bày các lược đồ tối
-ưu, và Mục~\ref{sec:cp} giới thiệu các mô hình CP dùng để đối chứng.
+ưu, và Mục~\ref{sec:cp} giới thiệu các baseline CP và MIP cùng phương pháp lai.
 Mục~\ref{sec:exp} báo cáo thực nghiệm và Mục~\ref{sec:conclusion} kết luận.
 
 %% ============================================================================
@@ -931,7 +931,7 @@ MaxSAT bên ngoài, trên hai ví dụ minh họa của \cite{py2024sat} và
 \cite{zheng2024maxsat}; mỗi phương pháp phải chứng minh đúng giá trị tối ưu đã công
 bố (đỉnh $10$ và $9$). Các lược đồ SAT, các mô hình MaxSAT và CP-SAT còn được đối
 chiếu với vét cạn trên 30 instance nhỏ ngẫu nhiên và phải cho cùng giá trị tối ưu.
-Cả 51 test đều đạt.
+Cả 54 test đều đạt.
 
 \begin{table}[H]
 \caption{Môi trường thực nghiệm.}
@@ -949,7 +949,7 @@ Bộ giải MaxSAT & RC2 (PySAT); MaxHS 4.0 (MaxSAT Evaluation 2021, CPLEX 22.2 
 EvalMaxSAT (commit \texttt{94e6774})\\
 Bộ giải ILP & Gurobi 13.0.3; CPLEX 22.2\\
 Bộ giải CP & CPLEX CP Optimizer 22.2; OR-Tools CP-SAT 9.15\\
-Số luồng & 1 cho mọi bộ giải; 8 lượt chạy song song (4 với tập lớn)\\
+Số luồng & 1 cho mọi bộ giải (CP-SAT chạy thêm với 8, Mục~\ref{sec:exp-baselines}); 8 lượt chạy song song (4 với tập lớn)\\
 Giới hạn thời gian & $300$\,s mỗi lượt, tính cả thời gian sinh mô hình\\
 Giới hạn bộ nhớ & $3$\,GB; $4$\,GB với tập vừa; $5$\,GB với tập lớn\\
 \bottomrule
@@ -1200,7 +1200,7 @@ trên tập này order encoding tăng tốc MS-bin với EvalMaxSAT từ $11{,}8
 $7{,}6$\,s. Phương pháp lai (thời gian phạt $6{,}1$\,s) chứng minh 29 trong 30 tối
 ưu ngay ở pha CP-SAT.
 
-Trên tập nhỏ, việc chọn bộ giải SAT ảnh hưởng ít hơn lược đồ. Với Glucose thay cho CaDiCaL, SAT-inc vẫn
+Bộ giải SAT cũng có ảnh hưởng. Với Glucose thay cho CaDiCaL, SAT-inc vẫn
 chứng minh cả 30 tối ưu nhưng cần tổng cộng $373{,}2$\,s thay vì $181{,}1$\,s (thời gian phạt $12{,}4$
 so với $6{,}0$\,s). Gần như toàn bộ chênh lệch nằm ở các instance Roszieg.
 
@@ -1248,11 +1248,12 @@ bộ giải MaxSAT, còn MS-bin-O được 16. Với SAT-inc, số tối ưu kh�
 instance), nhưng tổng thời gian trên các instance này giảm từ $603{,}4$\,s xuống
 $245{,}9$\,s.
 
-Vì bốn cấu hình dẫn đầu không phân biệt được bằng số tối ưu hay thời gian phạt,
-chúng tôi chọn cấu hình đại diện theo chất lượng lời giải trên các instance chưa
-giải được. SAT-inc-O trả về lời giải trên cả 50 instance (\#TO $=0$,
+Bốn cấu hình dẫn đầu chứng minh cùng các tối ưu và có thời gian phạt gần như bằng
+nhau, nên chúng tôi so sánh thêm chất lượng lời giải trên các instance chưa giải
+được. Xét từng instance, SAT-inc-O nhanh hơn ba cấu hình kia, và nó trả về lời giải trên cả 50 instance (\#TO $=0$,
 giống MS-bin-O với MaxHS nhưng khác SAT-inc và MS-bin-O với
-EvalMaxSAT), có gap trung bình của các lần chạy FEAS nhỏ nhất ($3{,}6\%$, so với
+EvalMaxSAT), có gap trung bình của các lần chạy FEAS nhỏ nhất trong các cấu hình
+SAT/MaxSAT ($3{,}6\%$, so với
 $4{,}2$--$9{,}6\%$), và đạt đỉnh tốt nhất đã biết trên 10 instance chưa giải được,
 so với 7 của SAT-inc và nhiều nhất 2 của các mô hình MaxSAT (ý (iii) bên dưới). Vì
 vậy SAT-inc-O được dùng làm cấu hình SAT/MaxSAT đại diện trong các thực nghiệm còn
@@ -1269,8 +1270,8 @@ instance không phương pháp nào giải được, với đỉnh tốt nhất 
 phương pháp (kể cả các bộ giải ILP và CP ở Mục~\ref{sec:exp-baselines}), SAT-inc-O
 và SAT-inc đạt đỉnh này trên 10 và 7 instance, so với tối đa 2 của các mô hình
 MaxSAT (và 2 của SAT-iter và SAT-iter-O). Khoảng cách tới cận dưới cũng cho
-thấy điều tương tự: khi hết giờ, SAT-inc, SAT-inc-O và SAT-iter cách cận dưới của
-chúng $3{,}6$--$4{,}2\%$, so với $7{,}8$--$10{,}0\%$ của các mô hình MaxSAT; các
+thấy điều tương tự: khi hết giờ, SAT-inc-O cùng các biến thể của SAT-inc và
+SAT-iter cách cận dưới của chúng $3{,}6$--$4{,}3\%$, so với $7{,}8$--$10{,}0\%$ của các mô hình MaxSAT; các
 khoảng cách này đo theo cận riêng của từng phương pháp nên chỉ mang tính tham khảo.
 Các lược đồ SAT giữ lại mọi lời giải
 cải thiện. Ngược lại, các bộ giải MaxSAT (core-guided hay implicit hitting set) chủ
@@ -1311,9 +1312,13 @@ cho 26 instance chúng giải được.
 
 Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance, qua đó làm rõ
 các chênh lệch về tổng thời gian. SAT-inc-O nhanh hơn cả Gurobi lẫn CPLEX MIP
-trên cả 30 instance, nhanh hơn CPLEX CP trên 21 instance và nhanh hơn CP-SAT trên
-16 instance. Tổng thời gian nhỏ hơn của CPLEX CP đến từ hai instance Roszieg khó
-nhất.
+trên cả 30 instance. So với các bộ giải CP, phần lớn instance chỉ mất dưới một
+giây với mọi phương pháp. SAT-inc-O nhanh hơn CPLEX CP trên 21 instance và nhanh
+hơn CP-SAT trên 16, nhưng phần lớn các chênh lệch này dưới $5\%$ hoặc $0{,}05$\,s.
+Chỉ tính các chênh lệch lớn hơn, nó nhanh hơn CP-SAT trên 3 instance và chậm hơn
+trên 9, chủ yếu ở Mansoor, Mitchell và các instance Roszieg nhỏ, nơi CP-SAT cần
+dưới $0{,}3$\,s. Tổng thời gian nhỏ hơn của CPLEX CP đến từ hai instance Roszieg
+khó nhất.
 
 \begin{table}[H]
 \caption{Tập nhỏ: số instance giải tối ưu và tổng thời gian (s) trên các instance đó, theo họ.}
@@ -1361,7 +1366,7 @@ Hai họ phương pháp vì vậy bổ sung cho nhau. SAT và MaxSAT mạnh hơn
 Phương pháp lai tận dụng sự bổ sung này. Nó chứng minh đúng 16 tối ưu như SAT-inc-O
 (12 trong số đó ngay ở pha CP-SAT), trả về lời giải trên cả 50 instance, và đạt đỉnh
 tốt nhất đã biết trên 16 trong 33 instance chưa giải được, nhiều hơn mọi phương pháp
-đơn lẻ. Pha SAT cải thiện lời giải của CP-SAT trên 19 instance. Cái giá là thời gian
+một luồng khác. Pha SAT cải thiện lời giải của CP-SAT trên 19 instance. Cái giá là thời gian
 trên các instance đã giải: tổng cộng $605{,}8$\,s trên 16 tối ưu, so với $245{,}9$\,s
 của SAT-inc-O, vì pha CP-SAT dùng tới $60$\,s trước khi SAT bắt đầu. Xét từng
 instance, phương pháp lai trả về đỉnh thấp hơn CP-SAT trên 12 instance và cao hơn
@@ -1508,7 +1513,7 @@ vốn chỉ tìm được lời giải trên 11 instance:
 \item Khi heuristic thất bại (Warnecke, Lutz3-1, Lutz3-8 và Barthol2), các phương
   pháp dựa trên SAT phần lớn cũng thất bại. SAT-inc-O tìm được lời giải trên 2
   trong 9 instance này, SAT-iter-O và MaxHS trên 4. Không phương pháp nào tìm được
-  lời giải trên bốn instance Barthol2 có $32$ đến $51$ trạm.
+  lời giải trên bốn trong năm instance Barthol2 (trừ Barthol2-6).
 \item Khi heuristic thành công, SAT-inc-O tìm được đỉnh thấp hơn heuristic trên cả
   11 instance, SAT-iter-O trên 9. Ngược lại, EvalMaxSAT và MaxHS trả lại nguyên lời
   giải heuristic trên lần lượt 8 và 6 instance. Điều này khẳng định rằng các bộ giải
@@ -1709,8 +1714,7 @@ Các kết quả chính như sau:
   cận dưới tốt nhất $\LB^*$ $2{,}1\%$, và khi chu kỳ dài.
 \item Chạy CP-SAT trước rồi chuyển lời giải và cận của nó sang SAT tăng dần giữ nguyên
   16 tối ưu trên tập vừa và cho đỉnh tốt nhất đã biết trên 33 trong 50 instance cỡ
-  vừa, nhiều hơn mọi phương pháp khác, dù chênh lệch so với CP-SAT không có ý nghĩa
-  thống kê.
+  vừa, so với 30 của CP-SAT, dù chênh lệch này không có ý nghĩa thống kê.
 \item ILP chỉ số theo thời gian không mở rộng được ra ngoài các instance nhỏ, dù với
   Gurobi hay CPLEX.
 \end{itemize}
@@ -1793,6 +1797,9 @@ OR-Tools CP-SAT \cite{ortools} & 9.15 & baseline CP & API Python\\
 \rowsep
 cnsplots \cite{cnsplots}, matplotlib, pandas & 0.8.0, 3.11, 2.3 & hình và bảng
   của Mục~\ref{sec:exp} & gọi từ các script phân tích của nhóm\\
+\rowsep
+SciPy & 1.18 & các kiểm định ghép cặp ở Mục~\ref{sec:exp-stats} & gọi từ các
+  script phân tích\\
 \rowsep
 NumPy, psutil & 2.4, 7.2 & mảng; giới hạn bộ nhớ của bộ chạy benchmark & API
   Python\\
