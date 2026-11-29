@@ -69,6 +69,8 @@ def solve_cpsat(inst: Instance, time_limit: float = 600.0, threads: int = 1,
         res.lower_bound = int(solver.BestObjectiveBound())
     elif status == cp_model.INFEASIBLE:
         res.status = INFEASIBLE
+    elif status == cp_model.UNKNOWN:
+        res.lower_bound = int(solver.BestObjectiveBound())    # used by the hybrid method
     res.time = time.perf_counter() - t0
     return res
 

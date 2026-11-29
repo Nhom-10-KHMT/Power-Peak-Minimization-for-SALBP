@@ -59,8 +59,8 @@ def main() -> None:
         verify(inst, partial.solution)
         d = partial.to_dict()
         d["method"], d["partial"] = args.method, True
-        d["stats"] = dict(d["stats"], n=inst.n, m=inst.m, c=inst.c, time_limit=args.time_limit,
-                          **bound_stats)
+        d["stats"] = dict(bound_stats, **d["stats"])
+        d["stats"].update(n=inst.n, m=inst.m, c=inst.c, time_limit=args.time_limit)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(d), encoding="utf-8")
 
@@ -84,8 +84,8 @@ def main() -> None:
         except VerificationError as e:
             res.status = ERROR
             res.stats["error"] = f"verification failed: {e}"
-    res.stats.update({"n": inst.n, "m": inst.m, "c": inst.c, "time_limit": args.time_limit,
-                      **bound_stats})
+    res.stats = dict(bound_stats, **res.stats)
+    res.stats.update(n=inst.n, m=inst.m, c=inst.c, time_limit=args.time_limit)
 
     text = json.dumps(res.to_dict())
     if args.out:

@@ -47,6 +47,7 @@ salb3pm/                     thư viện (cài bằng `pip install -e .`, xem py
   encoding/amo.py            AMO/EO: CardEnc của PySAT + commander, product tự cài
   encoding/power.py          ràng buộc công suất bằng PBEnc, đỉnh unary / binary
   models/sat_inc.py          SAT incremental (Thuật toán 1)
+  models/hybrid.py           CP-SAT tìm lời giải khởi đầu, SAT gia tăng với mã hóa thứ tự chứng minh tối ưu
   models/sat_iter.py         SAT lặp với mệnh đề cắt (Py et al. 2024)
   models/maxsat.py           MaxSAT unary/binary (Zheng et al. 2024): RC2 hoặc solver ngoài
   models/external.py         gọi solver MaxSAT ngoài qua WSL (EvalMaxSAT, MaxHS): ghi WCNF, đọc kết quả

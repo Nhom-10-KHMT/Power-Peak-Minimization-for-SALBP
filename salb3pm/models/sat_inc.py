@@ -23,23 +23,44 @@ from ._satutil import is_interruptible, timed_solve
 def solve_sat_inc(inst: Instance, time_limit: float = 600.0, encoding: str = "direct", amo: str = "seqcounter",
                   pb: str = "binmerge", sat_solver: str = "cadical195",
                   method_name: str = "sat-inc", on_incumbent=None, ub_mode: str = "best",
+                  *, initial_result: SolveResult | None = None, ub: int | None = None, phases=None,
+                  t0: float | None = None,
                   **_) -> SolveResult:
-    """ub_mode="old" uses only the m-largest bound UB_old (ablation of the heuristic UB)."""
-    t0 = time.perf_counter()
-    lb = lower_bound(inst)
-    ub = upper_bounds(inst)["m_largest"] if ub_mode == "old" else upper_bound(inst)
+    """Search with the given lower bound and incumbent when an initial result is supplied.
+
+    ub_mode="old" uses only the m-largest bound UB_old (ablation of the heuristic UB).
+    """
+    build_start = time.perf_counter()
+    if t0 is None:
+        t0 = build_start
+    res = initial_result
+    if res is None:
+        res = SolveResult(method=method_name, instance=inst.name, lower_bound=lower_bound(inst))
+    lb = res.lower_bound
+    if ub is None:
+        ub = upper_bounds(inst)["m_largest"] if ub_mode == "old" else upper_bound(inst)
     enc = make_encoding(inst, encoding, amo)
     peak = UnaryPeak(enc, lb, ub, pb=pb)
-    build_time = time.perf_counter() - t0
-    res = SolveResult(method=method_name, instance=inst.name, lower_bound=lb,
-                      stats={"n_vars": enc.pool.top, "n_clauses": len(enc.clauses) + len(peak.clauses),
-                             "build_time": round(build_time, 3), "encoding": encoding, "amo": amo, "pb": pb,
-                             "sat_solver": sat_solver, "sat_calls": 0, "ub": ub, "ub_mode": ub_mode})
+    if lb < ub and res.peak == ub:
+        peak.clauses.append(peak.at_most(ub - 1))
+    build_time = time.perf_counter() - build_start
+    res.stats.update(n_vars=enc.pool.top, n_clauses=len(enc.clauses) + len(peak.clauses),
+                     build_time=round(build_time, 3), encoding=encoding, amo=amo, pb=pb,
+                     sat_solver=sat_solver, sat_calls=0, ub=ub, ub_mode=ub_mode)
 
+    deadline = t0 + time_limit
     interruptible = is_interruptible(sat_solver)
     with Solver(name=sat_solver, bootstrap_with=enc.clauses + peak.clauses) as solver:
+        if phases is not None:
+            literals = phases(enc)
+            try:
+                solver.set_phases(literals)
+            except (AttributeError, NotImplementedError):
+                res.stats["phases"] = False
+            else:
+                res.stats["phases"] = True
         while True:
-            answer = timed_solve(solver, time_limit - (time.perf_counter() - t0), interruptible)
+            answer = timed_solve(solver, deadline - time.perf_counter(), interruptible)
             res.stats["sat_calls"] += 1
             if answer is True:
                 sol = enc.decode(solver.get_model())

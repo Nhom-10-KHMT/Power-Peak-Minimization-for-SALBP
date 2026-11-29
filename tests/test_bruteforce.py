@@ -30,7 +30,8 @@ from salb3pm.solution import Solution, VerificationError, verify
 
 N_INSTANCES = 30
 METHODS = ["sat-iter", "sat-iter-shrink", "sat-inc", "sat-inc-order", "sat-iter-order",
-           "maxsat-unary-rc2", "maxsat-bin-rc2", "maxsat-bin-order-rc2", "cpsat"]
+           "maxsat-unary-rc2", "maxsat-bin-rc2", "maxsat-bin-order-rc2", "cpsat",
+           "hybrid-cpsat-sat-inc-order"]
 
 
 def random_instance(rng: random.Random, k: int) -> Instance:
@@ -82,7 +83,8 @@ def check_against_bruteforce(methods):
         if heur is not None:
             assert verify(inst, heur) >= opt
         for method in methods:
-            res = get_method(method)(inst, time_limit=30)
+            time_limit = 5 if method == "hybrid-cpsat-sat-inc-order" else 30
+            res = get_method(method)(inst, time_limit=time_limit)
             assert res.status == OPTIMAL, f"{method} on {inst} : status {res.status}"
             assert verify(inst, res.solution) == res.peak == opt, \
                 f"{method} on {inst}: peak {res.peak}, brute force {opt}"
