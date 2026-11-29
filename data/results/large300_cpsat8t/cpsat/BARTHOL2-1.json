@@ -1,0 +1,1 @@
+{"method": "cpsat", "instance": "BARTHOL2-1", "status": "TO", "peak": null, "lower_bound": 1409, "time": 300.552, "solution": null, "stats": {"lb_used": 1406, "lb_energetic": 1406, "ub_used": 2202, "ub_mlargest": 2202, "ub_heuristic": null, "build_time": 0.486, "threads": 8, "n": 148, "m": 51, "c": 84, "time_limit": 300.0}}

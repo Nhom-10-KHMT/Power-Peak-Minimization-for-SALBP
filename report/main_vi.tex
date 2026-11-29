@@ -1367,6 +1367,19 @@ của SAT-inc-O, vì pha CP-SAT dùng tới $60$\,s trước khi SAT bắt đầ
 instance, phương pháp lai trả về đỉnh thấp hơn CP-SAT trên 12 instance và cao hơn
 trên 9, chênh lệch không có ý nghĩa thống kê (Mục~\ref{sec:exp-stats}).
 
+Mọi lượt chạy ở trên đều dùng một luồng. Để đo cái giá của điều này với CP-SAT,
+chúng tôi chạy thêm CP-SAT với $8$ luồng (portfolio song song mặc định của nó) trên
+tập vừa và tập lớn, với cùng các giới hạn. Trên tập vừa, nó chứng minh cùng số tối
+ưu (13; thêm WEE-MAG-1 và mất BUXEY-5) và có thời gian phạt gần như bằng ($446{,}0$\,s
+so với $449{,}3$\,s). Đỉnh của nó tốt hơn: thấp hơn so với một luồng trên 14 instance
+và cao hơn trên 2 (kiểm định dấu, $p=0{,}004$), và nó đạt đỉnh tốt nhất đã biết của
+các lượt chạy một luồng trên 21 trong 33 instance chưa giải được, so với 14 khi chạy
+một luồng và 16 của phương pháp lai, với đỉnh tốt nhất mới trên 7 instance. Trên các
+instance dễ, nó chậm hơn, tới $6$ lần trên các instance WEE-MAG, do chi phí của
+portfolio. Như vậy, thêm luồng làm CP-SAT thành một heuristic tốt hơn chứ không
+chứng minh tối ưu tốt hơn, và khoảng cách với SAT-inc-O về chứng minh tối ưu vẫn
+còn.
+
 \begin{table}[H]
 \caption{Tập vừa: số instance giải tối ưu và tổng thời gian (s) trên các instance đó, theo họ.
 SAT-inc-O đại diện cho các phương pháp SAT/MaxSAT.}
@@ -1508,7 +1521,9 @@ $300$\,s, nên phương pháp lai trả về lời giải trên 14 instance so v
 Pha SAT cải thiện đỉnh của CP-SAT trên năm instance (một đơn vị trên Lutz3-1,
 Lutz3-5, Lutz3-12 và Tonge70-7, từ 588 xuống 579 trên Tonge70-1) nhưng không chứng
 minh được tối ưu nào, và phương pháp lai đạt đỉnh tốt nhất đã biết trên 6 instance,
-so với 12 của CP-SAT.
+so với 12 của CP-SAT. Với $8$ luồng, CP-SAT chứng minh cùng hai tối ưu và tìm được lời
+giải trên cùng 16 instance. Đỉnh của nó thấp hơn so với một luồng trên 7 instance và
+cao hơn trên 1, với đỉnh tốt nhất đã biết mới trên 4 trong 18 instance chưa giải được.
 
 \begin{table}[H]
 \caption{Tập lớn (20 instance, $300$\,s, $5$\,GB). OPT: số instance chứng minh
@@ -1644,8 +1659,11 @@ khẳng định, rằng cách mô hình hóa quan trọng hơn bộ giải.
   tiếp không được chạy trên tập lớn và tập chu kỳ dài, và phương pháp lai không được
   chạy trên tập chu kỳ dài. Phương pháp lai dùng tỉ lệ chia thời gian cố định
   ($20\%$ cho CP-SAT), chưa được tinh chỉnh.
-\item Mọi bộ giải chạy trên một luồng. Điều này bất lợi cho CP-SAT, vốn mặc định tìm
-  kiếm bằng một portfolio song song.
+\item Trong các lượt chạy chính, mọi bộ giải chạy trên một luồng. Điều này bất lợi
+  cho CP-SAT, vốn mặc định tìm kiếm bằng một portfolio song song. Với $8$ luồng,
+  CP-SAT tìm được đỉnh tốt hơn trên tập vừa và tập lớn nhưng không chứng minh thêm
+  tối ưu nào (Mục~\ref{sec:exp-baselines}); các bộ giải khác không được chạy với nhiều
+  luồng hơn.
 \item MaxHS và EvalMaxSAT chạy trong WSL và đọc file WCNF từ hệ thống file của
   Windows (\texttt{/mnt/c}), và thời gian truyền này tính vào giới hạn thời gian của
   chúng. Tốc độ truyền chỉ khoảng $5$--$7$\,MB/s (đo khi các lượt chạy khác đang

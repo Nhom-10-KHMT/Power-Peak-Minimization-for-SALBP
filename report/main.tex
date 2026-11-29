@@ -1418,6 +1418,19 @@ $60$\,s before SAT starts. Instance by instance, the hybrid returns a lower peak
 than CP-SAT on 12 instances and a higher one on 9, which is not significant
 (Section~\ref{sec:exp-stats}).
 
+All the runs above use one thread. To measure what this costs CP-SAT, we also ran
+it with $8$ threads (its default parallel portfolio) on the medium and large sets,
+with the same limits. On the medium set, it proves the same number of optima (13;
+it gains WEE-MAG-1 and loses BUXEY-5) and has nearly the same PAR-2 ($446.0$\,s
+against $449.3$\,s). Its peaks are better: lower than with one thread on 14
+instances and higher on 2 (sign test, $p=0.004$), and it reaches the best known
+peak of the single-thread runs on 21 of the 33 unsolved instances, against 14
+with one thread and 16 for the hybrid, with a new best peak on 7. On easy
+instances it is slower, by a factor of up to $6$ on the WEE-MAG instances, because
+of the overhead of the portfolio. More threads thus make CP-SAT a better
+heuristic but not a better prover, and the gap with SAT-inc-O in proving
+optimality remains.
+
 \begin{table}[H]
 \caption{Medium set: number of instances solved to optimality and cumulative
 time (s) on those instances, per family. SAT-inc-O represents the SAT/MaxSAT
@@ -1561,6 +1574,9 @@ CP-SAT. Its SAT phase improves the CP-SAT peak on five instances (by one unit
 on Lutz3-1, Lutz3-5, Lutz3-12 and Tonge70-7, from 588 to 579 on Tonge70-1) but
 proves no optimum, and the hybrid
 reaches the best known peak on 6 instances, against 12 for CP-SAT.
+With $8$ threads, CP-SAT proves the same two optima and finds a solution on the
+same 16 instances. Its peak is lower than with one thread on 7 instances and higher
+on 1, with a new best known peak on 4 of the 18 unsolved instances.
 
 \begin{table}[H]
 \caption{Large set (20 instances, $300$\,s, $5$\,GB). \#OPT: number of instances
@@ -1705,8 +1721,10 @@ limitations in mind:
   configurations were not run on the large and long-horizon sets, and the
   hybrid method was not run on the long-horizon set. The hybrid uses a fixed
   split of the time ($20\%$ for CP-SAT), which was not tuned.
-\item All solvers run on one thread. This handicaps CP-SAT, whose default search
-  is a parallel portfolio.
+\item All solvers run on one thread in the main runs. This handicaps CP-SAT, whose
+  default search is a parallel portfolio. With $8$ threads, CP-SAT finds better
+  peaks on the medium and large sets but proves no more optima
+  (Section~\ref{sec:exp-baselines}); the other solvers were not run with more threads.
 \item MaxHS and EvalMaxSAT run in WSL and read the WCNF file from the Windows
   file system (\texttt{/mnt/c}), and this transfer counts towards their time
   limit. This transfer runs at only about $5$--$7$\,MB/s (measured while other
