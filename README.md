@@ -163,3 +163,7 @@ Python gọi MaxHS qua lệnh trong biến môi trường `SALB3PM_MAXHS`, mặc
 - MaxHS phải tự dừng bằng `-cpu-lim`: kill `wsl.exe` không kill được tiến trình bên trong WSL.
 - Khi hết giờ, MaxHS in `s UNKNOWN` cùng model tốt nhất (`-printBstSoln`) → kết quả được ghi là FEAS.
 - Đừng chạy `maxhs` không có file đầu vào: nó sẽ chờ đọc stdin.
+
+## Giấy phép
+
+Mã nguồn, giá trị công suất sinh ra và kết quả thực nghiệm phát hành theo giấy phép MIT ([LICENSE](LICENSE)). Dữ liệu SALBP-1 gốc trong `data/raw/` (Scholl 1993; Otto et al. 2013) thuộc về các tác giả gốc, chỉ được kèm theo để tái lập kết quả.

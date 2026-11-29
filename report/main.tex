@@ -97,14 +97,12 @@ time-indexed integer program, a sequence of SAT problems with conflict cuts, or 
 weighted MaxSAT model. They rely on weak bounds on the peak and generate CNF
 formulas with millions of clauses, and, to our knowledge, they have not been
 compared with constraint programming (CP).
-
 This report develops exact SAT- and MaxSAT-based approaches for SALB3PM: a
 modular CNF encoding with an order-encoding variant that removes the quadratic
 dependence on the cycle time of the largest clause families, pseudo-Boolean (PB)
 encodings of the power constraint via PySAT, an energetic lower bound and a
 heuristic upper bound, and three optimization schemes (iterative SAT,
 incremental SAT and weighted MaxSAT solved with RC2, MaxHS and EvalMaxSAT).
-
 The methods are evaluated on 142 instances derived from the 1993 and 2013
 SALBP-1 benchmarks under a 300\,s time limit. The heuristic upper bound reduces
 the mean gap to the optimum from $50.2\%$ to $8.4\%$, and order encoding reduces
@@ -700,7 +698,7 @@ Proposition~\ref{prop:lb} proves the bound.
 the $m$ largest $w_i$ is an upper bound \cite{zheng2024maxsat}, denoted
 $\UB_{\mathrm{old}}$. We set $\UB_{\mathrm{new}}=\min(\UB_{\mathrm{old}},p_H)$,
 where $p_H$ is the peak of a solution built by a randomized constructive
-heuristic.
+heuristic (Lemma~\ref{lem:ubold} proves both bounds).
 
 The heuristic has three steps:
 \begin{enumerate}
@@ -954,11 +952,15 @@ are listed in the instance catalog.
 Every returned solution is checked by an independent verifier. The optima
 reported by different methods were cross-checked, and no disagreement was found.
 
-Each run is assigned one of three statuses:
+Each run is assigned one of three statuses, matching the outcomes of
+Algorithm~\ref{alg:inc}:
 \begin{itemize}
-\item \textsc{Opt}: the method proves optimality;
-\item \textsc{Feas}: the method returns a solution without a proof of optimality;
-\item \textsc{None}: no solution, because of the time or memory limit.
+\item \textsc{Opt} (\textsc{Optimal}): the method proves optimality;
+\item \textsc{Feas} (\textsc{Feasible}): the method returns a solution without a
+  proof of optimality;
+\item \textsc{TO} (\textsc{Timeout}): no solution within the limits. On the
+  large and long-horizon sets, the tables split this status into \#TO (time
+  limit) and \#MEM (memory limit).
 \end{itemize}
 PAR-2 is the mean runtime in which each unsolved run counts as twice the time
 limit.
@@ -1217,7 +1219,7 @@ Roszieg instances.
 
 \begin{table}[H]
 \caption{SAT/MaxSAT methods on the small set. \#OPT: number of instances proved
-optimal; \#FEAS: number of instances with a feasible solution only; \#none: number
+optimal; \#FEAS: number of instances with a feasible solution only; \#TO: number
 of instances without any solution (time or memory limit); PAR-2 (s): mean time,
 with unsolved runs counted as twice the limit; gap FEAS: mean gap
 $(\text{peak}-\text{bound})/\text{peak}$ of the FEAS runs (--: no FEAS run).}
@@ -1256,7 +1258,7 @@ these instances drops from $603.4$\,s to $245.9$\,s.
 Since the four leading configurations cannot be separated by the number of optima
 or by PAR-2, we choose the representative by the quality of its solutions on the
 instances left unsolved. SAT-inc-O returns a solution on all 50 instances
-(\#none $=0$, like MS-bin-O with MaxHS but unlike SAT-inc and MS-bin-O with
+(\#TO $=0$, like MS-bin-O with MaxHS but unlike SAT-inc and MS-bin-O with
 EvalMaxSAT), it has the smallest mean gap of its \textsc{Feas} runs ($3.6\%$, against $4.2$--$9.6\%$),
 and it reaches the best known peak on 11 unsolved instances, against 7 for
 SAT-inc and at most 2 for the MaxSAT models (point (iii) below). We therefore use
@@ -1312,8 +1314,14 @@ CP-SAT. Over all instances, the total time is $64.8$\,s for SAT-inc-O, $78.6$\,s
 for CPLEX CP and $215.9$\,s for CP-SAT (and $119.2$\,s for SAT-inc). Since
 SAT-inc-O was run separately and only once, the gap to CPLEX CP is within the
 range of run-to-run variation and does not establish a ranking. Gurobi and CPLEX MIP need $172.4$\,s and
-$176.1$\,s for the 26 instances they solve. Figure~\ref{fig:scatter} compares the
-running times instance by instance.
+$176.1$\,s for the 26 instances they solve.
+
+Figure~\ref{fig:scatter} compares the running times instance by instance, and it
+qualifies the totals. SAT-inc-O is faster than Gurobi and CPLEX MIP on all 30
+instances and faster than CPLEX CP on 23. Against CP-SAT, however, it is faster
+on only 13 instances: CP-SAT solves most of the easy instances in a few
+hundredths of a second, and its larger total comes from the Roszieg instances
+alone.
 
 \begin{table}[H]
 \caption{Small set: number of instances solved to optimality and cumulative
@@ -1400,7 +1408,7 @@ For each draw, the optimal values proved by different methods agree.
 
 \begin{table}[H]
 \caption{Medium set (50 instances) with three draws of the power values (seed
-2026 is the draw used in the rest of the report). \#OPT, \#none and PAR-2 as in
+2026 is the draw used in the rest of the report). \#OPT, \#TO and PAR-2 as in
 Table~\ref{tab:schemes}; best: number of instances on which the method returns
 the best peak among the three methods.}
 \label{tab:seeds}
@@ -1416,7 +1424,7 @@ Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
 2027 & 15 & 422.2 & 28 & 15 & 424.1 & 16 & 16 & 418.8 & 39\\
 2028 & 16 & 414.7 & 30 & 16 & 419.4 & 16 & 16 & 416.9 & 39\\
 \midrule
-\#none & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
+\#TO & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1426,8 +1434,11 @@ Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
 instances ($28\le n\le 148$); the results per instance are given in
 Table~\ref{tab:large-inst} (Appendix~\ref{app:inst}). The methods run are the
 two CP solvers, Gurobi and the three order-encoded configurations that prove 16
-optima on the medium set. CPLEX MIP and the direct encoding already failed on the
-medium set, so they are not run.
+optima on the medium set. CPLEX MIP proves only 2 optima on the medium set and
+exceeds the memory limit on 11 of its instances, so it is not run. SAT-inc with
+the direct encoding also proves 16 medium optima, but its formulas are $3.2$
+times larger on average (Table~\ref{tab:size-medium}) and grow with $m\,c^2$, so
+on this set we keep only its order-encoded counterpart SAT-inc-O.
 
 Optimality is out of reach. Only the two Heskia instances are solved: by both CP
 solvers and, for Heskia-2, by MS-bin-O with EvalMaxSAT.
@@ -1510,8 +1521,9 @@ the four sets.
 
 \begin{table}[H]
 \caption{Number of instances solved to optimality on the four sets ($300$\,s,
-seed 2026). --: not run on that set. $^a$SAT-iter on the small and medium sets,
-SAT-iter-O on the long-horizon set.}
+seed 2026). --: not run on that set. SAT-iter uses the direct encoding and the
+original cuts of \cite{py2024sat}; SAT-iter-O uses the order encoding and shrunk
+cuts.}
 \label{tab:overview}
 \centering
 \small
@@ -1521,7 +1533,8 @@ Method & Small (30) & Medium (50) & Large (20) & Long $c$ (42)\\
 \midrule
 SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
 SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
-SAT-iter$^a$ & \textbf{30} & 13 & -- & 23\\
+SAT-iter & \textbf{30} & 13 & -- & --\\
+SAT-iter-O & -- & -- & -- & 23\\
 MS-bin-O (MaxHS) & \textbf{30} & \textbf{16} & 0 & 17\\
 MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
 Gurobi & 26 & 7 & 0 & 0\\
@@ -1584,6 +1597,10 @@ limitations in mind:
   ($3600$\,s).
 \item The medium and large sets are stratified samples (50 of 72 and 20 of 58
   instances).
+\item Not every configuration was run on every set. In particular, SAT-iter-O,
+  the best SAT-based method on the long-horizon set, was not run on the medium
+  and large sets. On the medium set the iterative scheme was run only in its
+  original form (SAT-iter), and on the large set not at all.
 \item All solvers run on one thread. This handicaps CP-SAT, whose default search
   is a parallel portfolio.
 \item The memory limit ($3$--$5$\,GB) affects the time-indexed ILP. On the
@@ -1654,7 +1671,9 @@ There are five directions for future work:
 \noindent The source code, the generated instances (with their seeds), the raw results
 used in this report and the scripts that produce the tables and figures are available at
 \url{https://github.com/Nhom-10-KHMT/Power-Peak-Minimization-for-SALBP.git}.
-The figures were produced with cnsplots \cite{cnsplots}.\par
+The code is released under the MIT license; the SALBP data sets remain the
+property of their original authors. The figures were produced with cnsplots
+\cite{cnsplots}.\par
 \endgroup
 
 \section*{Declaration of third-party components}
@@ -1854,21 +1873,37 @@ $\LB$ in \eqref{eq:lb} is a valid lower bound on the optimal power peak.
 \end{pitems}
 \end{prf}
 
+\begin{lem}\label{lem:ubold}
+Every solution has $\Wpeak\le\UB_{\mathrm{old}}$, the sum of the $m$ largest
+$w_i$. Hence $\UB=\min(\UB_{\mathrm{old}},p_H)$ is an upper bound on the optimal
+peak, and if the instance is feasible, some solution has peak at most $\UB$.
+\end{lem}
+\begin{prf}
+At any period $t$, the tasks of one station do not overlap, so at most one task
+per station is active and at most $m$ tasks are active in total. Their power is
+at most the sum of the $m$ largest $w_i$. The value $p_H$ is the peak of the
+heuristic solution, so the optimal peak is at most $p_H$ as well.
+\end{prf}
+
 \begin{lem}\label{lem:unary}
 Let $F$ be a satisfiable formula equivalent to $\comp{core}\wedge\comp{pre}$ in
 the sense of Propositions~\ref{prop:direct} and~\ref{prop:order}, and
-$\LB\le K<\UB$. Then $F\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}$\wedge\neg
-U_{K+1}$ is satisfiable iff there is a solution with peak at most $K$.
+$\LB\le K\le\UB$. Then $F\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}$\wedge
+\Psi_K$ is satisfiable iff there is a solution with peak at most $K$, where
+$\Psi_K$ is the unit clause $\neg U_{K+1}$ if $K<\UB$ and the empty conjunction
+if $K=\UB$.
 \end{lem}
 \begin{prf}
-\pstep{($\Leftarrow$)} For a solution of peak $p\le K$, set $U_k$ true iff
-$k\le p$. Then \eqref{eq:umono} holds, $\neg U_{K+1}$ holds, and
-$\sum_k\neg U_k=\UB-p$, so \eqref{eq:upow} reads $\sum_iw_iA_{i,t}\le p$, true
-for every $t$.
+\pstep{($\Leftarrow$)} Take a solution of peak $p\le K$. By
+Proposition~\ref{prop:lb}, $p\ge\LB$, so we may set $U_k$ true iff $k\le p$ for
+$k\in\{\LB+1,\dots,\UB\}$. Then \eqref{eq:umono} holds, $\Psi_K$ holds since
+$p\le K$, and $\sum_k\neg U_k=\UB-p$, so \eqref{eq:upow} reads
+$\sum_iw_iA_{i,t}\le p$, true for every $t$.
 
 \pstep{($\Rightarrow$)} By \eqref{eq:umono} the true $U_k$ form a prefix
-$\LB+1,\dots,\LB+r$ with $\LB+r\le K$ because of $\neg U_{K+1}$. Then
-\eqref{eq:upow} gives $\sum_iw_iA_{i,t}\le\LB+r\le K$ for every $t$, and the
+$\LB+1,\dots,\LB+r$, and $\LB+r\le K$ (because of $\neg U_{K+1}$ if $K<\UB$,
+and because $\LB+r\le\UB$ otherwise). Then $\sum_k\neg U_k=\UB-\LB-r$, and
+\eqref{eq:upow} gives $\sum_iw_iA_{i,t}\le\LB+r\le K$ for every $t$, so the
 decoded solution has peak at most $K$.
 \end{prf}
 
@@ -1878,10 +1913,9 @@ has minimum power peak.
 \end{prop}
 \begin{prf}
 \begin{pitems}
-\item \emph{Start.} Since $\UB$ is the peak of a solution or the sum of the $m$
-  largest powers, the initial formula is satisfiable whenever the instance is
-  feasible (by Lemma~\ref{lem:unary} with $K=\UB$, the constraint being
-  vacuous).
+\item \emph{Start.} By Lemma~\ref{lem:ubold}, a feasible instance has a
+  solution of peak at most $\UB$, so the initial formula is satisfiable
+  (Lemma~\ref{lem:unary} with $K=\UB$).
 \item \emph{Invariant.} After the iterations with peaks $p_1>p_2>\dots>p_r$, the
   solver contains the unit clauses $\neg U_{p_1},\dots,\neg U_{p_r}$, which, by
   \eqref{eq:umono}, are equivalent to $\neg U_{p_r}$. By

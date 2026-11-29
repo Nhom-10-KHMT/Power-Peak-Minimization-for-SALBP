@@ -54,6 +54,30 @@ def label(m: str) -> str:
     return LABELS.get(m, m)
 
 
+# Fixed colour / marker / line style per method: a method looks the same in every figure,
+# and no two curves of one figure share a style (10 curves exceed one colour cycle).
+_C = ["#d62728", "#1f77b4", "#2ca02c", "#9467bd", "#ff7f0e", "#8c564b", "#e377c2",
+      "#17becf", "#7f7f7f", "#bcbd22"]
+STYLE = {
+    "sat-inc-order": (_C[0], "o", "-"), "sat-inc": (_C[1], "s", "-"),
+    "sat-inc-glucose": (_C[1], "D", "--"), "sat-iter": (_C[2], "^", "-"),
+    "sat-iter-order": (_C[2], "v", "--"), "sat-iter-shrink": (_C[2], "<", ":"),
+    "maxsat-bin-rc2": (_C[3], "o", "--"), "maxsat-unary-rc2": (_C[4], "s", "--"),
+    "maxsat-bin-order-rc2": (_C[3], "v", ":"),
+    "maxsat-bin-order-maxhs": (_C[5], "D", "-"), "maxsat-bin-maxhs": (_C[5], "x", "--"),
+    "maxsat-unary-maxhs": (_C[5], "+", ":"),
+    "maxsat-bin-order-evalmaxsat": (_C[6], "^", "-"), "maxsat-bin-evalmaxsat": (_C[6], "x", "--"),
+    "maxsat-unary-evalmaxsat": (_C[7], "P", ":"),
+    "gurobi": (_C[8], "s", "-"), "cplex-mip": (_C[9], "D", "-"),
+    "cplex-cp": (_C[1], "^", "-"), "cpsat": (_C[2], "v", "-"),
+}
+
+
+def style(m: str) -> dict:
+    color, marker, ls = STYLE.get(m, ("black", "o", "-"))
+    return {"color": color, "marker": marker, "ls": ls}
+
+
 def tex(s: str) -> str:
     return s.replace("_", "\\_").replace("&", "\\&")
 
@@ -98,8 +122,8 @@ def cactus(by_m, methods, tl: float, path: Path, legend_loc: str = "upper left")
     fig, ax = plt.subplots(figsize=(6.4, 3.4) if legend_loc == "outside" else (4.6, 3.4))
     for m in sorted(methods, key=lambda m: rank_key(by_m[m].values(), tl)):
         times = sorted(r["time"] for r in by_m[m].values() if r["status"] == "OPT")
-        ax.plot(range(1, len(times) + 1), times, marker="o", ms=2.5, label=f"{label(m)} ({len(times)})",
-                lw=1.3)
+        ax.plot(range(1, len(times) + 1), times, ms=3, label=f"{label(m)} ({len(times)})",
+                lw=1.2, **style(m))
     ax.set_yscale("log")
     ax.set_xlabel("#instances solved to optimality")
     ax.set_ylabel("time (s)")
@@ -177,7 +201,7 @@ def tab_schemes(by_m, tl: float) -> str:
     best_opt = max(s[1] for s in stats)
     best_par = min(s[4] for s in stats)
     lines = ["\\begin{tabular}{lrrrrr}", "\\toprule",
-             "Method & \\#OPT & \\#FEAS & \\#none & PAR-2 (s) & gap FEAS (\\%)\\\\", "\\midrule"]
+             "Method & \\#OPT & \\#FEAS & \\#TO & PAR-2 (s) & gap FEAS (\\%)\\\\", "\\midrule"]
     for m, o, fe, no, p, g in stats:
         o_s = f"\\textbf{{{o}}}" if o == best_opt else str(o)
         p_s = f"\\textbf{{{p:.1f}}}" if p == best_par else f"{p:.1f}"
@@ -204,7 +228,7 @@ def tab_solvers(by_m, best: str, cat, tl: float) -> str:
         top = max(c[0] for c in cells)
         out = []
         for o, t in cells:
-            out.extend([f"\\textbf{{{o}}}" if o == top and top > 0 else str(o), f"{t:.1f}"])
+            out.extend([f"\\textbf{{{o}}}" if o == top and top > 0 else str(o), f"{t:.1f}" if o else "--"])
         return f"{name} & {len(names)} & " + " & ".join(out) + "\\\\"
 
     head = " & ".join(f"\\multicolumn{{2}}{{c}}{{{tex(label(m))}}}" for m in cols)
@@ -240,7 +264,7 @@ def main() -> None:
     cnsplots.setup_matplotlib()
 
     cactus(by_m, sat_ms, tl, FIG_DIR / f"cactus_sat{sfx}.pdf",
-           legend_loc="outside" if sfx == "_medium" else "upper left")
+           legend_loc="outside")
     cactus(by_m, [best] + [b for b in BASELINES if b in by_m], tl, FIG_DIR / f"cactus_all{sfx}.pdf",
            legend_loc="lower right")
     scatter(by_m, best, tl, FIG_DIR / f"scatter_baselines{sfx}.pdf")

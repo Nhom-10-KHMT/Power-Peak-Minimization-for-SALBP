@@ -98,14 +98,12 @@ chỉ số theo thời gian, một chuỗi bài toán SAT với mệnh đề c�
 MaxSAT có trọng số. Chúng dựa trên các cận yếu cho đỉnh, sinh ra công thức CNF
 hàng triệu mệnh đề, và theo hiểu biết của chúng tôi, chưa được so sánh với quy
 hoạch ràng buộc (CP).
-
 Báo cáo này phát triển các phương pháp chính xác dựa trên SAT và MaxSAT cho
 SALB3PM: một mã hóa CNF theo mô-đun kèm biến thể order encoding loại bỏ sự phụ
 thuộc bậc hai vào chu kỳ của các họ mệnh đề lớn nhất, mã hóa giả Boolean (PB) cho
 ràng buộc công suất qua PySAT, một cận dưới energetic và một cận trên từ heuristic,
 cùng ba lược đồ tối ưu (SAT lặp, SAT tăng dần và MaxSAT có trọng số giải bằng RC2,
 MaxHS và EvalMaxSAT).
-
 Các phương pháp được đánh giá trên 142 instance sinh từ các bộ benchmark SALBP-1
 năm 1993 và 2013, với giới hạn 300\,s. Cận trên heuristic giảm khoảng cách trung
 bình tới tối ưu từ $50{,}2\%$ xuống $8{,}4\%$, và order encoding giảm số mệnh đề
@@ -681,7 +679,8 @@ cận này.
 \paragraph{Cận trên.} Tối đa $m$ công việc chạy đồng thời, nên tổng $m$ giá trị
 $w_i$ lớn nhất là một cận trên \cite{zheng2024maxsat}, ký hiệu
 $\UB_{\mathrm{old}}$. Chúng tôi đặt $\UB_{\mathrm{new}}=\min(\UB_{\mathrm{old}},p_H)$,
-với $p_H$ là đỉnh của lời giải do một heuristic xây dựng ngẫu nhiên tạo ra.
+với $p_H$ là đỉnh của lời giải do một heuristic xây dựng ngẫu nhiên tạo ra
+(Bổ đề~\ref{lem:ubold} chứng minh cả hai cận trên).
 
 Heuristic gồm ba bước:
 \begin{enumerate}
@@ -927,11 +926,15 @@ Mọi lời giải trả về đều được kiểm tra bởi một bộ kiểm
 tối ưu do các phương pháp khác nhau báo cáo được đối chiếu chéo, và không có mâu
 thuẫn nào.
 
-Mỗi lượt chạy được xếp vào một trong ba trạng thái:
+Mỗi lượt chạy được xếp vào một trong ba trạng thái tương ứng với kết quả trả về
+của Thuật toán~\ref{alg:inc}.
 \begin{itemize}
-\item \textsc{Opt}: phương pháp chứng minh được tối ưu;
-\item \textsc{Feas}: phương pháp trả về lời giải nhưng chưa chứng minh tối ưu;
-\item \textsc{None}: không có lời giải, do hết thời gian hoặc vượt giới hạn bộ nhớ.
+\item \textsc{Opt} (\textsc{Optimal}). Phương pháp chứng minh được tính tối ưu.
+\item \textsc{Feas} (\textsc{Feasible}). Phương pháp trả về lời giải khả thi nhưng
+  chưa chứng minh được tính tối ưu.
+\item \textsc{TO} (\textsc{Timeout}). Phương pháp không tìm được lời giải trong
+  các giới hạn đã đặt. Các bảng cho tập lớn và tập chu kỳ dài tách trạng thái này
+  thành \#TO (hết thời gian) và \#MEM (vượt giới hạn bộ nhớ).
 \end{itemize}
 Thời gian phạt (PAR-2) là thời gian trung bình, trong đó mỗi lượt chưa giải được tính bằng gấp đôi giới hạn thời gian.
 
@@ -1165,7 +1168,7 @@ so với $4{,}0$\,s). Gần như toàn bộ chênh lệch nằm ở các instanc
 
 \begin{table}[H]
 \caption{Các phương pháp SAT/MaxSAT trên tập nhỏ. OPT: số instance chứng minh
-được tối ưu; FEAS: số instance chỉ có lời giải khả thi; NONE: số instance không có
+được tối ưu; FEAS: số instance chỉ có lời giải khả thi; TO: số instance không có
 lời giải nào (hết thời gian hoặc hết bộ nhớ); thời gian phạt (s): thời gian trung bình, với lượt
 chưa giải tính gấp đôi giới hạn; gap FEAS: khoảng cách trung bình
 $(\text{đỉnh}-\text{cận})/\text{đỉnh}$ của các lượt FEAS (--: không có lượt FEAS).}
@@ -1204,8 +1207,8 @@ $245{,}9$\,s.
 
 Vì bốn cấu hình dẫn đầu không phân biệt được bằng số tối ưu hay thời gian phạt,
 chúng tôi chọn cấu hình đại diện theo chất lượng lời giải trên các instance chưa
-giải được. SAT-inc-O trả về lời giải trên cả 50 instance (không có instance nào
-thiếu lời giải, giống MS-bin-O với MaxHS nhưng khác SAT-inc và MS-bin-O với
+giải được. SAT-inc-O trả về lời giải trên cả 50 instance (\#TO $=0$,
+giống MS-bin-O với MaxHS nhưng khác SAT-inc và MS-bin-O với
 EvalMaxSAT), có gap trung bình của các lần chạy FEAS nhỏ nhất ($3{,}6\%$, so với
 $4{,}2$--$9{,}6\%$), và đạt đỉnh tốt nhất đã biết trên 11 instance chưa giải được,
 so với 7 của SAT-inc và nhiều nhất 2 của các mô hình MaxSAT (ý (iii) bên dưới). Vì
@@ -1259,7 +1262,14 @@ tổng cộng $61{,}3$\,s, so với $74{,}8$\,s của CPLEX CP và $213{,}5$\,s 
 instance, tổng thời gian là $64{,}8$\,s với SAT-inc-O, $78{,}6$\,s với CPLEX CP và $215{,}9$\,s
 với CP-SAT (và $119{,}2$\,s với SAT-inc). Vì SAT-inc-O được chạy riêng và chỉ một lần,
 chênh lệch so với CPLEX CP nằm trong biến động giữa các lần chạy và không đủ để xếp hạng. Gurobi và CPLEX MIP cần $172{,}4$\,s và $176{,}1$\,s cho 26 instance chúng giải
-được. Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance.
+được.
+
+Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance, qua đó làm rõ
+các chênh lệch về tổng thời gian. SAT-inc-O nhanh hơn cả Gurobi lẫn CPLEX MIP
+trên cả 30 instance và nhanh hơn CPLEX CP trên 23 instance. So với CP-SAT,
+SAT-inc-O chỉ nhanh hơn trên 13 instance. CP-SAT giải phần lớn các instance dễ
+trong vài phần trăm giây. Tổng thời gian cao hơn của CP-SAT hoàn toàn đến từ
+các instance Roszieg.
 
 \begin{table}[H]
 \caption{Tập nhỏ: số instance giải tối ưu và tổng thời gian (s) trên các instance đó, theo họ.}
@@ -1342,7 +1352,7 @@ Với mỗi lần sinh, các giá trị tối ưu do các phương pháp khác n
 
 \begin{table}[H]
 \caption{Tập vừa (50 instance) với ba lần sinh công suất (seed 2026 là lần sinh dùng
-trong phần còn lại của báo cáo). \#OPT, \#none và PAR-2 như ở
+trong phần còn lại của báo cáo). \#OPT, \#TO và PAR-2 như ở
 Bảng~\ref{tab:schemes}; best: số instance mà phương pháp trả về đỉnh tốt nhất trong
 ba phương pháp.}
 \label{tab:seeds}
@@ -1358,7 +1368,7 @@ Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
 2027 & 15 & 422.2 & 28 & 15 & 424.1 & 16 & 16 & 418.8 & 39\\
 2028 & 16 & 414.7 & 30 & 16 & 419.4 & 16 & 16 & 416.9 & 39\\
 \midrule
-\#none & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
+\#TO & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1367,8 +1377,13 @@ Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
 \paragraph{Tập lớn.} Bảng~\ref{tab:large} cho kết quả trên 20 instance lớn
 ($28\le n\le 148$); kết quả theo từng instance nằm ở Bảng~\ref{tab:large-inst}
 (Phụ lục~\ref{app:inst}). Các phương pháp được chạy là hai bộ giải CP,
-Gurobi và ba cấu hình dùng order encoding chứng minh 16 tối ưu trên tập vừa. CPLEX
-MIP và mã hóa trực tiếp đã thất bại trên tập vừa, nên không được chạy.
+Gurobi và ba cấu hình dùng order encoding chứng minh 16 tối ưu trên tập vừa.
+CPLEX MIP chỉ chứng minh được tối ưu trên 2 instance của tập vừa và vượt giới
+hạn bộ nhớ trên 11 instance, nên không được chạy trên tập lớn. SAT-inc với mã
+hóa trực tiếp cũng chứng minh được tối ưu trên 16 instance của tập vừa, nhưng
+các công thức của nó có kích thước trung bình gấp $3{,}2$ lần
+(Bảng~\ref{tab:size-medium}) và tăng theo $m\,c^2$. Vì vậy, trên tập lớn chúng tôi
+chỉ giữ SAT-inc-O, phiên bản tương ứng dùng order encoding.
 
 Chứng minh tối ưu nằm ngoài tầm. Chỉ hai instance Heskia được giải: bởi cả hai bộ
 giải CP, và với Heskia-2, bởi MS-bin-O với EvalMaxSAT.
@@ -1449,7 +1464,8 @@ Bảng~\ref{tab:overview} tổng hợp số tối ưu của các phương pháp 
 
 \begin{table}[H]
 \caption{Số instance được giải tối ưu trên bốn tập ($300$\,s, seed 2026). --: không
-chạy trên tập đó. $^a$SAT-iter trên tập nhỏ và tập vừa, SAT-iter-O trên tập chu kỳ dài.}
+chạy trên tập đó. SAT-iter dùng mã hóa trực tiếp và các mệnh đề cắt gốc của
+\cite{py2024sat}. SAT-iter-O dùng order encoding và các mệnh đề cắt đã rút gọn.}
 \label{tab:overview}
 \centering
 \small
@@ -1459,7 +1475,8 @@ Phương pháp & Nhỏ (30) & Vừa (50) & Lớn (20) & Chu kỳ dài (42)\\
 \midrule
 SAT-inc & \textbf{30} & \textbf{16} & -- & --\\
 SAT-inc-O & \textbf{30} & \textbf{16} & 0 & 21\\
-SAT-iter$^a$ & \textbf{30} & 13 & -- & 23\\
+SAT-iter & \textbf{30} & 13 & -- & --\\
+SAT-iter-O & -- & -- & -- & 23\\
 MS-bin-O (MaxHS) & \textbf{30} & \textbf{16} & 0 & 17\\
 MS-bin-O (EvalMaxSAT) & \textbf{30} & \textbf{16} & 1 & 18\\
 Gurobi & 26 & 7 & 0 & 0\\
@@ -1517,6 +1534,10 @@ khẳng định, rằng cách mô hình hóa quan trọng hơn bộ giải.
 \begin{itemize}
 \item Giới hạn thời gian ($300$\,s) ngắn hơn của \cite{zheng2024maxsat} ($3600$\,s).
 \item Tập vừa và tập lớn là các mẫu phân tầng (50 trên 72 và 20 trên 58 instance).
+\item Phạm vi thử nghiệm thay đổi theo cấu hình. Cụ thể, SAT-iter-O, phương pháp
+  dựa trên SAT cho kết quả tốt nhất trên tập chu kỳ dài, không được chạy trên tập
+  vừa và tập lớn. Trên tập vừa, chúng tôi chỉ chạy lược đồ SAT lặp ở dạng gốc
+  (SAT-iter). Trên tập lớn, chúng tôi không chạy lược đồ này.
 \item Mọi bộ giải chạy trên một luồng. Điều này bất lợi cho CP-SAT, vốn mặc định tìm
   kiếm bằng một portfolio song song.
 \item Giới hạn bộ nhớ ($3$--$5$\,GB) ảnh hưởng tới ILP chỉ số thời gian. Trên tập
@@ -1580,6 +1601,8 @@ Có năm hướng phát triển:
 \noindent Mã nguồn, các instance đã sinh (kèm seed), kết quả thô dùng trong báo cáo và các
 script tạo bảng, hình có tại
 \url{https://github.com/Nhom-10-KHMT/Power-Peak-Minimization-for-SALBP.git}.
+Mã nguồn được phát hành theo giấy phép MIT. Các bộ dữ liệu SALBP vẫn thuộc quyền
+sở hữu của các tác giả ban đầu.
 Các hình được vẽ bằng cnsplots \cite{cnsplots}.
 
 \section*{Khai báo các thành phần tham khảo từ nguồn khác}
@@ -1772,22 +1795,39 @@ $\LB$ trong \eqref{eq:lb} là một cận dưới hợp lệ của đỉnh công
 \end{pitems}
 \end{prf}
 
-\begin{lem}\label{lem:unary}
-Cho $F$ là một công thức thỏa được tương đương với $\comp{core}\wedge\comp{pre}$
-theo nghĩa của Mệnh đề~\ref{prop:direct} và~\ref{prop:order}, và $\LB\le K<\UB$.
-Khi đó $F\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}$\wedge\neg U_{K+1}$ thỏa
-được khi và chỉ khi tồn tại lời giải có đỉnh không quá $K$.
+\begin{lem}\label{lem:ubold}
+Mọi lời giải đều thỏa $\Wpeak\le\UB_{\mathrm{old}}$, với cận trên này là tổng
+$m$ giá trị $w_i$ lớn nhất. Do đó, $\UB=\min(\UB_{\mathrm{old}},p_H)$
+là một cận trên của đỉnh công suất tối ưu. Nếu instance khả thi, tồn tại lời
+giải có đỉnh không quá $\UB$.
 \end{lem}
 \begin{prf}
-\pstep{($\Leftarrow$)} Với một lời giải có đỉnh $p\le K$, đặt $U_k$ đúng khi và
-chỉ khi $k\le p$. Khi đó \eqref{eq:umono} thỏa, $\neg U_{K+1}$ thỏa, và
-$\sum_k\neg U_k=\UB-p$ nên \eqref{eq:upow} trở thành $\sum_iw_iA_{i,t}\le p$,
-đúng với mọi $t$.
+Tại mỗi thời điểm $t$, do các công việc trên cùng một trạm không chồng lấn,
+mỗi trạm có tối đa một công việc đang chạy, nên tổng cộng có tối đa $m$ công
+việc đang chạy. Tổng công suất của chúng không vượt quá tổng $m$ giá trị $w_i$
+lớn nhất. Giá trị $p_H$ là đỉnh của lời giải do heuristic tìm được, nên đỉnh
+công suất tối ưu cũng không vượt quá $p_H$.
+\end{prf}
+
+\begin{lem}\label{lem:unary}
+Cho $F$ là một công thức thỏa được, tương đương với $\comp{core}\wedge\comp{pre}$
+theo nghĩa của Mệnh đề~\ref{prop:direct} và~\ref{prop:order}, và $\LB\le K\le\UB$.
+Khi đó $F\wedge$\eqref{eq:umono}$\wedge$\eqref{eq:upow}$\wedge\Psi_K$ thỏa được
+khi và chỉ khi tồn tại lời giải có đỉnh không quá $K$, trong đó $\Psi_K$ là
+mệnh đề đơn $\neg U_{K+1}$ nếu $K<\UB$ và là phép hội rỗng nếu $K=\UB$.
+\end{lem}
+\begin{prf}
+\pstep{($\Leftarrow$)} Xét một lời giải có đỉnh $p\le K$. Theo
+Mệnh đề~\ref{prop:lb}, $p\ge\LB$, nên ta đặt $U_k$ đúng khi và chỉ khi $k\le p$
+với $k\in\{\LB+1,\dots,\UB\}$. Khi đó \eqref{eq:umono} được thỏa mãn, $\Psi_K$
+được thỏa mãn vì $p\le K$, và $\sum_k\neg U_k=\UB-p$. Do đó, \eqref{eq:upow}
+trở thành $\sum_iw_iA_{i,t}\le p$, đúng với mọi $t$.
 
 \pstep{($\Rightarrow$)} Theo \eqref{eq:umono}, các $U_k$ đúng tạo thành một tiền
-tố $\LB+1,\dots,\LB+r$ với $\LB+r\le K$ do $\neg U_{K+1}$. Khi đó
-\eqref{eq:upow} cho $\sum_iw_iA_{i,t}\le\LB+r\le K$ với mọi $t$, và lời giải giải
-mã được có đỉnh không quá $K$.
+tố $\LB+1,\dots,\LB+r$. Ta có $\LB+r\le K$ (do $\neg U_{K+1}$ nếu $K<\UB$, và do
+$\LB+r\le\UB$ trong trường hợp còn lại). Khi đó $\sum_k\neg U_k=\UB-\LB-r$,
+và \eqref{eq:upow} cho $\sum_iw_iA_{i,t}\le\LB+r\le K$ với mọi $t$, nên lời giải
+thu được sau khi giải mã có đỉnh không quá $K$.
 \end{prf}
 
 \begin{prop}\label{prop:inc}
@@ -1796,9 +1836,9 @@ công suất nhỏ nhất.
 \end{prop}
 \begin{prf}
 \begin{pitems}
-\item \emph{Khởi đầu.} Vì $\UB$ là đỉnh của một lời giải hoặc tổng $m$ công suất
-  lớn nhất, công thức ban đầu thỏa được khi instance khả thi (theo
-  Bổ đề~\ref{lem:unary} với $K=\UB$, ràng buộc khi đó không có tác dụng).
+\item \emph{Khởi đầu.} Theo Bổ đề~\ref{lem:ubold}, nếu instance khả thi thì có
+  lời giải với đỉnh không quá $\UB$. Do đó, công thức ban đầu thỏa được
+  (Bổ đề~\ref{lem:unary} với $K=\UB$).
 \item \emph{Bất biến.} Sau các vòng lặp với các đỉnh $p_1>p_2>\dots>p_r$, bộ giải
   chứa các mệnh đề đơn $\neg U_{p_1},\dots,\neg U_{p_r}$, mà theo
   \eqref{eq:umono} tương đương với $\neg U_{p_r}$. Theo Bổ đề~\ref{lem:unary},
