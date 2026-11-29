@@ -30,10 +30,11 @@ python scripts/analysis/make_figures.py --run medium300_v2 --time-limit 300 --su
 python scripts/analysis/make_figures.py --run large300 --time-limit 300 --suffix _large
 python scripts/analysis/extra_tables.py
 python scripts/analysis/tab_ub.py --run small300_v3
+python scripts/analysis/stat_tests.py
 python scripts/ablation.py --run ablation300 --size small --time-limit 300 --summary-only
 ```
 
-The first five commands write the relevant outputs to `report/tables/` and
+The first six commands write the relevant outputs to `report/tables/` and
 `report/figures/`. This includes the two upper-bound tables shared by both
 reports. The last command regenerates `ablation_amo.tex` and `ablation_pb.tex`
 under `data/results/ablation300/`. The copies under `report/tables/` have the
@@ -70,6 +71,9 @@ upper bound of the peak representation and the warm starts differ between versio
   heuristic values; it has been regenerated.
 - Since `03344a3`, `run_all.py` boots WSL and keeps it alive while MaxHS/EvalMaxSAT runs are
   pending, so no run waits for the WSL VM to boot.
+- MaxHS and EvalMaxSAT read their WCNF from `/mnt/c` inside WSL at about 5–7 MB/s, and this
+  transfer counts towards their time limit (about 2–3 s for the largest medium formula,
+  10 s for the largest long-horizon formula, more on the large set).
 - Runs were executed 8 at a time (4 for `large300`) on an Intel Core i7-13650HX (6 performance
   + 8 efficiency cores) laptop, so individual running times include some noise.
 - 16 runs of `large300` overlapped a system suspend of the laptop (checked against the Windows

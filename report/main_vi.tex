@@ -384,6 +384,20 @@ làm chặt các cận của đỉnh. Bài báo này bổ sung hai khía cạnh 
 áp dụng order encoding cho cả thời điểm bắt đầu và đỉnh công suất, và đánh giá
 trên các instance lớn và có chu kỳ dài.
 
+\subsubsection{Lập lịch bằng SAT và CP}
+Khi các trạm đã cố định, SALB3PM là một bài toán lập lịch với một tài nguyên tích
+lũy là công suất, có dung lượng $W$ cần cực tiểu. Vì vậy nó gần với bài toán lập
+lịch dự án có ràng buộc tài nguyên (RCPSP), trên đó SAT và CP đã từng được so sánh.
+Horbach \cite{horbach2010boolean} giải RCPSP bằng một mã hóa SAT chỉ số theo thời
+gian, giống các mã hóa trong báo cáo này. Lazy clause generation (LCG)
+\cite{ohrimenko2009propagation} kết hợp lan truyền của CP với cơ chế học mệnh đề của
+bộ giải SAT: mỗi bộ lan truyền giải thích các suy luận của nó bằng mệnh đề. Với các
+giải thích cho ràng buộc cumulative, LCG đã đóng nhiều instance RCPSP còn mở
+\cite{schutt2011explaining}. CP-SAT được xây dựng trên cùng ý tưởng này \cite{ortools}.
+Điều đó giải thích một phần vì sao CP-SAT mạnh trên SALB3PM: nó học mệnh đề như một
+bộ giải SAT, nhưng suy luận trực tiếp trên ràng buộc cumulative thay vì trên một
+công thức CNF có một biến cho mỗi đơn vị thời gian.
+
 \subsubsection{Mã hóa SAT}
 Ràng buộc exactly-one được mã hóa thành một mệnh đề at-least-one và một ràng buộc
 AMO. Có nhiều cách mã hóa AMO \cite{biere2021handbook}: pairwise, sequential
@@ -1176,8 +1190,10 @@ $300$\,s.
 
 Lược đồ tăng dần dùng order encoding (SAT-inc-O) có thời gian phạt thấp nhất
 ($4{,}3$\,s). Tiếp theo là lược đồ lặp của \cite{py2024sat} ($5{,}8$\,s), SAT-inc
-($6{,}0$\,s) và MS-bin-O với MaxHS ($6{,}5$\,s) và EvalMaxSAT ($7{,}6$\,s). Với một
-lần chạy, chênh lệch trong nhóm này quá nhỏ để xếp hạng.
+($6{,}0$\,s) và MS-bin-O với MaxHS ($6{,}5$\,s) và EvalMaxSAT ($7{,}6$\,s). Theo các
+kiểm định ghép cặp ở Mục~\ref{sec:exp-stats}, SAT-inc-O nhanh hơn SAT-inc một cách
+có ý nghĩa (nhanh hơn trên 14 instance, không chậm hơn trên instance nào), nhưng
+không nhanh hơn SAT-iter hay MS-bin-O một cách có ý nghĩa.
 
 Các mô hình MaxSAT dùng mã hóa trực tiếp đứng tiếp theo ($10{,}0$--$11{,}8$\,s), nên
 trên tập này order encoding tăng tốc MS-bin với EvalMaxSAT từ $11{,}8$\,s xuống
@@ -1217,10 +1233,11 @@ giải được.
 
 Bốn cấu hình chứng minh 16 tối ưu: SAT-inc-O, MS-bin-O với MaxHS và với EvalMaxSAT,
 và SAT-inc. Thời gian phạt của bốn cấu hình này chỉ chênh nhau dưới $2\%$
-($412{,}9$--$420{,}1$\,s). Vì mỗi cấu hình chỉ được chạy một lần, chênh lệch này nằm
-trong biến động giữa các lần chạy (trên hai lần sinh công suất khác ở
-Mục~\ref{sec:exp-seeds}, riêng thời gian phạt của SAT-inc-O đã dao động khoảng
-$2\%$), và chúng tôi không kết luận thứ hạng giữa chúng.
+($412{,}9$--$420{,}1$\,s), vì 34 instance chưa giải được đều tính $600$\,s cho cả bốn.
+Xét từng instance, SAT-inc-O nhanh hơn SAT-inc trên 16 instance và không chậm hơn
+trên instance nào, nhanh hơn MS-bin-O với MaxHS và EvalMaxSAT trên 13 instance và
+chậm hơn trên 2 và 3; các chênh lệch này có ý nghĩa thống kê
+(Mục~\ref{sec:exp-stats}).
 Lược đồ lặp của \cite{py2024sat} chứng minh 13 tối ưu, với mã hóa trực tiếp
 (SAT-iter) cũng như với order encoding và mệnh đề cắt rút gọn (SAT-iter-O). Phương
 pháp lai chứng minh đúng 16 tối ưu như SAT-inc-O (thời gian phạt $420{,}1$\,s) và
@@ -1287,8 +1304,9 @@ Sự khác biệt về thời gian xuất hiện ở các họ lớn nhất. Tr�
 tổng cộng $119{,}2$\,s, so với $76{,}4$\,s của CPLEX CP và $183{,}0$\,s của CP-SAT. Trên tất cả
 instance, tổng thời gian là $84{,}3$\,s với CPLEX CP, $127{,}7$\,s với SAT-inc-O và
 $187{,}0$\,s với CP-SAT (và $181{,}1$\,s với SAT-inc). Phần lớn thời gian này đến từ hai
-instance Roszieg-5 và Roszieg-3. Với một lần chạy, chênh lệch giữa CPLEX CP và
-SAT-inc-O không đủ để xếp hạng. Gurobi và CPLEX MIP cần $296{,}6$\,s và $195{,}3$\,s
+instance Roszieg-5 và Roszieg-3. Xét từng instance, SAT-inc-O nhanh hơn CPLEX CP
+trên 12 instance và chậm hơn trên 9 (chênh lệch dưới $5\%$ tính là hòa), và kiểm
+định ghép cặp không thấy khác biệt có ý nghĩa (Mục~\ref{sec:exp-stats}). Gurobi và CPLEX MIP cần $296{,}6$\,s và $195{,}3$\,s
 cho 26 instance chúng giải được.
 
 Hình~\ref{fig:scatter} so sánh thời gian chạy theo từng instance, qua đó làm rõ
@@ -1345,7 +1363,9 @@ Phương pháp lai tận dụng sự bổ sung này. Nó chứng minh đúng 16 
 tốt nhất đã biết trên 16 trong 33 instance chưa giải được, nhiều hơn mọi phương pháp
 đơn lẻ. Pha SAT cải thiện lời giải của CP-SAT trên 19 instance. Cái giá là thời gian
 trên các instance đã giải: tổng cộng $605{,}8$\,s trên 16 tối ưu, so với $245{,}9$\,s
-của SAT-inc-O, vì pha CP-SAT dùng tới $60$\,s trước khi SAT bắt đầu.
+của SAT-inc-O, vì pha CP-SAT dùng tới $60$\,s trước khi SAT bắt đầu. Xét từng
+instance, phương pháp lai trả về đỉnh thấp hơn CP-SAT trên 12 instance và cao hơn
+trên 9, chênh lệch không có ý nghĩa thống kê (Mục~\ref{sec:exp-stats}).
 
 \begin{table}[H]
 \caption{Tập vừa: số instance giải tối ưu và tổng thời gian (s) trên các instance đó, theo họ.
@@ -1405,6 +1425,45 @@ Seed & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best & \#OPT & PAR-2 & best\\
 \#TO & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{0 / 0 / 0} & \multicolumn{3}{c}{7 / 7 / 7}\\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\subsection{Ý nghĩa thống kê}\label{sec:exp-stats}
+Mỗi cấu hình chỉ được chạy một lần trên mỗi instance, nên chúng tôi kiểm định chênh
+lệch giữa các phương pháp trên tập instance. Bảng~\ref{tab:stats} so sánh SAT-inc-O,
+và trên tập vừa cả phương pháp lai, với mọi phương pháp khác chạy trên cùng các
+instance. Với thời gian chạy, chúng tôi dùng kiểm định hạng có dấu Wilcoxon trên thời
+gian phạt. Chênh lệch dưới $0{,}05$\,s hoặc $5\%$ được tính là hòa, để nhiễu đo thời
+gian không được tính là thắng. Với đỉnh, chúng tôi dùng kiểm định dấu hai phía, trong
+đó một lượt không có lời giải thua mọi lời giải. Các giá trị $p$ được hiệu chỉnh cho
+so sánh bội bằng phương pháp Holm trong từng cột.
+
+Các kiểm định ủng hộ ba kết luận.
+\begin{itemize}
+\item Trên tập vừa, SAT-inc-O trả về đỉnh thấp hơn có ý nghĩa so với cả hai bộ giải
+  ILP và mọi cấu hình SAT/MaxSAT trừ SAT-inc, và nhanh hơn có ý nghĩa so với các bộ
+  giải ILP, các mô hình MaxSAT, SAT-inc và SAT-iter. Ngoại lệ về thời gian là
+  SAT-iter-O: nó nhanh hơn SAT-inc-O trên 12 instance dễ của tập vừa (phần lớn dưới
+  $10$\,s), nhưng chứng minh ít hơn 3 tối ưu và cho đỉnh tệ hơn trên 29 instance.
+\item Giữa SAT-inc-O và hai bộ giải CP, không chênh lệch nào có ý nghĩa, cả về thời
+  gian lẫn đỉnh, trên tập nhỏ cũng như tập vừa. Các phương pháp khác nhau ở chỗ
+  chúng mạnh trên \emph{những} instance nào, không phải ở hiệu năng tổng thể.
+\item Phương pháp lai trả về đỉnh thấp hơn SAT-inc-O trên 18 instance cỡ vừa và cao
+  hơn trên 7, thấp hơn CP-SAT trên 12 và cao hơn trên 9. Cả hai chênh lệch đều không
+  có ý nghĩa, nên số đỉnh tốt nhất đã biết lớn hơn của nó (33, so với 30 của CP-SAT)
+  chỉ mang tính gợi ý.
+\end{itemize}
+
+\begin{table}[H]
+\caption{Kiểm định ghép cặp giữa các phương pháp. W/L: số instance mà phương pháp
+tham chiếu (SAT-inc-O hoặc phương pháp lai) tốt hơn / tệ hơn phương pháp ở dòng đó
+(không tính hòa); $p$: giá trị $p$ đã hiệu chỉnh Holm của kiểm định hạng có dấu
+Wilcoxon (thời gian, trên thời gian phạt) hoặc kiểm định dấu (đỉnh); in đậm:
+$p<0{,}05$. --: không chạy trên tập đó.}
+\label{tab:stats}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables_vi/tab_stats}
 \end{table}
 
 \subsection{Khả năng mở rộng: instance lớn và chu kỳ dài (RQ5)}\label{sec:exp-2013}
@@ -1587,6 +1646,14 @@ khẳng định, rằng cách mô hình hóa quan trọng hơn bộ giải.
   ($20\%$ cho CP-SAT), chưa được tinh chỉnh.
 \item Mọi bộ giải chạy trên một luồng. Điều này bất lợi cho CP-SAT, vốn mặc định tìm
   kiếm bằng một portfolio song song.
+\item MaxHS và EvalMaxSAT chạy trong WSL và đọc file WCNF từ hệ thống file của
+  Windows (\texttt{/mnt/c}), và thời gian truyền này tính vào giới hạn thời gian của
+  chúng. Tốc độ truyền chỉ khoảng $5$--$7$\,MB/s (đo khi các lượt chạy khác đang
+  hoạt động), so với hơn $1$\,GB/s trong hệ thống file của WSL. Trên tập nhỏ, ảnh
+  hưởng này không đáng kể. Công thức lớn nhất của tập vừa ($0{,}57$ triệu mệnh đề,
+  $15$\,MB) mất khoảng $2$--$3$\,s, và công thức lớn nhất của tập chu kỳ dài
+  ($1{,}4$ triệu mệnh đề, $36$\,MB) khoảng $10$\,s. Tập lớn có công thức tới $4$ triệu
+  mệnh đề, nên ở đó MaxHS và EvalMaxSAT có lẽ mất vài chục giây trong $300$\,s.
 \item Giới hạn bộ nhớ ($3$--$5$\,GB) ảnh hưởng tới ILP chỉ số thời gian. Trên tập
   chu kỳ dài, đây là nguyên nhân thất bại chính: Gurobi và CPLEX MIP vượt giới hạn
   trên 42 và 32 trong 42 instance. Trên tập vừa, giới hạn này chặn Gurobi và CPLEX MIP
@@ -1624,7 +1691,8 @@ Các kết quả chính như sau:
   cận dưới tốt nhất $\LB^*$ $2{,}1\%$, và khi chu kỳ dài.
 \item Chạy CP-SAT trước rồi chuyển lời giải và cận của nó sang SAT tăng dần giữ nguyên
   16 tối ưu trên tập vừa và cho đỉnh tốt nhất đã biết trên 33 trong 50 instance cỡ
-  vừa, nhiều hơn mọi phương pháp khác.
+  vừa, nhiều hơn mọi phương pháp khác, dù chênh lệch so với CP-SAT không có ý nghĩa
+  thống kê.
 \item ILP chỉ số theo thời gian không mở rộng được ra ngoài các instance nhỏ, dù với
   Gurobi hay CPLEX.
 \end{itemize}
@@ -1632,9 +1700,9 @@ Các kết quả chính như sau:
 Các kết luận này dựa trên một lần chạy cho mỗi cấu hình với giới hạn $300$\,s và
 các mẫu phân tầng của tập vừa và tập lớn (Mục~\ref{sec:discussion}). Trên tập vừa,
 hai lần sinh công suất khác cho số tối ưu chênh nhau không quá một instance
-(Mục~\ref{sec:exp-seeds}). Vì vậy không nên diễn giải quá mức các chênh lệch nhỏ về
-thời gian, còn các chênh lệch lớn về số tối ưu và kích thước công thức là đáng tin
-cậy.
+(Mục~\ref{sec:exp-seeds}). Các kiểm định ghép cặp ở Mục~\ref{sec:exp-stats} xác
+nhận chênh lệch giữa SAT-inc-O với các mô hình ILP và MaxSAT, nhưng không thấy
+chênh lệch có ý nghĩa giữa SAT-inc-O, các bộ giải CP và phương pháp lai.
 
 Có năm hướng phát triển:
 \begin{itemize}
