@@ -17,6 +17,7 @@ import sys
 
 import argparse
 import json
+import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -60,6 +61,40 @@ def main() -> None:
     print(f"{len(insts)} instance x {len(args.methods)} phương pháp: còn {len(todo)} lượt chạy "
           f"(giới hạn thời gian {args.time_limit:.0f}s, {args.jobs} lượt song song)", flush=True)
 
+    keepalive = _start_wsl_keepalive() if any(_uses_wsl(m) for m, _, _ in todo) else None
+    try:
+        _run(todo, args)
+    finally:
+        if keepalive is not None:
+            _stop_wsl_keepalive(keepalive)
+    summarize(run_dir)
+
+
+# External MaxSAT solvers run inside WSL. A cold WSL VM takes about 6 s to boot, and every
+# job started meanwhile waits for it (all 8 jobs of the first batch of small300_30's MaxHS
+# run took 6.1 s instead of 0.2 s). WSL also shuts the idle VM down, which can happen when
+# all slots run Windows solvers for a while. So boot WSL before the first job and keep one
+# process alive inside it until the run ends.
+_KEEPALIVE = "salb3pm-wsl-keepalive"
+
+
+def _uses_wsl(method: str) -> bool:
+    return method.endswith("-maxhs") or method.endswith("-evalmaxsat")
+
+
+def _start_wsl_keepalive() -> subprocess.Popen:
+    subprocess.run(["wsl", "true"], check=True, stdin=subprocess.DEVNULL)      # boot the VM
+    return subprocess.Popen(["wsl", "bash", "-c", f"exec -a {_KEEPALIVE} sleep 2592000"],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+
+
+def _stop_wsl_keepalive(proc: subprocess.Popen) -> None:
+    subprocess.run(["wsl", "pkill", "-f", _KEEPALIVE], capture_output=True)
+    proc.kill()
+
+
+def _run(todo, args) -> None:
     done = 0
     with ThreadPoolExecutor(max_workers=args.jobs) as ex:
         futures = {ex.submit(run_job, m, p, o, args): (m, p) for m, p, o in todo}
@@ -72,7 +107,6 @@ def main() -> None:
                 print(f"[{done}/{len(todo)}] {p.stem:14s} {m:20s} {r['status']:5s} "
                       f"đỉnh={r['peak']} t={r['time']:.1f}s" + (f"  !! {err[:120]}" if err else ""),
                       flush=True)
-    summarize(run_dir)
 
 
 if __name__ == "__main__":
