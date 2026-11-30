@@ -167,7 +167,7 @@ Các phương pháp dựa trên SAT này vượt ILP, nhưng còn ba hạn chế
 \item \textbf{Công thức CNF rất lớn.} Các mệnh đề sắp thứ tự công việc trong một
   trạm tăng theo bình phương chu kỳ. Các instance có vài trăm đơn vị thời gian đã
   vượt một triệu mệnh đề \cite{py2024sat}.
-\item \textbf{Các cận của đỉnh còn yếu.} Cận trên của \cite{zheng2024maxsat} là
+\item \textbf{Các cận của đỉnh còn yếu.} Cận trên của Zheng và cộng sự \cite{zheng2024maxsat} là
   tổng $m$ công suất lớn nhất. Trên tập nhỏ của chúng tôi, cận này trung bình
   cao hơn tối ưu $50\%$, và kích thước biểu diễn đỉnh tăng theo nó.
 \item \textbf{Chưa so sánh với CP.} Trong các công trình nêu trên (theo hiểu biết của chúng tôi), các phương pháp
@@ -255,7 +255,7 @@ $\mathrm{Pred}^*(i)$, $\mathrm{Succ}^*(i)$ & các công việc trước/sau $i$ 
 $s_i$, $\mathrm{station}(i)$ & thời điểm bắt đầu và trạm của công việc $i$ & \ref{sec:problem}\\
 $\Wpeak$, $K$ & đỉnh công suất; ngưỡng đỉnh của bài toán quyết định & \ref{sec:problem}, \ref{sec:sat}\\
 $\LB$; $\LB^{*}$ & cận dưới energetic~\eqref{eq:lb}; cận dưới tốt nhất đã chứng minh (Bảng~\ref{tab:large-inst}) & \ref{sec:bounds}\\
-$\UB_{\mathrm{old}}$, $\UB_{\mathrm{new}}$, $\UB$ & cận trên của \cite{zheng2024maxsat}, cận trên heuristic, cận trên dùng trong mã hóa & \ref{sec:bounds}\\
+$\UB_{\mathrm{old}}$, $\UB_{\mathrm{new}}$, $\UB$ & cận trên của Zheng và cộng sự \cite{zheng2024maxsat}, cận trên heuristic, cận trên dùng trong mã hóa & \ref{sec:bounds}\\
 $E_i$, $L_i$ & trạm sớm nhất và muộn nhất của công việc $i$ & \ref{sec:bounds}\\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Biến của mô hình}}\\
@@ -427,7 +427,7 @@ Chúng tôi dùng ba bộ giải đầy đủ thuộc các họ khác nhau:
 \item MaxHS \cite{davies2011solving}: bộ giải implicit hitting set, kết hợp bộ giải
   SAT với bộ giải ILP (CPLEX);
 \item EvalMaxSAT \cite{avellaneda2023evalmaxsat}: bộ giải core-guided, cho kết quả
-  tốt nhất trong \cite{zheng2024maxsat}.
+  tốt nhất trong Zheng và cộng sự \cite{zheng2024maxsat}.
 \end{itemize}
 
 %% ============================================================================
@@ -493,7 +493,7 @@ Bảng~\ref{tab:amo}.
 \end{itemize}
 
 \subsection{Mã hóa trực tiếp}\label{sec:direct}
-Theo \cite{py2024sat,zheng2024maxsat}:
+Theo Py và cộng sự \cite{py2024sat} và Zheng và cộng sự \cite{zheng2024maxsat}:
 \begin{align}
 \comp{asg}:\ & \EO(\{X_{i,s}: s\in\Stations\})
   && \forall i\in\Tasks \label{sat:asg}\\
@@ -720,7 +720,7 @@ Các bộ giải ILP và CP dùng lời giải heuristic làm điểm bắt đ�
 (Mục~\ref{sec:opt}). SAT-inc chỉ dùng đỉnh của lời giải này làm $\UB$.
 SAT-iter không dùng lời giải heuristic.
 
-\paragraph{Cửa sổ trạm.} Theo \cite{py2024sat}, chúng tôi tính cho mỗi công việc
+\paragraph{Cửa sổ trạm.} Theo Py và cộng sự \cite{py2024sat}, chúng tôi tính cho mỗi công việc
 trạm sớm nhất và muộn nhất,
 \begin{equation}
   E_i=\Big\lceil\frac{t_i+\sum_{h\in\mathrm{Pred}^*(i)}t_h}{c}\Big\rceil,\qquad
@@ -781,7 +781,7 @@ tiên giữ các công việc nặng nhất. Mệnh đề cắt thu được m�
 
 \subsection{Lược đồ 2: SAT tăng dần}
 Thuật toán~\ref{alg:inc} lấy cảm hứng từ tìm kiếm ngưỡng tăng dần của
-\cite{tamura2009compiling}. Nó giữ một bộ giải duy nhất và siết đỉnh bằng các mệnh
+Tamura và cộng sự \cite{tamura2009compiling}. Nó giữ một bộ giải duy nhất và siết đỉnh bằng các mệnh
 đề đơn trên đỉnh được order-encode. Nhờ đó, các mệnh đề học được được tái sử dụng
 qua các ngưỡng.
 
@@ -918,7 +918,7 @@ chính là CaDiCaL \cite{biere2020cadical}; Glucose \cite{audemard2018glucose} c
 được so sánh trên tập nhỏ. MaxHS và EvalMaxSAT chạy trong WSL2 trên cùng máy.
 
 SAT-iter, MS-bin và MS-unary là các bản cài đặt lại của nhóm cho phương pháp của
-\cite{py2024sat} và \cite{zheng2024maxsat}, trên cùng nền mã với cùng mã hóa, bộ giải
+Py và cộng sự \cite{py2024sat} và Zheng và cộng sự \cite{zheng2024maxsat}, trên cùng nền mã với cùng mã hóa, bộ giải
 và tiền xử lý như các phương pháp của chúng tôi. Chẳng hạn, SAT-iter dùng CaDiCaL
 thay cho Glucose qua Sat4j, còn MS-bin và MS-unary dùng các cận $\LB$ và
 $\UB_{\mathrm{new}}$ của chúng tôi (Mục~\ref{sec:bounds}) thay cho
@@ -927,8 +927,8 @@ $\UB_{\mathrm{old}}$. Vì vậy kết quả của chúng không so trực tiếp
 
 Để kiểm tra tính đúng của các bản cài đặt lại và của các mô hình của nhóm, bộ unit
 test trong repo chạy mọi phương pháp, kể cả các baseline ILP, CP và các bộ giải
-MaxSAT bên ngoài, trên hai ví dụ minh họa của \cite{py2024sat} và
-\cite{zheng2024maxsat}; mỗi phương pháp phải chứng minh đúng giá trị tối ưu đã công
+MaxSAT bên ngoài, trên hai ví dụ minh họa của Py và cộng sự \cite{py2024sat} và
+Zheng và cộng sự \cite{zheng2024maxsat}; mỗi phương pháp phải chứng minh đúng giá trị tối ưu đã công
 bố (đỉnh $10$ và $9$). Các lược đồ SAT, các mô hình MaxSAT và CP-SAT còn được đối
 chiếu với vét cạn trên 30 instance nhỏ ngẫu nhiên và phải cho cùng giá trị tối ưu.
 Cả 54 test đều đạt.
@@ -975,7 +975,7 @@ của Thuật toán~\ref{alg:inc}.
 \end{itemize}
 Thời gian phạt (PAR-2) là thời gian trung bình, trong đó mỗi lượt chưa giải được tính bằng gấp đôi giới hạn thời gian.
 
-\paragraph{Bộ dữ liệu.} Theo \cite{gianessi2019salb3pm,zheng2024maxsat}, các
+\paragraph{Bộ dữ liệu.} Theo Gianessi và cộng sự \cite{gianessi2019salb3pm} và Zheng và cộng sự \cite{zheng2024maxsat}, các
 instance được sinh từ các bộ SALBP-1 như sau:
 \begin{itemize}
 \item đồ thị thứ tự, thời gian xử lý và $c$ lấy từ instance gốc;
@@ -986,7 +986,7 @@ instance được sinh từ các bộ SALBP-1 như sau:
   Mục~\ref{sec:exp-seeds}).
 \end{itemize}
 Các instance của một họ được đánh số theo chu kỳ tăng dần, như
-\cite{zheng2024maxsat}. Chúng tôi dùng bốn tập:
+Zheng và cộng sự \cite{zheng2024maxsat}. Chúng tôi dùng bốn tập:
 \begin{itemize}
 \item \textbf{Nhỏ} (30 instance): từ bộ 1993 của Scholl \cite{scholl1993data}, 30
   instance có $n\cdot c$ nhỏ nhất ($n\le 25$, $c\le 62$; Bảng~\ref{tab:bench}).
@@ -1066,7 +1066,7 @@ Tổng & 20 & & & \\
 
 \subsection{Chất lượng của các cận}\label{sec:exp-ub}
 Kích thước của đỉnh order-encode (mô hình unary) và số bit của mô hình nhị phân đều
-phụ thuộc $\UB$. Bảng~\ref{tab:ub} so sánh cận của \cite{zheng2024maxsat},
+phụ thuộc $\UB$. Bảng~\ref{tab:ub} so sánh cận của Zheng và cộng sự \cite{zheng2024maxsat},
 $\UB_{\mathrm{old}}$ (tổng $m$ giá trị $w_i$ lớn nhất), với cận
 $\UB_{\mathrm{new}}$ của chúng tôi trên tập nhỏ. Khoảng cách được đo so với tối ưu,
 đã biết với cả 30 instance.
@@ -1189,7 +1189,7 @@ nhất. Mọi phương pháp SAT/MaxSAT đều chứng minh tối ưu cả 30 in
 $300$\,s.
 
 Lược đồ tăng dần dùng order encoding (SAT-inc-O) có thời gian phạt thấp nhất
-($4{,}3$\,s). Tiếp theo là lược đồ lặp của \cite{py2024sat} ($5{,}8$\,s), SAT-inc
+($4{,}3$\,s). Tiếp theo là lược đồ lặp của Py và cộng sự \cite{py2024sat} ($5{,}8$\,s), SAT-inc
 ($6{,}0$\,s) và MS-bin-O với MaxHS ($6{,}5$\,s) và EvalMaxSAT ($7{,}6$\,s). Theo các
 kiểm định ghép cặp ở Mục~\ref{sec:exp-stats}, SAT-inc-O nhanh hơn SAT-inc một cách
 có ý nghĩa (nhanh hơn trên 14 instance, không chậm hơn trên instance nào), nhưng
@@ -1238,7 +1238,7 @@ Xét từng instance, SAT-inc-O nhanh hơn SAT-inc trên 16 instance và không 
 trên instance nào, nhanh hơn MS-bin-O với MaxHS và EvalMaxSAT trên 13 instance và
 chậm hơn trên 2 và 3; các chênh lệch này có ý nghĩa thống kê
 (Mục~\ref{sec:exp-stats}).
-Lược đồ lặp của \cite{py2024sat} chứng minh 13 tối ưu, với mã hóa trực tiếp
+Lược đồ lặp của Py và cộng sự \cite{py2024sat} chứng minh 13 tối ưu, với mã hóa trực tiếp
 (SAT-iter) cũng như với order encoding và mệnh đề cắt rút gọn (SAT-iter-O). Phương
 pháp lai chứng minh đúng 16 tối ưu như SAT-inc-O (thời gian phạt $420{,}1$\,s) và
 được bàn ở Mục~\ref{sec:exp-baselines}.
@@ -1263,7 +1263,7 @@ lại.
 EvalMaxSAT chỉ chứng minh 12 tối ưu và không trả lời giải nào trên 17 instance. Lý
 do có lẽ là $\UB-\LB$ mệnh đề mềm trọng số đơn vị và các ràng buộc
 PB~\eqref{eq:upow} dài hơn làm lõi lớn hơn. Điều này khẳng định nhận xét của
-\cite{zheng2024maxsat}.
+Zheng và cộng sự \cite{zheng2024maxsat}.
 
 \emph{(iii) SAT tăng dần trả về lời giải khả thi tốt hơn MaxSAT.} Trên 33
 instance không phương pháp nào giải được, với đỉnh tốt nhất đã biết lấy trên mọi
@@ -1587,7 +1587,7 @@ Bảng~\ref{tab:overview} tổng hợp số tối ưu của các phương pháp 
 \begin{table}[H]
 \caption{Số instance được giải tối ưu trên bốn tập ($300$\,s, seed 2026). --: không
 chạy trên tập đó. SAT-iter dùng mã hóa trực tiếp và các mệnh đề cắt gốc của
-\cite{py2024sat}. SAT-iter-O dùng order encoding và các mệnh đề cắt đã rút gọn.
+Py và cộng sự \cite{py2024sat}. SAT-iter-O dùng order encoding và các mệnh đề cắt đã rút gọn.
 Hybrid: CP-SAT, rồi SAT-inc-O (Mục~\ref{sec:cp}).}
 \label{tab:overview}
 \centering
@@ -1639,8 +1639,8 @@ ngưỡng.
 đều nhanh, và CPLEX CP Optimizer cạnh tranh được.
 
 Trên instance cỡ vừa, SAT tăng dần và MaxSAT nhị phân, cùng với order encoding,
-chứng minh được nhiều tối ưu nhất. ILP của \cite{gianessi2019salb3pm} thất bại vì
-kích thước. Điều này phù hợp với \cite{py2024sat,zheng2024maxsat}.
+chứng minh được nhiều tối ưu nhất. ILP của Gianessi và cộng sự \cite{gianessi2019salb3pm} thất bại vì
+kích thước. Điều này phù hợp với Py và cộng sự \cite{py2024sat} và Zheng và cộng sự \cite{zheng2024maxsat}.
 
 Các bộ giải CP chưa được xét trong các nghiên cứu đó, nhưng là đối thủ mạnh. Chúng
 tìm lời giải tốt nhất trên các instance khó, và vượt trội trên instance lớn và khi
@@ -1658,7 +1658,7 @@ khẳng định, rằng cách mô hình hóa quan trọng hơn bộ giải.
 
 \paragraph{Hạn chế.} Kết quả cần được đọc với các hạn chế sau:
 \begin{itemize}
-\item Giới hạn thời gian ($300$\,s) ngắn hơn của \cite{zheng2024maxsat} ($3600$\,s).
+\item Giới hạn thời gian ($300$\,s) ngắn hơn của Zheng và cộng sự \cite{zheng2024maxsat} ($3600$\,s).
 \item Tập vừa và tập lớn là các mẫu phân tầng (50 trên 72 và 20 trên 58 instance).
 \item Phạm vi thử nghiệm thay đổi theo cấu hình. Các cấu hình dùng mã hóa trực
   tiếp không được chạy trên tập lớn và tập chu kỳ dài, và phương pháp lai không được
@@ -1752,8 +1752,8 @@ dùng trong dự án. Toàn bộ mã nguồn của gói \texttt{salb3pm} và cá
 viết. Các thành phần bên ngoài chỉ được gọi qua giao diện công khai (API Python hoặc
 dòng lệnh) và không bị sửa đổi, trừ bản sửa lỗi biên dịch PBLib nêu trong
 Bảng~\ref{tab:thirdparty}. Các mô hình lấy từ tài liệu (mô hình ILP của
-\cite{gianessi2019salb3pm}, phương pháp SAT lặp của \cite{py2024sat} và các mô hình
-MaxSAT của \cite{zheng2024maxsat}) được nhóm cài đặt lại theo mô tả trong bài báo;
+Gianessi và cộng sự \cite{gianessi2019salb3pm}, phương pháp SAT lặp của Py và cộng sự \cite{py2024sat} và các mô hình
+MaxSAT của Zheng và cộng sự \cite{zheng2024maxsat}) được nhóm cài đặt lại theo mô tả trong bài báo;
 nhóm không dùng mã nguồn của các tác giả đó.
 
 \begingroup\small

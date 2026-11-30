@@ -169,7 +169,7 @@ These SAT-based approaches outperform the ILP, but three limitations remain:
   a station grow quadratically with the cycle time. Instances with a few hundred
   periods already exceed one million clauses \cite{py2024sat}.
 \item \textbf{The bounds on the peak are weak.} The upper bound of
-  \cite{zheng2024maxsat} is the sum of the $m$ largest powers. On our small set
+  Zheng et al.\ \cite{zheng2024maxsat} is the sum of the $m$ largest powers. On our small set
   it is on average $50\%$ above the optimum, and the size of the peak
   representation grows with it.
 \item \textbf{No comparison with CP.} In the studies above (to our knowledge), the SAT-based methods
@@ -262,7 +262,7 @@ $\mathrm{Pred}^*(i)$, $\mathrm{Succ}^*(i)$ & transitive predecessors/successors 
 $s_i$, $\mathrm{station}(i)$ & start time and station of task $i$ & \ref{sec:problem}\\
 $\Wpeak$, $K$ & power peak; peak threshold of the decision problem & \ref{sec:problem}, \ref{sec:sat}\\
 $\LB$; $\LB^{*}$ & energetic lower bound~\eqref{eq:lb}; best proved lower bound (Table~\ref{tab:large-inst}) & \ref{sec:bounds}\\
-$\UB_{\mathrm{old}}$, $\UB_{\mathrm{new}}$, $\UB$ & upper bound of \cite{zheng2024maxsat}, heuristic upper bound, upper bound used in the encoding & \ref{sec:bounds}\\
+$\UB_{\mathrm{old}}$, $\UB_{\mathrm{new}}$, $\UB$ & upper bound of Zheng et al.\ \cite{zheng2024maxsat}, heuristic upper bound, upper bound used in the encoding & \ref{sec:bounds}\\
 $E_i$, $L_i$ & earliest and latest station of task $i$ & \ref{sec:bounds}\\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Model variables}}\\
@@ -441,7 +441,7 @@ complete solvers of different families:
 \item MaxHS \cite{davies2011solving}: an implicit hitting set solver that
   combines a SAT solver with an ILP solver (CPLEX);
 \item EvalMaxSAT \cite{avellaneda2023evalmaxsat}: a core-guided solver that
-  performed best in \cite{zheng2024maxsat}.
+  performed best in Zheng et al.\ \cite{zheng2024maxsat}.
 \end{itemize}
 
 %% ============================================================================
@@ -508,7 +508,7 @@ of the encodings in Table~\ref{tab:amo}.
 \end{itemize}
 
 \subsection{Direct encoding}\label{sec:direct}
-Following \cite{py2024sat,zheng2024maxsat}:
+Following Py et al.\ \cite{py2024sat} and Zheng et al.\ \cite{zheng2024maxsat}:
 \begin{align}
 \comp{asg}:\ & \EO(\{X_{i,s}: s\in\Stations\})
   && \forall i\in\Tasks \label{sat:asg}\\
@@ -739,7 +739,7 @@ The ILP and CP solvers use the heuristic solution as a starting point
 (Section~\ref{sec:opt}). SAT-inc only uses the peak of this solution as $\UB$.
 SAT-iter does not use the heuristic solution.
 
-\paragraph{Station windows.} Following \cite{py2024sat}, we compute for each
+\paragraph{Station windows.} Following Py et al.\ \cite{py2024sat}, we compute for each
 task its earliest and latest stations,
 \begin{equation}
   E_i=\Big\lceil\frac{t_i+\sum_{h\in\mathrm{Pred}^*(i)}t_h}{c}\Big\rceil,\qquad
@@ -805,7 +805,7 @@ and equally valid.
 
 \subsection{Scheme 2: incremental SAT}
 Algorithm~\ref{alg:inc} is inspired by the incremental threshold search of
-\cite{tamura2009compiling}. It keeps a single solver instance and tightens the
+Tamura et al.\ \cite{tamura2009compiling}. It keeps a single solver instance and tightens the
 peak through unit clauses on the order-encoded peak. As a result, learned
 clauses are reused across thresholds.
 
@@ -945,7 +945,7 @@ Glucose \cite{audemard2018glucose} is compared on the small set only. MaxHS and
 EvalMaxSAT run in WSL2 on the same machine.
 
 SAT-iter, MS-bin and MS-unary are our reimplementations of the methods of
-\cite{py2024sat} and \cite{zheng2024maxsat} within the same code base, with the
+Py et al.\ \cite{py2024sat} and Zheng et al.\ \cite{zheng2024maxsat} within the same code base, with the
 same encodings, solvers and preprocessing as our own methods. For instance,
 SAT-iter uses CaDiCaL instead of Glucose through Sat4j, and MS-bin and MS-unary
 use our bounds $\LB$ and $\UB_{\mathrm{new}}$ (Section~\ref{sec:bounds}) instead
@@ -954,8 +954,8 @@ the figures published in those papers.
 
 To check that the reimplementations and our own models are correct, the unit
 tests of the repository run every method, including the ILP and CP baselines
-and the external MaxSAT solvers, on the worked examples of \cite{py2024sat} and
-\cite{zheng2024maxsat}, where each must prove the published optimum (peaks $10$
+and the external MaxSAT solvers, on the worked examples of Py et al.\ \cite{py2024sat} and
+Zheng et al.\ \cite{zheng2024maxsat}, where each must prove the published optimum (peaks $10$
 and $9$). The SAT schemes, the MaxSAT models and CP-SAT are also compared with
 exhaustive enumeration on 30 random small instances, and must return the same
 optimum. All 54 tests pass.
@@ -1002,7 +1002,7 @@ Algorithm~\ref{alg:inc}:
 PAR-2 is the mean runtime in which each unsolved run counts as twice the time
 limit.
 
-\paragraph{Benchmarks.} Following \cite{gianessi2019salb3pm,zheng2024maxsat},
+\paragraph{Benchmarks.} Following Gianessi et al.\ \cite{gianessi2019salb3pm} and Zheng et al.\ \cite{zheng2024maxsat},
 instances are derived from SALBP-1 data sets as follows:
 \begin{itemize}
 \item the precedence graph, the processing times and $c$ are taken from the
@@ -1014,7 +1014,7 @@ instances are derived from SALBP-1 data sets as follows:
   check of Section~\ref{sec:exp-seeds}).
 \end{itemize}
 Instances of a family are numbered by increasing cycle time, as in
-\cite{zheng2024maxsat}. We use four sets:
+Zheng et al.\ \cite{zheng2024maxsat}. We use four sets:
 \begin{itemize}
 \item \textbf{Small} (30 instances): from the 1993 data set of Scholl
   \cite{scholl1993data}, the 30 instances with the smallest $n\cdot c$
@@ -1100,7 +1100,7 @@ Total & 20 & & & \\
 \subsection{Quality of the bounds}\label{sec:exp-ub}
 The size of the order-encoded peak (unary model) and the number of bits of the
 binary model both depend on $\UB$. Table~\ref{tab:ub} compares the bound of
-\cite{zheng2024maxsat}, $\UB_{\mathrm{old}}$ (sum of the $m$ largest $w_i$), with
+Zheng et al.\ \cite{zheng2024maxsat}, $\UB_{\mathrm{old}}$ (sum of the $m$ largest $w_i$), with
 our bound $\UB_{\mathrm{new}}$ on the small set. Gaps are measured against the
 optimum, which is known for all 30 instances.
 
@@ -1237,7 +1237,7 @@ All methods of the small set were run together, with one version of the code.
 Every SAT/MaxSAT method proves optimality on all 30 instances within $300$\,s.
 
 The order-encoded incremental scheme (SAT-inc-O) has the lowest PAR-2
-($4.3$\,s). Next come the iterative scheme of \cite{py2024sat} ($5.8$\,s), SAT-inc
+($4.3$\,s). Next come the iterative scheme of Py et al.\ \cite{py2024sat} ($5.8$\,s), SAT-inc
 ($6.0$\,s) and MS-bin-O with MaxHS ($6.5$\,s) and EvalMaxSAT ($7.6$\,s). In the
 paired tests of Section~\ref{sec:exp-stats}, SAT-inc-O is significantly faster
 than SAT-inc (14 instances faster, none slower), but not than SAT-iter or MS-bin-O.
@@ -1286,7 +1286,7 @@ four. Instance by instance, SAT-inc-O is faster than SAT-inc on 16 instances and
 slower on none, and faster than MS-bin-O with MaxHS and EvalMaxSAT on 13 instances
 and slower on 2 and 3; these differences are significant
 (Section~\ref{sec:exp-stats}). The iterative scheme of
-\cite{py2024sat} proves 13 optima, with the direct encoding (SAT-iter) as with the
+Py et al.\ \cite{py2024sat} proves 13 optima, with the direct encoding (SAT-iter) as with the
 order encoding and shrunk cuts (SAT-iter-O). The hybrid method proves the same 16
 optima as SAT-inc-O (PAR-2 $420.1$\,s) and is discussed in
 Section~\ref{sec:exp-baselines}.
@@ -1312,7 +1312,7 @@ experiments.
 MS-unary with EvalMaxSAT proves only 12 optima and returns no solution on 17
 instances. The reason is probably that the $\UB-\LB$ unit-weight soft clauses and
 the longer PB constraints~\eqref{eq:upow} make the cores larger. This confirms
-the observation of \cite{zheng2024maxsat}.
+the observation of Zheng et al.\ \cite{zheng2024maxsat}.
 
 \emph{(iii) Incremental SAT returns better feasible solutions than MaxSAT.}
 On the 33 instances that no method solves, with the best known peak taken over
@@ -1647,7 +1647,7 @@ the four sets.
 \begin{table}[H]
 \caption{Number of instances solved to optimality on the four sets ($300$\,s,
 seed 2026). --: not run on that set. SAT-iter uses the direct encoding and the
-original cuts of \cite{py2024sat}; SAT-iter-O uses the order encoding and shrunk
+original cuts of Py et al.\ \cite{py2024sat}; SAT-iter-O uses the order encoding and shrunk
 cuts. Hybrid: CP-SAT, then SAT-inc-O (Section~\ref{sec:cp}).}
 \label{tab:overview}
 \centering
@@ -1701,8 +1701,8 @@ because a single unit clause $\neg U_{K+1}$ suffices to tighten the threshold.
 and CPLEX CP Optimizer is competitive.
 
 On medium instances, incremental SAT and binary MaxSAT, together with order
-encoding, prove the most optima. The ILP of \cite{gianessi2019salb3pm} fails
-because of its size. This agrees with \cite{py2024sat,zheng2024maxsat}.
+encoding, prove the most optima. The ILP of Gianessi et al.\ \cite{gianessi2019salb3pm} fails
+because of its size. This agrees with Py et al.\ \cite{py2024sat} and Zheng et al.\ \cite{zheng2024maxsat}.
 
 CP solvers were not considered in those studies, but they are strong
 competitors. They find the best solutions on hard instances, and dominate on
@@ -1722,7 +1722,7 @@ but does not establish, that the formulation matters more than the solver.
 \paragraph{Limitations.} The results should be read with the following
 limitations in mind:
 \begin{itemize}
-\item The time limit ($300$\,s) is shorter than that of \cite{zheng2024maxsat}
+\item The time limit ($300$\,s) is shorter than that of Zheng et al.\ \cite{zheng2024maxsat}
   ($3600$\,s).
 \item The medium and large sets are stratified samples (50 of 72 and 20 of 58
   instances).
@@ -1829,8 +1829,8 @@ scripts was written by the authors. External components are only called
 through their public interfaces (Python API or command line) and were not
 modified, except for the build fix to PBLib described in
 Table~\ref{tab:thirdparty}. The models taken from the literature (the ILP of
-\cite{gianessi2019salb3pm}, the iterative SAT method of \cite{py2024sat} and the
-MaxSAT models of \cite{zheng2024maxsat}) were re-implemented from the
+Gianessi et al.\ \cite{gianessi2019salb3pm}, the iterative SAT method of Py et al.\ \cite{py2024sat} and the
+MaxSAT models of Zheng et al.\ \cite{zheng2024maxsat}) were re-implemented from the
 descriptions in the papers; no source code of their authors was used.
 
 \begingroup\small
