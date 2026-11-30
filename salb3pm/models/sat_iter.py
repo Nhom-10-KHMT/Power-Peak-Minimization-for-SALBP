@@ -1,4 +1,4 @@
-"""Iterative SAT with conflict cuts — the method of Py et al. (2024), report §4.2.
+"""Iterative SAT with conflict cuts: the method of Py et al. (2024), report §4.2.
 
 Solve Φ_core ∧ Φ_pre (no power constraint). For each model, compute its peak p and keep
 the best p*. Every set C of tasks running simultaneously at some period with load ≥ p*
