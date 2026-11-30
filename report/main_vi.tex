@@ -946,7 +946,7 @@ Hệ điều hành & Windows~11; WSL2 (Ubuntu 26.04) cho MaxHS và EvalMaxSAT\\
 Ngôn ngữ & Python 3.12, PySAT 1.9\\
 Bộ giải SAT & CaDiCaL 1.9.5; Glucose~4 (chỉ tập nhỏ)\\
 Bộ giải MaxSAT & RC2 (PySAT); MaxHS 4.0 (MaxSAT Evaluation 2021, CPLEX 22.2 làm bộ giải ILP);
-EvalMaxSAT (commit \texttt{94e6774})\\
+EvalMaxSAT\\
 Bộ giải ILP & Gurobi 13.0.3; CPLEX 22.2\\
 Bộ giải CP & CPLEX CP Optimizer 22.2; OR-Tools CP-SAT 9.15\\
 Số luồng & 1 cho mọi bộ giải (CP-SAT chạy thêm với 8, Mục~\ref{sec:exp-baselines}); 8 lượt chạy song song (4 với tập lớn)\\
@@ -1784,7 +1784,7 @@ MaxHS \cite{davies2011solving} & 4.0 (MSE 2021) & bộ giải MaxSAT & chạy fi
   thực thi trong WSL2 trên tệp WCNF do mã của nhóm sinh ra; dùng CPLEX 22.2 làm bộ
   giải ILP\\
 \rowsep
-EvalMaxSAT \cite{avellaneda2023evalmaxsat} & commit \texttt{94e6774} & bộ giải
+EvalMaxSAT \cite{avellaneda2023evalmaxsat} & -- & bộ giải
   MaxSAT & build từ mã nguồn; chạy trong WSL2 trên tệp WCNF\\
 \rowsep
 Gurobi \cite{gurobi} & 13.0.3 & baseline MIP & API Python (\texttt{gurobipy}),

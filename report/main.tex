@@ -973,7 +973,7 @@ Operating system & Windows~11; WSL2 (Ubuntu 26.04) for MaxHS and EvalMaxSAT\\
 Language & Python 3.12, PySAT 1.9\\
 SAT solvers & CaDiCaL 1.9.5; Glucose~4 (small set only)\\
 MaxSAT solvers & RC2 (PySAT); MaxHS 4.0 (MaxSAT Evaluation 2021, CPLEX 22.2 as the ILP solver);
-EvalMaxSAT (commit \texttt{94e6774})\\
+EvalMaxSAT\\
 ILP solvers & Gurobi 13.0.3; CPLEX 22.2\\
 CP solvers & CPLEX CP Optimizer 22.2; OR-Tools CP-SAT 9.15\\
 Threads & 1 for every solver (CP-SAT also with 8, Section~\ref{sec:exp-baselines}); 8 parallel runs (4 on the large set)\\
@@ -1861,7 +1861,7 @@ PBLib (pypblib) \cite{manthey2014more} & 0.0.4 & back end of \texttt{PBEnc}
 MaxHS \cite{davies2011solving} & 4.0 (MSE 2021) & MaxSAT solver & binary run
   in WSL2 on WCNF files written by our code; CPLEX 22.2 as its ILP solver\\
 \rowsep
-EvalMaxSAT \cite{avellaneda2023evalmaxsat} & commit \texttt{94e6774} & MaxSAT
+EvalMaxSAT \cite{avellaneda2023evalmaxsat} & -- & MaxSAT
   solver & built from source; binary run in WSL2 on WCNF files\\
 \rowsep
 Gurobi \cite{gurobi} & 13.0.3 & MIP baseline & Python API
